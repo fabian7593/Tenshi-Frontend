@@ -81,7 +81,7 @@ for (const width of WIDTHS) {
       page,
     }) => {
       await signIn(page, USERS.owner);
-      await expect(page.getByRole("heading", { name: "Acme Inc.", level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^Hello, /, level: 1 })).toBeVisible();
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       expect(await cutOff(page)).toEqual([]);
 

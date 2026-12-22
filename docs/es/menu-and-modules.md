@@ -26,7 +26,10 @@ Tres reglas lo mantienen tranquilo:
 El menú de una empresa tiene un grupo, **Integraciones**: sus webhooks y **Conecta tu IA** (si su gente puede conectar
 su propio asistente). Lo ven su dueño y sus administradores; el resto del equipo no.
 
-Ctrl+K encuentra cualquier pantalla, así que nadie tiene que aprenderse el menú.
+Ctrl+K encuentra cualquier pantalla, así que nadie tiene que aprenderse el menú: también las pestañas dentro de una
+página, como **Seguridad** o **Preferencias** de la cuenta. Una página que es pestaña de otra se declara con `parent`
+(por ejemplo `parent: "account.home"`), así la búsqueda la encuentra por su propio nombre. Cuando el menú es más largo
+que la pantalla, se mueve solo hasta la página abierta.
 
 **Para quien programa.** Una entrada dice su grupo en su `nav.ts` con `group` (`people`, `business`, `ai`,
 `operations`, `integrations`); una entrada sin grupo aparece antes de los grupos. Los nombres de los grupos están en

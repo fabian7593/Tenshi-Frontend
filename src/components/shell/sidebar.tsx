@@ -7,6 +7,7 @@ import { cn, IconButton, VScroll } from "@/components/ui";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";
 import { SearchEntry } from "./search-entry";
+import { SpaceLine } from "./space-line";
 import { frontendConfig } from "../../../tenshi-web.config";
 import type { ShellProps } from "./types";
 
@@ -22,6 +23,8 @@ export function Sidebar({
 }) {
   const t = useTranslations("shell");
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const poweredBy = collapsed ? null : (props.companyBrand?.poweredBy ?? null);
+  const collapsible = frontendConfig.LAYOUT.SIDEBAR.COLLAPSIBLE;
   return (
     <aside
       data-collapsed={collapsed || undefined}
@@ -44,32 +47,49 @@ export function Sidebar({
           withWordmark={!collapsed}
         />
       </Link>
+      {collapsed ? null : (
+        <SpaceLine
+          space={props.space}
+          beside={props.companyBrand?.name ?? props.brand}
+          className="shrink-0"
+        />
+      )}
       <div className="w-full shrink-0 empty:hidden">
         <SearchEntry collapsed={collapsed} />
       </div>
       <VScroll className="-mx-1 px-1 py-2">
         <nav aria-label={t("mainMenu")} className="w-full">
-          <NavList groups={props.groups} collapsed={collapsed} />
+          <NavList
+            groups={props.groups}
+            collapsed={collapsed}
+            companyName={props.space?.name ?? null}
+          />
         </nav>
       </VScroll>
-      {props.companyBrand?.poweredBy == null || collapsed ? null : (
-        <p data-testid="powered-by" className="m-0 shrink-0 px-3 text-xs text-muted">
-          {t("poweredBy", { brand: props.companyBrand.poweredBy })}
-        </p>
-      )}
-      {frontendConfig.LAYOUT.SIDEBAR.COLLAPSIBLE ? (
-        <div className={cn("flex w-full shrink-0 flex-col gap-1", collapsed && "items-center")}>
-          <IconButton
-            label={collapsed ? t("expandMenu") : t("collapseMenu")}
-            aria-expanded={!collapsed}
-            variant="ghost"
-            onClick={onToggle}
-            className="self-end"
-          >
-            <Toggle aria-hidden="true" />
-          </IconButton>
+      {poweredBy === null && !collapsible ? null : (
+        // One row for both: every line here is a line less for the menu on a laptop screen
+        <div
+          data-testid="sidebar-foot"
+          className={cn("flex w-full shrink-0 items-center gap-2", collapsed && "justify-center")}
+        >
+          {poweredBy === null ? null : (
+            <p data-testid="powered-by" className="m-0 min-w-0 flex-1 px-3 text-xs text-muted">
+              {t("poweredBy", { brand: poweredBy })}
+            </p>
+          )}
+          {collapsible ? (
+            <IconButton
+              label={collapsed ? t("expandMenu") : t("collapseMenu")}
+              aria-expanded={!collapsed}
+              variant="ghost"
+              onClick={onToggle}
+              className="ms-auto shrink-0"
+            >
+              <Toggle aria-hidden="true" />
+            </IconButton>
+          ) : null}
         </div>
-      ) : null}
+      )}
     </aside>
   );
 }

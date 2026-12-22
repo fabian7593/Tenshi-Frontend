@@ -6,7 +6,7 @@
     "generic": "出了点问题，请重试。",
     "forbidden": "你无权访问此页面。",
     "notFound": "此页面不存在。",
-    "tooManyRequests": "请求过于频繁，请稍后再试。",
+    "tooManyRequests": "操作过于频繁，请稍后再试。",
     "backendUnavailable": "服务没有响应，请重试。",
     "noAccessTitle": "你没有访问权限",
     "noAccessBody": "你的角色不包含此页面。如果你认为应该包含，请联系管理你账户的人。",
@@ -169,7 +169,9 @@
       "model_not_fit": "AI 暂时不可用。请稍后再试。"
     },
     "changedTitle": "你在另一个标签页切换了公司或账户",
-    "changedBody": "此文件属于另一方。请从其所在页面重新打开。"
+    "changedBody": "此文件属于另一方。请从其所在页面重新打开。",
+    "changedAccountTitle": "你在另一个标签页切换了账户",
+    "changedAccountBody": "此文件属于另一个账户。请从其所在页面重新打开。"
   },
   "common": {
     "tryAgain": "重试",
@@ -213,6 +215,9 @@
     "scroll": {
       "previous": "向左滚动",
       "next": "向右滚动"
+    },
+    "tabs": {
+      "all": "全部"
     },
     "phone": {
       "country": "电话所属国家或地区",
@@ -313,6 +318,10 @@
     },
     "company": {
       "name": "公司名称",
+      "nameHelp": "你的团队和客户看到的名称，例如收据上的名称。之后可以在设置中更改。",
+      "nameHelpLabel": "关于公司名称",
+      "nameExample": "月亮面包店",
+      "exampleLabel": "示例",
       "new": "新建公司",
       "newTitle": "创建公司",
       "newBody": "你将成为所有者，之后可以邀请你的团队。",
@@ -368,6 +377,16 @@
         "client": "使用应用并管理自己的账户。不管理其他人。",
         "custom": "为此应用或由你的公司创建的角色。它能做什么由管理角色的人决定：菜单只显示它能打开的内容。"
       }
+    },
+    "space": {
+      "platform": "平台",
+      "none": "没有公司",
+      "company": "公司",
+      "agency": "代理机构",
+      "client": "{agency} 的客户",
+      "platformNote": "整个应用",
+      "noneNote": "创建或加入一个",
+      "label": "你在：{name}"
     }
   },
   "auth": {
@@ -422,25 +441,23 @@
       "platform": "概览"
     },
     "greeting": "你好，{name}",
-    "areas": {
-      "app": {
-        "title": "你的工作区",
-        "description": "你每天使用的内容会显示在这里。"
-      },
-      "org": {
-        "title": "你的公司",
-        "description": "公司的成员、邀请和设置。"
-      },
-      "platform": {
-        "title": "平台",
-        "description": "整个平台的用户、角色、套餐和付款。"
-      },
-      "account": {
-        "title": "你的账户",
-        "description": "你的个人资料、安全和偏好设置。"
-      }
+    "platformTitle": "平台",
+    "where": {
+      "company": "你在 {company}，角色是 {role}。",
+      "companyNoRole": "你在 {company}。",
+      "client": "你在 {company}（{agency} 的客户），角色是 {role}。",
+      "platform": "你在平台中，角色是 {role}。你看到的是整个应用，而不是某一家公司。",
+      "platformNoRole": "你在平台中。你看到的是整个应用，而不是某一家公司。",
+      "platformSingle": "你在这里管理整个应用。",
+      "single": "选择从哪里开始。",
+      "none": "你还没有加入任何公司。"
     },
     "first": {
+      "company": {
+        "title": "从你的公司开始",
+        "body": "创建你自己的公司，或加入邀请你的公司。",
+        "action": "创建或加入"
+      },
       "invite": {
         "title": "先从你的团队开始",
         "body": "邀请与你共事的人。每个人都会收到一封加入邮件。",
@@ -455,17 +472,45 @@
         "title": "先从你销售的内容开始",
         "body": "创建套餐并设置价格。这就是客户会看到并购买的内容。",
         "action": "查看我的套餐"
-      },
-      "users": {
-        "title": "先从你的用户开始",
-        "body": "查看谁有账户，以及每个人可以做什么。",
-        "action": "查看用户"
-      },
-      "profile": {
-        "title": "先从你的账户开始",
-        "body": "检查你的姓名和语言，并保护你的账户。",
-        "action": "前往我的账户"
       }
+    },
+    "cardsTitle": "你可以在这里做什么",
+    "cards": {
+      "notifications": "与你有关的新消息。",
+      "app-ai-chat": "向 AI 提问，它会根据你的文件回答。",
+      "org-customer-chat": "网站访客的提问，以及谁留下了邮箱。",
+      "app-customer-chat": "网站访客的提问，以及谁留下了邮箱。",
+      "app-reports": "用图表看你的数据，可以用自己的话来要。",
+      "app-ai-agents": "把整个任务交给 AI。更改之前它会先问你。",
+      "app-ai-sources": "AI 回答前会阅读的文件。",
+      "app-schedules": "AI 在你选择的日期和时间自动完成的工作。",
+      "app-tasks": "你的导入和耗时任务进展如何。",
+      "org-clients": "你客户的空间：进入一个或再添加一个。",
+      "org-members": "谁和你一起工作，每个人能做什么。",
+      "app-subscription": "你的套餐、付款和收据。",
+      "app-credits": "还剩多少 AI 积分，用在了哪里。",
+      "platform-organizations": "所有公司：所有者、套餐和状态。",
+      "platform-users": "所有有账号的人，以及他们能做什么。",
+      "platform-metrics": "本月收入、新客户和流失客户。",
+      "platform-subscriptions": "谁在付什么费，谁即将到期。",
+      "platform-payments": "每笔付款，以及是否需要你审核。",
+      "platform-plans": "你卖什么：价格、限额和每个套餐的内容。",
+      "platform-ai": "由哪些 AI 模型回答，以及表现如何。",
+      "platform-email": "邮件是否正常发出，以及给大家的公告。",
+      "platform-audit": "谁在什么时候做了什么。",
+      "platform-logs": "服务器上发生的事：错误和拒绝。",
+      "platform-jobs": "应用后台运行的任务，以及失败的任务。",
+      "platform-roles": "每类人员能做什么。",
+      "platform-coupons": "客户付款时输入的优惠码。",
+      "platform-credit-packs": "客户可以购买的 AI 积分包。",
+      "platform-credit-prices": "应用中每个操作需要多少积分。",
+      "platform-credit-rates": "每个 AI 模型消耗多少积分。",
+      "platform-files": "文件占用多少空间，谁用得最多。",
+      "platform-cache": "为加快页面加载而保留的数据。",
+      "platform-flags": "哪些功能已开启，对谁开启。",
+      "platform-modules": "应用的各个部分以及是否开启。",
+      "platform-webhooks": "有事发生时自动通知其他工具。",
+      "platform-mcp": "AI 可以使用的其他系统的工具。"
     }
   }
 }

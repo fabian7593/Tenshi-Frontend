@@ -82,12 +82,15 @@ export const closed = (organization: Pick<ShellOrganization, "suspended" | "paus
 export const pausedLook = (option: { paused?: boolean }): string =>
   option.paused === true ? "text-muted data-[disabled]:opacity-100 disabled:opacity-100" : "";
 
-/** The name of a company in the switcher, with its kind mark and, under it, why it cannot be entered. */
+/**
+ * The name of a company in the switcher, with its kind mark and, under it, why it cannot be entered. The name is never
+ * cut: on a phone there is no tooltip, so a long one takes two lines and the mark goes under it.
+ */
 export function OrganizationName({ organization }: { organization: ShellOrganization }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate">{organization.name}</span>
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="min-w-0 break-words">{organization.name}</span>
         <KindBadge organization={organization} />
       </span>
       <SuspendedReason organization={organization} />
@@ -136,7 +139,15 @@ export function NewCompanyDialog({
     >
       <form onSubmit={submitKeeping(action)} className="flex flex-col gap-4" noValidate>
         {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
-        <Field label={t("name")} error={fieldError} required>
+        <Field
+          label={t("name")}
+          error={fieldError}
+          required
+          help={t("nameHelp")}
+          helpLabel={t("nameHelpLabel")}
+          example={t("nameExample")}
+          exampleLabel={t("exampleLabel")}
+        >
           {(control) => <Input {...control} name="name" autoComplete="organization" />}
         </Field>
         <div className="flex flex-wrap justify-end gap-2">

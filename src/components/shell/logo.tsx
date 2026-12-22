@@ -39,7 +39,14 @@ export function Logo({
       {withWordmark ? (
         <span
           data-wordmark
-          className="truncate font-display text-[17px] font-extrabold tracking-[0.08em] text-text"
+          title={brand}
+          // A long name (a company with its own brand) takes two smaller lines before it is cut
+          className={cn(
+            "min-w-0 font-display font-extrabold text-text",
+            brand.length > 12
+              ? "line-clamp-2 break-words text-[15px] leading-tight tracking-[0.02em]"
+              : "truncate text-[17px] tracking-[0.08em]",
+          )}
         >
           {brand}
         </span>

@@ -1,5 +1,5 @@
 import type { ErrorView } from "@/lib/api-error";
-import type { NavArea, NavEntry } from "@/lib/session";
+import type { NavArea, NavEntry, WorkSpace } from "@/lib/session";
 
 /** A menu entry as the browser gets it: plain data (the `visible` rule is a function and stays on the server). */
 export type ShellEntry = Pick<
@@ -108,6 +108,8 @@ export interface ShellProps {
   tenancy: "single" | "multi";
   /** Name of the organization the session works in (multi-tenant), or null. */
   organizationName: string | null;
+  /** Where the person is working: the platform, a company or none; `null` or missing in a SaaS without companies. */
+  space?: WorkSpace | null;
   organizations: readonly ShellOrganization[];
   /** The account may start a company now (shows "New company"). */
   canCreateCompany?: boolean;

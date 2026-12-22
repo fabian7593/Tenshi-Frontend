@@ -47,7 +47,7 @@ export const creditsNav: NavEntry[] = [
     group: "business",
     area: "platform",
     labelKey: "credits.nav.prices",
-    icon: "tag",
+    icon: "price",
     href: "/platform/credit-prices",
     module: "credits",
     requires: { anyOf: ["credit_action_price.get_all", "credit_action_price.update"] },

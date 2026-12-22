@@ -6,7 +6,7 @@
     "generic": "Something went wrong. Try again.",
     "forbidden": "You don't have access to this page.",
     "notFound": "This page does not exist.",
-    "tooManyRequests": "Too many requests. Try again in a moment.",
+    "tooManyRequests": "Too many tries in a row. Try again in a moment.",
     "backendUnavailable": "The service is not answering. Try again.",
     "noAccessTitle": "You don't have access",
     "noAccessBody": "Your role does not include this page. If you think it should, ask the person who manages your account.",
@@ -169,7 +169,9 @@
       "model_not_fit": "The AI is not available for now. Try again later."
     },
     "changedTitle": "You changed company or account in another tab",
-    "changedBody": "This file belongs to the other one. Open it again from its own page."
+    "changedBody": "This file belongs to the other one. Open it again from its own page.",
+    "changedAccountTitle": "You changed account in another tab",
+    "changedAccountBody": "This file belongs to the other account. Open it again from its own page."
   },
   "common": {
     "tryAgain": "Try again",
@@ -213,6 +215,9 @@
     "scroll": {
       "previous": "Scroll left",
       "next": "Scroll right"
+    },
+    "tabs": {
+      "all": "All"
     },
     "phone": {
       "country": "Phone country",
@@ -271,7 +276,7 @@
   "shell": {
     "areas": {
       "app": "Workspace",
-      "org": "Organization",
+      "org": "Company",
       "platform": "Platform",
       "account": "Account"
     },
@@ -313,6 +318,10 @@
     },
     "company": {
       "name": "Company name",
+      "nameHelp": "The name your team and your customers read, for example on the receipts. You can change it later in the settings.",
+      "nameHelpLabel": "More about the name of the company",
+      "nameExample": "Moon Bakery",
+      "exampleLabel": "Example",
       "new": "New company",
       "newTitle": "Create a company",
       "newBody": "You will be its owner and you can invite your team afterwards.",
@@ -368,12 +377,22 @@
         "client": "Uses the app and manages their own account. Does not manage other people.",
         "custom": "A role made for this app or by your company. What it can do was chosen by the people who manage the roles: the menu shows only what it can open."
       }
+    },
+    "space": {
+      "platform": "The platform",
+      "none": "No company",
+      "company": "Company",
+      "agency": "Agency",
+      "client": "Client of {agency}",
+      "platformNote": "The whole app",
+      "noneNote": "Create or join one",
+      "label": "You are in: {name}"
     }
   },
   "auth": {
     "brand": {
       "eyebrow": "The AI SaaS framework",
-      "tagline": "Users, organizations, payments and AI agents, ready from day one.",
+      "tagline": "Users, companies, payments and AI agents, ready from day one.",
       "openSource": "Open source"
     },
     "signIn": {
@@ -422,25 +441,23 @@
       "platform": "Overview"
     },
     "greeting": "Hello, {name}",
-    "areas": {
-      "app": {
-        "title": "Your workspace",
-        "description": "What you work with every day will appear here."
-      },
-      "org": {
-        "title": "Your organization",
-        "description": "Members, invitations and settings of your organization."
-      },
-      "platform": {
-        "title": "The platform",
-        "description": "Users, roles, plans and payments of the whole platform."
-      },
-      "account": {
-        "title": "Your account",
-        "description": "Your profile, security and preferences."
-      }
+    "platformTitle": "The platform",
+    "where": {
+      "company": "You are in {company} as {role}.",
+      "companyNoRole": "You are in {company}.",
+      "client": "You are in {company}, a client of {agency}, as {role}.",
+      "platform": "You are in the platform as {role}. You see the whole app, not one company.",
+      "platformNoRole": "You are in the platform. You see the whole app, not one company.",
+      "platformSingle": "You look after the whole app.",
+      "single": "Choose where to start.",
+      "none": "You are not in a company yet."
     },
     "first": {
+      "company": {
+        "title": "Start with your company",
+        "body": "Create yours, or join the one that invited you.",
+        "action": "Create or join"
+      },
       "invite": {
         "title": "Start with your team",
         "body": "Invite the people who work with you. Each one gets an email to join.",
@@ -455,17 +472,45 @@
         "title": "Start with what you sell",
         "body": "Create your plans and set their prices. That is what your customers will see and buy.",
         "action": "See my plans"
-      },
-      "users": {
-        "title": "Start with your users",
-        "body": "See who has an account and what each person can do.",
-        "action": "See the users"
-      },
-      "profile": {
-        "title": "Start with your account",
-        "body": "Check your name and your language, and protect your account.",
-        "action": "Go to my account"
       }
+    },
+    "cardsTitle": "What you can do here",
+    "cards": {
+      "notifications": "What is new and is for you.",
+      "app-ai-chat": "Ask the AI and get answers from your files.",
+      "org-customer-chat": "What the visitors of your website ask, and who left their email.",
+      "app-customer-chat": "What the visitors of your website ask, and who left their email.",
+      "app-reports": "Your numbers in charts. Ask for one in your own words.",
+      "app-ai-agents": "Hand a whole task to the AI. It asks before it changes anything.",
+      "app-ai-sources": "The files the AI reads before it answers.",
+      "app-schedules": "Work the AI does by itself, on the day and time you choose.",
+      "app-tasks": "How your imports and long tasks are going.",
+      "org-clients": "The spaces of your clients: enter one or add another.",
+      "org-members": "Who works with you and what each person can do.",
+      "app-subscription": "Your plan, your payments and your receipts.",
+      "app-credits": "How many AI credits are left and what they were used for.",
+      "platform-organizations": "Every company: its owner, its plan and its state.",
+      "platform-users": "Everybody with an account, and what they can do.",
+      "platform-metrics": "Income of the month, new customers and who left.",
+      "platform-subscriptions": "Who pays what, and who is about to end.",
+      "platform-payments": "Each payment and whether it needs your review.",
+      "platform-plans": "What you sell: prices, limits and what each plan includes.",
+      "platform-ai": "Which AI models answer, and how well they do.",
+      "platform-email": "Whether your emails go out, and news for your people.",
+      "platform-audit": "Who did what, and when.",
+      "platform-logs": "What happened in the server: errors and refusals.",
+      "platform-jobs": "The tasks that run behind the app, and the ones that failed.",
+      "platform-roles": "What each kind of person can do.",
+      "platform-coupons": "Discount codes your customers write when they pay.",
+      "platform-credit-packs": "The packs of AI credits your customers can buy.",
+      "platform-credit-prices": "How many credits each action of the app costs.",
+      "platform-credit-rates": "How many credits each AI model spends.",
+      "platform-files": "How much space the files use, and who uses the most.",
+      "platform-cache": "The data kept at hand so that pages load faster.",
+      "platform-flags": "Which functions are on, and for whom.",
+      "platform-modules": "The parts of the app and whether they are on.",
+      "platform-webhooks": "Tell other tools by themselves when something happens.",
+      "platform-mcp": "Tools of other systems that the AI may use."
     }
   }
 }

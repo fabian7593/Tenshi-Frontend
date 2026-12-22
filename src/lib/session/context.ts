@@ -257,29 +257,6 @@ export const scopeOf = (context: SessionContext, permission: string): "all" | "o
   context.permissions.get(permission) ?? null;
 
 /**
- * A customer account that works in no company yet (multi mode): it must create one or join one before anything else.
- * The people who run the platform (super admin, staff) have no company and do not need one.
- */
-export const needsCompany = (context: SessionContext): boolean =>
-  context.tenancy === "multi" &&
-  context.organization === null &&
-  (context.role.systemKey === "client" || context.role.level <= 10);
-
-export type AreaPath = "/app" | "/org" | "/platform";
-
-/**
- * Where a user lands after signing in: platform admins on /platform, organization owners and admins on /org,
- * everyone else on /app. Uses the system key of the role, never a role id.
- */
-export function landingPath(context: SessionContext): AreaPath {
-  const key = context.role.systemKey;
-  if (key === "super_admin") return "/platform";
-  if (key === "admin") return context.tenancy === "single" ? "/platform" : "/org";
-  if (key === "owner") return "/org";
-  return "/app";
-}
-
-/**
  * The role of the person to show (the account menu, the profile): its name, its kind, its description, and where it
  * applies. `null` when the role has no name (it no longer exists): a code such as `org_owner` means nothing to a person.
  */

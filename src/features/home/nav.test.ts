@@ -5,10 +5,16 @@ import { filterNav } from "@/lib/session";
 import { allNav } from "../navigation";
 import { sees } from "./nav";
 
-const as = (systemKey: SystemKey | null, tenancy: "single" | "multi"): SessionContext =>
+const company = { id: "1", name: "Acme", role: "x", closesAt: null, kind: "standard" } as const;
+const as = (
+  systemKey: SystemKey | null,
+  tenancy: "single" | "multi",
+  { level = 1, inside = false } = {},
+): SessionContext =>
   makeContext({
-    role: { code: "x", name: "X", level: 1, systemKey },
+    role: { code: "x", name: "X", level, systemKey },
     tenancy,
+    organization: inside ? company : null,
     permissions: new Map(),
     ui: new Set(),
   });
@@ -23,16 +29,31 @@ describe("which areas each role sees (specs/030, sections 1 and 2)", () => {
 
   it("shows the super admin the platform in both modes", () => {
     expect(sees.platform(as("super_admin", "single"))).toBe(true);
-    expect(areasOf(as("super_admin", "multi"))).toEqual(["app", "platform", "account"]);
+    expect(areasOf(as("super_admin", "single"))).toEqual(["app", "platform", "account"]);
+    expect(areasOf(as("super_admin", "multi"))).toEqual(["platform", "account"]);
   });
 
   it("sends the admin to the platform (single) or to the organization (multi)", () => {
     expect(areasOf(as("admin", "single"))).toEqual(["app", "platform", "account"]);
-    expect(areasOf(as("admin", "multi"))).toEqual(["app", "org", "account"]);
+    expect(areasOf(as("admin", "multi", { inside: true }))).toEqual(["app", "org", "account"]);
+  });
+
+  it("does not show a company to who has none: its page would refuse them", () => {
+    expect(areasOf(as("admin", "multi"))).toEqual(["app", "account"]);
+    expect(areasOf(as("owner", "multi"))).toEqual(["app", "account"]);
+  });
+
+  it("shows the platform to its team: a role of the project outside every company", () => {
+    expect(areasOf(as(null, "multi", { level: 50 }))).toEqual(["platform", "account"]);
+    expect(areasOf(as(null, "multi", { level: 50, inside: true }))).toEqual([
+      "app",
+      "org",
+      "account",
+    ]);
   });
 
   it("shows the owner of an organization the organization area only in multi mode", () => {
-    expect(areasOf(as("owner", "multi"))).toEqual(["app", "org", "account"]);
+    expect(areasOf(as("owner", "multi", { inside: true }))).toEqual(["app", "org", "account"]);
     expect(sees.organization(as("owner", "single"))).toBe(false);
   });
 
@@ -107,5 +128,18 @@ describe("entries of the platform features (specs/030, section 4)", () => {
       modules: new Set(["users"]),
     });
     expect(entries(off)).not.toContain("platform.roles");
+  });
+});
+
+describe("the drawings of the menu", () => {
+  it("each page of a menu has its own, so that no two entries look the same", () => {
+    for (const area of ["app", "org", "platform"]) {
+      const inMenu = allNav.filter((entry) => entry.area === area && entry.parent === undefined);
+      const icons = inMenu.map((entry) => entry.icon);
+      const twice = inMenu.filter(
+        (entry) => icons.filter((icon) => icon === entry.icon).length > 1,
+      );
+      expect(twice.map((entry) => `${area}: ${entry.icon} ${entry.id}`)).toEqual([]);
+    }
   });
 });

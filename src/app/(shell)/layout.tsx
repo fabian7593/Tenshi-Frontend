@@ -11,6 +11,7 @@ import {
   type ShellTheme,
 } from "@/components/shell";
 import { foldedGroupsOf } from "@/components/shell/nav-groups";
+import { accountNavFor } from "@/features/account";
 import {
   setPreferenceAction,
   signOutAction,
@@ -20,7 +21,9 @@ import {
 import {
   companyGateCovers,
   listOrganizations,
+  loadFeatures,
   loadLocales,
+  loadOAuthProviders,
   loadSaas,
   peekContext,
   requireFrameContext,
@@ -51,6 +54,7 @@ import {
   filterNav,
   needsCompany,
   shownRole,
+  workSpaceOf,
   splitMobile,
   tabsOf,
   type NavEntry,
@@ -83,19 +87,29 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   // An account that works in no company yet reaches its account; the pages send it to /welcome for the rest of the app
   // (requireContext: a layout is not drawn again from page to page, so it never decides where the person goes)
   const noCompany = needsCompany(context);
-  const [locale, locales, cookieStore, saas, requestHeaders] = await Promise.all([
-    getLocale(),
-    loadLocales(),
-    cookies(),
-    loadSaas(),
-    headers(),
-  ]);
+  const [locale, locales, cookieStore, saas, requestHeaders, features, providers] =
+    await Promise.all([
+      getLocale(),
+      loadLocales(),
+      cookies(),
+      loadSaas(),
+      headers(),
+      loadFeatures(),
+      loadOAuthProviders(),
+    ]);
   // The Roles tab of the company exists only where each company edits its roles; the Brand and Clients tabs only where
   // the app turns company branding and client spaces on
-  const everywhere = navFor(allNav, saas.customRoles, {
-    branding: saas.branding !== "off",
-    subAccounts: await clientsTabsShow(session, context, saas),
-  });
+  const everywhere = accountNavFor(
+    navFor(allNav, saas.customRoles, {
+      branding: saas.branding !== "off",
+      subAccounts: await clientsTabsShow(session, context, saas),
+    }),
+    {
+      sessions: features.SESSIONS_PAGE,
+      connected: providers.length > 0,
+      privacy: features.PRIVACY_PAGE,
+    },
+  );
   // At the own domain of a company the menu has no platform: those pages are only at the main address
   const site = await currentCompanySite();
   const placed =
@@ -218,6 +232,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         user: { name: context.user.name, email: context.user.email, role: shownRole(context) },
         tenancy: context.tenancy,
         organizationName: context.organization?.name ?? null,
+        space: workSpaceOf(context),
         organizations,
         canCreateCompany: context.canCreateOrganization,
         companyLimitReached,

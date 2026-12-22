@@ -11,6 +11,7 @@ import { LanguageMenu } from "./language-menu";
 import { isEntryActive, NavList } from "./nav-list";
 import { placementOf } from "./placement";
 import { SearchEntry } from "./search-entry";
+import { SpaceLine } from "./space-line";
 import type { ShellProps } from "./types";
 import { UserMenu } from "./user-menu";
 
@@ -62,6 +63,7 @@ export function TabBar({ props }: { props: ShellProps }) {
         </button>
       </nav>
       <Sheet open={moreOpen} onOpenChange={setMoreOpen} side="bottom" title={t("shell.more")}>
+        <SpaceLine space={props.space} className="shrink-0" />
         <SearchEntry
           onOpen={() => {
             setMoreOpen(false);
@@ -71,6 +73,7 @@ export function TabBar({ props }: { props: ShellProps }) {
           <nav aria-label={t("shell.fullMenu")}>
             <NavList
               groups={props.groups}
+              companyName={props.space?.name ?? null}
               onNavigate={() => {
                 setMoreOpen(false);
               }}

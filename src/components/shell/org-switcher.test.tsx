@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { screen, waitFor } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../test/render";
 import { OrgSwitcher } from "./org-switcher";
@@ -62,6 +63,39 @@ describe("the filter of the switcher", () => {
     const found = filterOptions(companies(7), groups, "CAFE");
     expect(found.organizations.map((item) => item.name)).toEqual(["Café Aroma"]);
     expect(found.groups.map((group) => group.agencyName)).toEqual(["Agencia"]);
+  });
+});
+
+describe("the name on the button", () => {
+  const button = (props: Partial<ComponentProps<typeof OrgSwitcher>>) => {
+    renderIntl(
+      <OrgSwitcher
+        name={null}
+        organizations={companies(2)}
+        switchOrganization={vi.fn(() => Promise.resolve())}
+        {...props}
+      />,
+    );
+    return screen.getByRole("button", { name: /^Company: / });
+  };
+
+  it("is the platform for its team, which works in no company", () => {
+    expect(button({ space: { kind: "platform", name: null, agency: null } })).toHaveTextContent(
+      "The platform",
+    );
+  });
+
+  it("is «No company» only for who can still have one", () => {
+    expect(button({ space: { kind: "none", name: null, agency: null } })).toHaveTextContent(
+      "No company",
+    );
+  });
+
+  it("can be cut, but the whole name is in its tooltip, and it gives way to the buttons next to it", () => {
+    const element = button({ name: "Consultoría y Distribución Internacional" });
+    expect(element).toHaveAttribute("title", "Consultoría y Distribución Internacional");
+    expect(element).toHaveClass("min-w-0");
+    expect(element).not.toHaveClass("min-w-fit");
   });
 });
 

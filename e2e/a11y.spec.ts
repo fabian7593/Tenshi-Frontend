@@ -50,6 +50,10 @@ for (const theme of THEMES) {
       await expectNoViolations(page, "account");
       await page.context().clearCookies();
       await signIn(page, USERS.owner);
+      // The owner lands on the start page; the page of the company is one click away
+      await expect(page.getByRole("heading", { name: /^Hello, /, level: 1 })).toBeVisible();
+      await expectNoViolations(page, "start page of the owner");
+      await page.goto("/org/members");
       await expect(page.getByRole("heading", { name: "Acme Inc.", level: 1 })).toBeVisible();
       await expect(page).toHaveTitle(/Tenshi$/);
       await expectNoViolations(page, "organization");

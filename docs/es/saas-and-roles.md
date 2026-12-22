@@ -275,23 +275,62 @@ Apagar un interruptor conserva los datos y deja de usarlos; encenderlo otra vez 
 - **Salir:** `POST /me/organization/leave`. El último dueño no puede salir (`last_owner`): primero transfiere.
 - **Una prueba gratis por cuenta dueña**, no por empresa.
 
-## La primera pantalla: qué hacer primero
+## ¿Dónde estoy?: el nombre de la empresa, siempre a la vista
 
-Quien entra por primera vez no lee una explicación del software: lee **qué hacer primero**, con un botón.
+Quien trabaja en dos empresas nunca debe dudar en cuál está. En un SaaS con empresas la app lo dice en los mismos lugares de todas
+las páginas:
 
-| Quién                               | Qué dice                  | Su botón            |
-| ----------------------------------- | ------------------------- | ------------------- |
-| Quien puede invitar personas        | Empieza por tu equipo     | Invitar a mi equipo |
-| Quien paga, en una app sin empresas | Empieza por tu plan       | Ver los planes      |
-| Quien lleva la plataforma           | Empieza por lo que vendes | Ver mis planes      |
-| Quien cuida las cuentas             | Empieza por tus usuarios  | Ver los usuarios    |
-| Cualquier otra persona              | Empieza por tu cuenta     | Ir a mi cuenta      |
+- **Debajo del logo**, y arriba en el teléfono (también dentro de **Más**): el nombre completo de la empresa, nunca cortado, y qué es.
+  No repite lo que está al lado: cuando el logo ya lleva el nombre, queda solo «Cliente de…» o «Agencia», y nada si es una empresa
+  como cualquier otra.
+- **En el menú**, la sección de la empresa lleva su nombre.
+- **En el selector** de la barra de arriba; ahí un nombre largo se corta en el teléfono, y al pasar el cursor sale completo.
 
-Sale el primero que aplica; nadie va a una página que no puede abrir. El orden está en una sola lista
-(`src/features/home/first-step.ts`): pon ahí tu propio primer paso («Crea tu primer proyecto») cuando tu producto lo tenga.
+| Quién                                                     | Qué lee                                        |
+| --------------------------------------------------------- | ---------------------------------------------- |
+| Lucía, en su empresa                                      | Panadería Luna · Empresa                       |
+| Andrés, en su agencia                                     | Agencia Horizonte · Agencia                    |
+| Andrés, dentro del espacio de un cliente                  | Café Norte · Cliente de Agencia Horizonte      |
+| Diego, que trabaja en ese cliente                         | Café Norte · Empresa (nunca lee de la agencia) |
+| El super admin, o una persona del equipo de la plataforma | La plataforma · Toda la app                    |
+| Elena, que todavía no tiene empresa                       | Sin empresa · Crea una o entra a una           |
 
-**¿Cuál elijo?** El paso después del cual la persona **ve que la app le sirve**. En un producto para equipos es invitar a alguien; en uno
-que usa una persona sola, crear lo primero. Un paso, no una lista de siete.
+Es el **nombre real** de la empresa. El logo de al lado puede mostrar otro, cuando la empresa o su agencia tienen marca propia. En un
+SaaS sin empresas esta línea no existe.
+
+## La página de inicio: qué puedo hacer aquí
+
+Al iniciar sesión, cada persona llega a la página que le toca:
+
+| Quién                                                               | Llega a     |
+| ------------------------------------------------------------------- | ----------- |
+| El super admin y el equipo de la plataforma (un rol sin empresa)    | `/platform` |
+| Los demás: el dueño, el administrador y los miembros de una empresa | `/app`      |
+| Quien todavía no tiene empresa y necesita una                       | `/welcome`  |
+
+Cada persona tiene una sola página de inicio (`/app`, o `/platform` para la plataforma): en un SaaS con empresas, quien lleva la
+plataforma no ve otra en su menú. Dice, de arriba hacia abajo:
+
+1. **Dónde está y con qué rol**: «Estás en Panadería Luna como Soporte».
+2. **Lo primero que hay que hacer**, con un botón, solo mientras no esté hecho:
+
+| Quién                     | Qué dice                  | Su botón            | Se va cuando               |
+| ------------------------- | ------------------------- | ------------------- | -------------------------- |
+| Quien no tiene empresa    | Empieza por tu empresa    | Crear o entrar      | entra a una                |
+| Quien puede invitar       | Empieza por tu equipo     | Invitar a mi equipo | hay dos personas           |
+| Quien paga                | Empieza por tu plan       | Ver los planes      | hay un plan                |
+| Quien lleva la plataforma | Empieza por lo que vendes | Ver mis planes      | hay un plan en el catálogo |
+
+3. **Lo que puede hacer aquí**: una tarjeta por página, con una frase que dice para qué sirve. Usa el mismo filtro que el menú, así que
+   una tarjeta siempre abre: un miembro ve el chat y sus notificaciones; «Soporte» ve el buzón de los clientes; el dueño ve además
+   el equipo, el plan y los créditos.
+
+**Para desarrolladores.** Los pasos son una lista (`src/features/home/first-step.ts`): pon ahí el tuyo («Crea tu primer proyecto») con
+la pregunta que dice si ya está hecho. Las tarjetas están en `src/features/home/cards.ts`: **las páginas de tus propios módulos salen
+primero, solas**, y su frase es `home.cards.<id de la entrada>` en los textos (sin ella, la tarjeta muestra solo su nombre).
+
+**¿Qué primer paso elijo?** El paso después del cual la persona **ve que la app le sirve**. En un producto para equipos es invitar a
+alguien; en uno que usa una persona sola, crear lo primero. Un paso, no una lista de siete.
 
 ## La escalera de roles
 

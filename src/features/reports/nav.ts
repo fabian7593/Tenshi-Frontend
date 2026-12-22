@@ -8,7 +8,7 @@ export const reportsNav: NavEntry[] = [
     id: "app.reports",
     area: "app",
     labelKey: "reports.nav",
-    icon: "layout",
+    icon: "pie",
     href: REPORTS_HREF,
     module: "reports",
     requires: { anyOf: ["report.use"] },

@@ -22,7 +22,8 @@ export function AccountCrumbs({
   const crumbs: Crumbs = {
     label,
     items: [
-      { label: area, href: "/account" },
+      // On the first tab the area is this same page: a link to where one already is (and "back to" it) goes nowhere
+      { label: area, ...(pathname === "/account" ? {} : { href: "/account" }) },
       ...(tab === undefined ? [] : [{ label: tab.label }]),
     ],
     backLabel,

@@ -143,13 +143,53 @@ describe("helpers", () => {
   });
 });
 
+describe("the space on a phone", () => {
+  const linesFor = (name: string, kind: "company" | "client") => {
+    const { container, unmount } = renderShell(
+      makeProps({
+        tenancy: "multi",
+        organizationName: name,
+        space: { kind, name, agency: kind === "client" ? "Horizonte" : null },
+      }),
+    );
+    // The top block of the phone is the header that the wide screens hide
+    const phone = container.querySelector('header[class~="md:hidden"]') as HTMLElement;
+    const line = within(phone).queryByTestId("space-line")?.textContent ?? null;
+    unmount();
+    return line;
+  };
+
+  it("writes whole under the bar the name that its button cuts at 360 px, and not a short one", () => {
+    expect(linesFor("Panadería Luna", "company")).toBe("Panadería Luna · Company");
+    expect(linesFor("Acme", "company")).toBeNull();
+  });
+
+  it("says nothing inside a client: the strip of the agency, under it, already does", () => {
+    expect(linesFor("Consultoría San José", "client")).toBeNull();
+  });
+});
+
 describe("AppShell menu", () => {
+  it("brings the entry of this page into sight in a menu longer than the screen", () => {
+    const seen: (string | null)[] = [];
+    // jsdom has no layout: the call is what counts
+    const before = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (
+      this: Element,
+    ) {
+      seen.push(this.getAttribute("href"));
+    });
+    navigation.pathname = "/org/members";
+    renderShell(makeProps());
+    expect(new Set(seen)).toEqual(new Set(["/org"]));
+    before.mockRestore();
+  });
+
   it("lists the areas it was given with translated names and marks the current page", () => {
     renderShell(makeProps());
     const sidebar = screen.getByRole("complementary");
     const menu = within(sidebar).getByRole("navigation", { name: "Main menu" });
     expect(within(menu).getByRole("list", { name: "Workspace" })).toBeInTheDocument();
-    expect(within(menu).getByRole("list", { name: "Organization" })).toBeInTheDocument();
+    expect(within(menu).getByRole("list", { name: "Company" })).toBeInTheDocument();
     expect(within(menu).queryByText("Platform")).not.toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: "Home" })).toHaveAttribute(
       "aria-current",

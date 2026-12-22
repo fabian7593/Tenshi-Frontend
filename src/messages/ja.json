@@ -6,7 +6,7 @@
     "generic": "問題が発生しました。もう一度お試しください。",
     "forbidden": "このページにアクセスする権限がありません。",
     "notFound": "このページは存在しません。",
-    "tooManyRequests": "リクエストが多すぎます。しばらくしてからお試しください。",
+    "tooManyRequests": "操作が続きすぎています。しばらくしてからお試しください。",
     "backendUnavailable": "サービスが応答していません。もう一度お試しください。",
     "noAccessTitle": "アクセス権限がありません",
     "noAccessBody": "あなたのロールにはこのページが含まれていません。必要な場合は、アカウントの管理者にお問い合わせください。",
@@ -157,7 +157,7 @@
       "already_canceled": "このサブスクリプションはすでに終了しています。",
       "idempotency_key_reused": "この操作は別の内容ですでに使われています。もう一度お試しください。",
       "invalid_request": "選択内容を確認して、もう一度お試しください。",
-      "payment_needed": "この手順にはお支払いが必要です。チェックアウトで支払い方法を選んでください。",
+      "payment_needed": "この手順にはお支払いが必要です。お支払いページで支払い方法を選んでください。",
       "trial_not_available": "無料トライアルはすでに利用済みです。料金は請求されていません。",
       "payment_being_verified": "前回のお支払いを確認しています。もう一度支払わないでください。",
       "quota_exceeded": "プランの上限に達しました。期間がリセットされると再び利用できます。",
@@ -169,7 +169,9 @@
       "model_not_fit": "AIは現在利用できません。後でもう一度お試しください。"
     },
     "changedTitle": "別のタブで会社またはアカウントを切り替えました",
-    "changedBody": "このファイルは別の会社のものです。元のページからもう一度開いてください。"
+    "changedBody": "このファイルは別の会社のものです。元のページからもう一度開いてください。",
+    "changedAccountTitle": "別のタブでアカウントを切り替えました",
+    "changedAccountBody": "このファイルは別のアカウントのものです。元のページからもう一度開いてください。"
   },
   "common": {
     "tryAgain": "再試行",
@@ -213,6 +215,9 @@
     "scroll": {
       "previous": "左へスクロール",
       "next": "右へスクロール"
+    },
+    "tabs": {
+      "all": "すべて"
     },
     "phone": {
       "country": "電話番号の国",
@@ -313,6 +318,10 @@
     },
     "company": {
       "name": "会社名",
+      "nameHelp": "チームやお客様に表示される名前です（領収書など）。後から設定で変更できます。",
+      "nameHelpLabel": "会社名について",
+      "nameExample": "ルナベーカリー",
+      "exampleLabel": "例",
       "new": "新しい会社",
       "newTitle": "会社を作成",
       "newBody": "あなたがオーナーになります。チームは後から招待できます。",
@@ -368,6 +377,16 @@
         "client": "アプリを使い、自分のアカウントを管理します。ほかの人は管理しません。",
         "custom": "このアプリ用、または会社が作ったロールです。できることはロールを管理する人が決めました。メニューには開けるものだけが表示されます。"
       }
+    },
+    "space": {
+      "platform": "プラットフォーム",
+      "none": "会社なし",
+      "company": "会社",
+      "agency": "エージェンシー",
+      "client": "{agency}のクライアント",
+      "platformNote": "アプリ全体",
+      "noneNote": "作成または参加",
+      "label": "現在の場所：{name}"
     }
   },
   "auth": {
@@ -422,25 +441,23 @@
       "platform": "概要"
     },
     "greeting": "こんにちは、{name}さん",
-    "areas": {
-      "app": {
-        "title": "ワークスペース",
-        "description": "毎日使うものがここに表示されます。"
-      },
-      "org": {
-        "title": "あなたの会社",
-        "description": "会社のメンバー、招待、設定です。"
-      },
-      "platform": {
-        "title": "プラットフォーム",
-        "description": "プラットフォーム全体のユーザー、ロール、プラン、支払いです。"
-      },
-      "account": {
-        "title": "あなたのアカウント",
-        "description": "プロフィール、セキュリティ、設定です。"
-      }
+    "platformTitle": "プラットフォーム",
+    "where": {
+      "company": "{company}に{role}として入っています。",
+      "companyNoRole": "{company}に入っています。",
+      "client": "{agency}のクライアント、{company}に{role}として入っています。",
+      "platform": "プラットフォームに{role}として入っています。1つの会社ではなく、アプリ全体が見えます。",
+      "platformNoRole": "プラットフォームに入っています。1つの会社ではなく、アプリ全体が見えます。",
+      "platformSingle": "ここでアプリ全体を管理します。",
+      "single": "どこから始めるか選んでください。",
+      "none": "まだどの会社にも入っていません。"
     },
     "first": {
+      "company": {
+        "title": "まず会社から",
+        "body": "自分の会社を作るか、招待された会社に参加します。",
+        "action": "作成または参加"
+      },
       "invite": {
         "title": "まずはチームから始めましょう",
         "body": "一緒に働く人を招待しましょう。それぞれに参加用のメールが届きます。",
@@ -455,17 +472,45 @@
         "title": "まずは販売するものから始めましょう",
         "body": "プランを作成し、価格を設定しましょう。お客様が見て購入するものです。",
         "action": "自分のプランを見る"
-      },
-      "users": {
-        "title": "まずはユーザーから始めましょう",
-        "body": "誰がアカウントを持ち、何ができるのかを確認しましょう。",
-        "action": "ユーザーを見る"
-      },
-      "profile": {
-        "title": "まずはアカウントから始めましょう",
-        "body": "名前と言語を確認し、アカウントを保護しましょう。",
-        "action": "アカウントへ"
       }
+    },
+    "cardsTitle": "ここでできること",
+    "cards": {
+      "notifications": "あなたへの新しいお知らせ。",
+      "app-ai-chat": "AIに質問すると、ファイルをもとに答えます。",
+      "org-customer-chat": "サイトの訪問者の質問と、メールを残した人。",
+      "app-customer-chat": "サイトの訪問者の質問と、メールを残した人。",
+      "app-reports": "数字をグラフで。自分の言葉で頼めます。",
+      "app-ai-agents": "作業をまるごとAIに任せます。変更の前に確認します。",
+      "app-ai-sources": "AIが答える前に読むファイル。",
+      "app-schedules": "選んだ日時にAIが自動で行う作業。",
+      "app-tasks": "インポートや時間のかかるタスクの進み具合。",
+      "org-clients": "クライアントのスペース。入ることも、追加することもできます。",
+      "org-members": "一緒に働く人と、それぞれができること。",
+      "app-subscription": "プラン、支払い、領収書。",
+      "app-credits": "AIクレジットの残りと使い道。",
+      "platform-organizations": "すべての会社のオーナー、プラン、状態。",
+      "platform-users": "アカウントを持つ全員と、できること。",
+      "platform-metrics": "今月の収入、新規顧客、解約。",
+      "platform-subscriptions": "誰が何を払い、誰がもうすぐ終わるか。",
+      "platform-payments": "各支払いと、確認が必要かどうか。",
+      "platform-plans": "販売するもの：価格、上限、各プランの内容。",
+      "platform-ai": "どのAIモデルが答え、どれだけ正確か。",
+      "platform-email": "メールが届いているかと、お知らせの送信。",
+      "platform-audit": "誰が、いつ、何をしたか。",
+      "platform-logs": "サーバーで起きたこと：エラーと拒否。",
+      "platform-jobs": "裏で動くタスクと、失敗したタスク。",
+      "platform-roles": "ロールごとにできること。",
+      "platform-coupons": "支払い時に入力する割引コード。",
+      "platform-credit-packs": "顧客が購入できるAIクレジットのパック。",
+      "platform-credit-prices": "アプリの各操作に必要なクレジット。",
+      "platform-credit-rates": "各AIモデルが使うクレジット。",
+      "platform-files": "ファイルの使用量と、最も使っている会社。",
+      "platform-cache": "ページを速くするために手元に置くデータ。",
+      "platform-flags": "どの機能が、誰に対してオンか。",
+      "platform-modules": "アプリの各部分と、オンかどうか。",
+      "platform-webhooks": "何か起きたとき、他のツールへ自動で知らせます。",
+      "platform-mcp": "AIが使える他システムのツール。"
     }
   }
 }

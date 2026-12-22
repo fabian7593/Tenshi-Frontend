@@ -197,6 +197,12 @@ describe("DataTable", () => {
     expect(lastUrl()).toBe("/platform/users?size=50");
   });
 
+  it("gives the sort menu a whole line on a phone, so a long order is never cut", () => {
+    setup({}, {});
+    const menu = screen.getByRole("combobox", { name: "Sort by" }).closest(".md\\:hidden");
+    expect(menu).toHaveClass("w-full", "sm:w-52");
+  });
+
   it("never leaves the sort menu empty: an order with no column is the default one", () => {
     const newest: TableSpec = {
       sorts: ["name", "created_date"],

@@ -20,10 +20,14 @@ import { useErrorText } from "@/lib/api-error/use-error-text";
 import { NewCompanyDialog } from "./company-parts";
 import { OrgMenuList, OrgSheetList } from "./org-switcher-lists";
 import { roleLabelOf } from "./role-label";
+import { useSpaceText } from "./space-line";
 import type { ShellActions, ShellClientGroup, ShellOrganization } from "./types";
+import type { WorkSpace } from "@/lib/session";
 
 export interface OrgSwitcherProps {
   name: string | null;
+  /** Where the person is without a company: the team of the platform reads «The platform», not «No company». */
+  space?: WorkSpace | null;
   organizations: readonly ShellOrganization[];
   switchOrganization: ShellActions["switchOrganization"];
   createCompany?: ShellActions["createCompany"];
@@ -47,6 +51,7 @@ export interface OrgSwitcherProps {
  */
 export function OrgSwitcher({
   name,
+  space = null,
   organizations,
   switchOrganization,
   createCompany,
@@ -61,6 +66,8 @@ export function OrgSwitcher({
 }: OrgSwitcherProps) {
   const t = useTranslations("shell");
   const errors = useErrorText();
+  const spaceText = useSpaceText();
+  const shown = name ?? (space === null ? t("noOrganization") : spaceText(space).name);
   const [pending, startTransition] = useTransition();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -81,10 +88,15 @@ export function OrgSwitcher({
   const trigger = (
     <Button
       variant="secondary"
-      aria-label={`${t("organization")}: ${name ?? t("noOrganization")}${pendingText === null ? "" : `. ${pendingText}`}`}
+      aria-label={`${t("organization")}: ${shown}${pendingText === null ? "" : `. ${pendingText}`}`}
       aria-busy={pending || undefined}
       aria-haspopup="dialog"
-      className={cn("relative max-w-full max-sm:gap-1.5 max-sm:px-2.5", filled && "bg-surface-2")}
+      title={shown}
+      // It gives way to the credits and the bell on a narrow phone: the name is cut there and whole in the line under it
+      className={cn(
+        "relative min-w-0 max-w-full max-sm:gap-1.5 max-sm:px-2.5",
+        filled && "bg-surface-2",
+      )}
       {...(mode === "sheet"
         ? {
             onClick: () => {
@@ -94,7 +106,7 @@ export function OrgSwitcher({
         : {})}
     >
       <Building2 aria-hidden="true" className="max-sm:hidden" />
-      <span className="min-w-0 max-w-32 truncate sm:max-w-44">{name ?? t("noOrganization")}</span>
+      <span className="min-w-0 max-w-32 truncate sm:max-w-56">{shown}</span>
       <ChevronDown aria-hidden="true" className="!size-4" />
       {pendingText === null ? null : (
         <span

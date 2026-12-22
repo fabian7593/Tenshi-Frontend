@@ -96,7 +96,7 @@ test("the language of Preferences applies at once and follows the person to the 
   await page.context().clearCookies();
   await signIn(page, USERS.client);
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  await expect(page.getByRole("heading", { name: "Seu espaço de trabalho" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
 });
 
 test("an invitation goes in the language of who invites: the invited person may have no account", async ({

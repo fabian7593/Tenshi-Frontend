@@ -1,4 +1,10 @@
-import type { NavEntry } from "@/lib/session";
+import type { NavEntry, SessionContext } from "@/lib/session";
+
+/** Inside a company that is not itself the space of a client. */
+const hasAgencyPages = (context: SessionContext): boolean =>
+  context.tenancy === "multi" &&
+  context.organization !== null &&
+  context.organization.kind !== "client";
 
 /**
  * The tabs of the agency in the company page: "Clients" and "Team access". They exist only where the app turns client
@@ -13,7 +19,7 @@ export const agencyNav: NavEntry[] = [
     icon: "briefcase",
     href: "/org/clients",
     requires: { anyOf: ["organization.client_read"] },
-    visible: (context) => context.tenancy === "multi" && context.organization?.kind !== "client",
+    visible: hasAgencyPages,
     order: 15,
     mobile: "more",
     parent: "org.home",

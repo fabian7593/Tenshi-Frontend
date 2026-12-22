@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../test/render";
 import { DEFAULT_PASSWORD_POLICY } from "@/lib/validation";
 import { Checkbox } from "./checkbox";
@@ -198,6 +198,76 @@ describe("TabNav", () => {
     const tab = screen.getByRole("link", { name: "Companies (2 pending invitations)" });
     expect(within(tab).getByTestId("tab-badge")).toHaveTextContent("2");
     expect(screen.getByRole("link", { name: "Profile" }).querySelector("[data-testid]")).toBeNull();
+  });
+
+  describe("when the tabs do not fit", () => {
+    const sections = ["Profile", "Security", "Sessions", "Connected"].map((label, index) => ({
+      href: index === 0 ? "/account" : `/account/${label.toLowerCase()}`,
+      label,
+      exact: index === 0,
+    }));
+    const inWidth = (frame: number) => {
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+        DOMRect.fromRect({ width: 100, height: 44 }),
+      );
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(frame);
+    };
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("a button opens every tab in a list, with the current one marked", async () => {
+      inWidth(300);
+      const { user } = renderIntl(<TabNav label="Account sections" items={sections} />);
+      await user.click(screen.getByRole("button", { name: "All" }));
+      const list = screen.getByRole("menu");
+      expect(within(list).getAllByRole("menuitem")).toHaveLength(4);
+      expect(within(list).getByRole("menuitem", { name: "Connected" })).toHaveAttribute(
+        "href",
+        "/account/connected",
+      );
+      expect(within(list).getByRole("menuitem", { name: "Security" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    });
+
+    it("keeps the current tab in sight when the window becomes narrower", () => {
+      inWidth(900);
+      const resized: (() => void)[] = [];
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: () => void) {
+            resized.push(callback);
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      renderIntl(<TabNav label="Account sections" items={sections} />);
+      const strip = screen.getByRole("link", { name: "Security" }).closest<HTMLElement>(".hscroll");
+      expect(strip).not.toBeNull();
+      // Now the strip is 150 px wide, and the current tab is beyond its right edge
+      vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(400);
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(150);
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: Element,
+      ) {
+        if (this.getAttribute("aria-current") === "page")
+          return DOMRect.fromRect({ x: 200, width: 100 });
+        return DOMRect.fromRect({ x: 0, width: 150 });
+      });
+      for (const callback of resized) callback();
+      expect(strip?.scrollLeft).toBe(174);
+      vi.unstubAllGlobals();
+    });
+
+    it("there is no button when they all fit", () => {
+      inWidth(900);
+      renderIntl(<TabNav label="Account sections" items={sections} />);
+      expect(screen.queryByRole("button", { name: "All" })).toBeNull();
+    });
   });
 });
 

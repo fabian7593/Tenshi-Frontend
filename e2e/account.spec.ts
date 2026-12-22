@@ -103,7 +103,7 @@ test.describe("public account flows", () => {
     await open(page, "/sign-in");
     await page.getByRole("link", { name: "Continue with Google" }).click();
     await expect(page).toHaveURL(/\/app/);
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hello, / })).toBeVisible();
   });
 
   test("the callback refuses a code in a browser that did not start the sign-in", async ({
@@ -287,7 +287,8 @@ test("the sidebar collapses to icons and remembers it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visible(page, "button", "Collapse the menu").click();
   await expect(page.getByRole("complementary")).toHaveAttribute("data-collapsed", "true");
-  await expect(page.getByRole("link", { name: "Users" })).toBeVisible();
+  // Icons only, the name stays for screen readers (the start page of the platform has a card "Users" too)
+  await expect(page.getByRole("complementary").getByRole("link", { name: "Users" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("complementary")).toHaveAttribute("data-collapsed", "true");
   await visible(page, "button", "Expand the menu").click();
