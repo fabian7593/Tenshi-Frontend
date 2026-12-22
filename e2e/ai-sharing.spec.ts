@@ -70,6 +70,8 @@ test.describe("sharing a conversation of the AI (/ai/chat)", () => {
     await expect(dialog.getByTestId("share-nobody")).toBeVisible();
     await expect(dialog.getByTestId("share-copy")).toBeDisabled();
     await dialog.getByTestId("share-find").fill("mara");
+    // The list changes when the search answers: the box is marked once only she is left, so nothing moves under the click
+    await expect(dialog.getByTestId("share-person")).toHaveCount(1);
     await dialog.getByRole("checkbox", { name: /Mara/ }).check();
     await expect(dialog.getByTestId("share-copy")).toBeEnabled();
     await expect(dialog).toContainText("They can read it and continue in their own copy.");
@@ -142,6 +144,7 @@ test.describe("sharing a conversation of the AI (/ai/chat)", () => {
     const hers = await shareDialog(mia.page);
     await hers.getByText("Chosen people").click();
     await hers.getByTestId("share-find").fill("sol");
+    await expect(hers.getByTestId("share-person")).toHaveCount(1);
     await hers.getByRole("checkbox", { name: /Sol/ }).check();
     await expect(hers.getByTestId("share-copy")).toBeEnabled();
     await expect(hers).not.toContainText("@");

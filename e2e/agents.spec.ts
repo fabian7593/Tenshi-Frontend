@@ -111,6 +111,12 @@ test.describe("the agents (step 5)", () => {
     await start();
     await expect(page.getByTestId("ai-run-call")).toContainText("eva@example.com");
     await page.getByTestId("ai-run-changes").click();
+    // The (i) of the new field can appear right under the pointer and open its note (WebKit does): the form is judged
+    // as it is, with nothing hovered
+    await page.mouse.move(0, 0);
+    await expect(
+      page.getByRole("button", { name: "More about What should change?" }),
+    ).toHaveAttribute("aria-expanded", "false");
     await expectNoViolations(page, "asking for a change");
     await page.getByTestId("ai-run-changes-text").fill("as an administrator");
     await page.getByTestId("ai-run-changes-send").click();
