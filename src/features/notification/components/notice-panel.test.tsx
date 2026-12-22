@@ -162,7 +162,7 @@ describe("a notice the platform sends by itself", () => {
       { locale: "es" },
     );
     expect(screen.getByTestId("notice-customized")).toHaveTextContent("Texto cambiado por ti");
-    expect(screen.getByRole("tab", { name: /Español/ })).toHaveTextContent("Español(tuyo)");
+    expect(screen.getByRole("tab", { name: /Español/ })).toHaveTextContent("Español (tuyo)");
     await user.click(screen.getByRole("button", { name: "Volver al texto original" }));
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("Tu texto en este idioma se pierde.");

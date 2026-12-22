@@ -136,7 +136,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
+          # The version of Ubuntu is in the key: a browser saved on another version asks for system libraries this one lacks
+          key: playwright-ubuntu-24.04-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
       - name: Install the browser
         if: steps.browser-cache.outputs.cache-hit != 'true'
         timeout-minutes: 25

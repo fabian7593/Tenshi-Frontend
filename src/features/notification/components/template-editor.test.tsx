@@ -91,7 +91,7 @@ describe("the tabs", () => {
     show({}, { id: "7" });
     expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual([
       "English",
-      "Español(not translated)",
+      "Español (not translated)",
       "日本語",
     ]);
     expect(tab(/日本語/)).toHaveAttribute("aria-selected", "true");
@@ -133,7 +133,7 @@ describe("the tabs", () => {
     const { user } = show();
     await user.type(screen.getByLabelText("Subject"), "!");
     await user.click(tab(/日本語/));
-    expect(tab(/English/)).toHaveTextContent("English(not saved)");
+    expect(tab(/English/)).toHaveTextContent("English (not saved)");
     await user.click(tab(/English/));
     expect(screen.getByLabelText("Subject")).toHaveValue("Welcome!");
   });
