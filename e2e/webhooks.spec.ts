@@ -138,9 +138,11 @@ test.describe("webhooks of a company (phase 4)", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Close" }).first().click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // Resuming the one that paused by itself
+    // Resuming the one that paused by itself: its last delivery did not arrive, so it offers a test
     await paused.getByRole("button", { name: "Resume" }).click();
-    await expect(paused.getByTestId("webhook-state")).toHaveText("Working");
+    await expect(paused.getByTestId("webhook-state")).toHaveText("The last one did not arrive");
+    await expect(paused.getByText("The last thing we sent did not arrive.")).toBeVisible();
+    await expect(paused.getByRole("button", { name: "Send a test" })).toBeVisible();
   });
 
   test("pause and resume with the switch; delete asks first", async ({ page, request }) => {

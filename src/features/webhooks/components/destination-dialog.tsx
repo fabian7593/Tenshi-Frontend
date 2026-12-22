@@ -250,7 +250,12 @@ export function DestinationDialog({
           <div className="flex flex-col items-start gap-3 border-t border-border pt-4">
             <p className="m-0 text-sm">{t("test.intro")}</p>
             <Button
-              onClick={() => void test.run(created.destination.id)}
+              // The card behind says how the last delivery went: it reads the test once it ended
+              onClick={() =>
+                void test.run(created.destination.id).then(() => {
+                  router.refresh();
+                })
+              }
               disabled={test.state.phase === "sending"}
               data-testid="webhook-send-test"
             >
