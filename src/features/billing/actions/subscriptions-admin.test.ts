@@ -7,7 +7,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
-vi.mock("next-intl/server", () => ({ getTimeZone: mocks.zone }));
+vi.mock("next-intl/server", () => ({
+  getTimeZone: mocks.zone,
+  getLocale: () => Promise.resolve("en"),
+}));
 vi.mock("@/features/auth/server", () => ({
   requireContext: () => Promise.resolve({ session: { at: "token" }, context: mocks.context }),
 }));

@@ -144,7 +144,7 @@ describe("the prices of the actions in the platform", () => {
     );
     await user.click(screen.getByRole("button", { name: "More about the actions" }));
     expect(screen.getByRole("note")).toHaveTextContent("such as “Write a product description”");
-    expect(screen.getByRole("note")).toHaveTextContent("Downloading a report");
+    expect(screen.getByRole("note")).toHaveTextContent("Opening or downloading a report");
     await user.click(screen.getByRole("button", { name: "Edit" }));
     // The dialog opens on the price, ready to write over it, and not on its (i)
     await waitFor(() => {

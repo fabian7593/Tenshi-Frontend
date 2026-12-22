@@ -91,13 +91,15 @@ describe("the gate of the terms, in the source", () => {
     expect(missing).toEqual([]);
   });
 
+  // A layout that does not reach the gate is followed through every name it uses, in the whole source: about two
+  // seconds alone, more while the other files of the suite run
   it("no layout of the shell redirects to the gate (only one inside an area the gate leaves open may ask)", () => {
     const redirecting = files
       .filter((file) => file.endsWith("layout.tsx"))
       .filter((file) => gateCovers(routeOf(file)) && reachesGate(text.get(file) ?? ""))
       .map((file) => relative(SHELL, file));
     expect(redirecting).toEqual([]);
-  });
+  }, 20_000);
 
   it("reads a call through a helper and a drawn component", () => {
     expect(reachesGate("const a = await openPage('/x');")).toBe(true);
