@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { RETURN_TO_HEADER } from "@/lib/security/nonce";
 import { readSession, requireContext as requireContextWith } from "@/lib/session/server";
-import { needsCompany } from "@/lib/session/context";
+import { needsCompany } from "@/lib/session/place";
 import {
   WELCOME_PATH,
   companyGateCovers,
