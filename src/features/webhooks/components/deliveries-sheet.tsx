@@ -13,6 +13,7 @@ import {
   type DestinationView,
 } from "../rules";
 import { useWebhookText } from "../use-webhook-text";
+import { DeliveryDetails } from "./delivery-details";
 
 const TONES = {
   succeeded: "success",
@@ -21,6 +22,15 @@ const TONES = {
   failed: "danger",
   canceled: "neutral",
 } as const;
+
+function Problem({ what, todo }: { what: string; todo: string }) {
+  return (
+    <div className="flex flex-col gap-1 text-sm" data-testid="webhook-delivery-reason">
+      <p className="m-0 [overflow-wrap:anywhere]">{what}</p>
+      <p className="m-0 text-muted">{todo}</p>
+    </div>
+  );
+}
 
 /**
  * The deliveries of a destination, the newest first: when, which event, the result in words and "Send again". What
@@ -111,10 +121,10 @@ export function DeliveriesSheet({
                   {" · "}
                   {t("attempts", { count: delivery.attempts })}
                 </p>
-                {delivery.status === "failed" || delivery.status === "canceled" ? (
-                  <p className="m-0 text-sm" data-testid="webhook-delivery-reason">
-                    {text.reasonText(delivery)}
-                  </p>
+                {delivery.status === "failed" ||
+                delivery.status === "canceled" ||
+                (delivery.status === "retrying" && delivery.reason !== null) ? (
+                  <Problem {...text.problem(delivery, destination.url)} />
                 ) : null}
                 {maySendAgain(delivery, destination) ? (
                   <Button
@@ -133,35 +143,7 @@ export function DeliveriesSheet({
                     {t("again")}
                   </Button>
                 ) : null}
-                <details className="text-[13px]">
-                  <summary className="cursor-pointer font-medium text-muted">
-                    {t("technical")}
-                  </summary>
-                  <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                    <dt className="text-muted">{t("code")}</dt>
-                    <dd className="m-0">{delivery.responseCode ?? "—"}</dd>
-                    <dt className="text-muted">{t("duration")}</dt>
-                    <dd className="m-0">
-                      {delivery.durationMs === null
-                        ? "—"
-                        : t("durationValue", { ms: delivery.durationMs })}
-                    </dd>
-                    <dt className="text-muted">{t("eventId")}</dt>
-                    <dd className="m-0 font-mono [overflow-wrap:anywhere]">{delivery.eventId}</dd>
-                  </dl>
-                  <p className="mb-1 mt-2 text-muted">{t("sent")}</p>
-                  <pre className="m-0 max-h-48 overflow-auto rounded-sm bg-surface-2 p-2 font-mono text-xs">
-                    {delivery.payload}
-                  </pre>
-                  {delivery.responseBody === null ? null : (
-                    <>
-                      <p className="mb-1 mt-2 text-muted">{t("answer")}</p>
-                      <pre className="m-0 max-h-32 overflow-auto rounded-sm bg-surface-2 p-2 font-mono text-xs">
-                        {delivery.responseBody}
-                      </pre>
-                    </>
-                  )}
-                </details>
+                <DeliveryDetails delivery={delivery} />
               </li>
             ))}
           </ul>

@@ -26,7 +26,8 @@ export const SAVED_KEY = "tenshi.uploads";
 export type TrayState = "uploading" | "paused" | "needs-file" | "done" | "failed";
 
 /** Why an upload failed, in words the tray has a text for. */
-export type TrayProblem = "too-big" | "off" | "gone" | "failed";
+/** failed: it did not arrive (the connection); refused: it arrived and the screen that sent it says why it could not be used. */
+export type TrayProblem = "too-big" | "off" | "gone" | "failed" | "refused";
 
 export interface TrayItem {
   key: string;

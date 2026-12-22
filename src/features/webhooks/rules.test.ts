@@ -5,9 +5,11 @@ import {
   destinationName,
   eventsByGroup,
   hostOf,
+  isAddressProblem,
   isFinished,
   maySendAgain,
   prettyJson,
+  problemOf,
   urlProblem,
   type CatalogEvent,
 } from "./rules";
@@ -38,6 +40,21 @@ describe("webhooks, what the screens decide by themselves", () => {
       "hooks.zapier.com",
     );
     expect(hostOf("not an address")).toBe("not an address");
+  });
+
+  it("turns the answer of the other tool into a problem somebody can solve", () => {
+    const answered = (responseCode: number | null) =>
+      problemOf({ reason: "answered_error", responseCode });
+    expect([404, 410].map(answered)).toEqual(["missing", "missing"]);
+    expect([401, 403].map(answered)).toEqual(["denied", "denied"]);
+    expect([301, 308].map(answered)).toEqual(["moved", "moved"]);
+    expect([405, 429, 400, 422].map(answered)).toEqual(["page", "busy", "rejected", "rejected"]);
+    expect([500, 503, null].map(answered)).toEqual(["broken", "broken", "broken"]);
+    expect(problemOf({ reason: "timeout", responseCode: null })).toBe("timeout");
+    expect(problemOf({ reason: null, responseCode: null })).toBe("unknown");
+    // Only when the address is what is wrong it offers to change it
+    expect(isAddressProblem("missing")).toBe(true);
+    expect(isAddressProblem("broken")).toBe(false);
   });
 
   it("puts the events in the order of their groups, and the unknown ones last", () => {

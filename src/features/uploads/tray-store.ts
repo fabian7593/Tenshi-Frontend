@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { fromSaved, SAVED_KEY, toSaved, type TrayItem } from "./rules";
+import { fromSaved, SAVED_KEY, toSaved, type TrayItem, type TrayProblem } from "./rules";
 
 /*
   The uploads of the tray, in this tab: a small store every screen can feed (the logo, the files of the AI, an import)
@@ -92,7 +92,8 @@ export const newKey = (): string => {
 export interface TrackedUpload {
   /** How far it is, 0 to 1. */
   progress: (fraction: number) => void;
-  finish: (ok: boolean) => void;
+  /** [problem] says why when it is not ok: "failed" (it did not arrive, the default) or "refused" (the server answered no). */
+  finish: (ok: boolean, problem?: TrayProblem) => void;
 }
 
 /** Shows an upload another screen sends (the logo, a file of the AI) in the tray. */
@@ -114,12 +115,9 @@ export function trackUpload(file: { name: string; size: number }): TrackedUpload
       const sent = Math.floor(Math.max(0, Math.min(1, fraction)) * file.size);
       if (itemOf(key)?.state === "uploading") updateItem(key, { sent });
     },
-    finish: (ok) => {
+    finish: (ok, problem = "failed") => {
       if (itemOf(key) === null) return;
-      updateItem(
-        key,
-        ok ? { state: "done", sent: file.size } : { state: "failed", problem: "failed" },
-      );
+      updateItem(key, ok ? { state: "done", sent: file.size } : { state: "failed", problem });
     },
   };
 }
@@ -132,7 +130,8 @@ export function trackFetch(
   const tracked = trackUpload(file);
   sending.then(
     (response) => {
-      tracked.finish(response.ok);
+      // An answer that is not ok means the file arrived and was refused: never "check your connection"
+      tracked.finish(response.ok, "refused");
     },
     () => {
       tracked.finish(false);

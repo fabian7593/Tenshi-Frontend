@@ -21,7 +21,8 @@
       "enabled": {
         "label": "Responder aos visitantes do meu site",
         "hint": "Desativado: o chat não abre em lugar nenhum e nada é gasto.",
-        "help": "Ativado, o chat responde nos seus sites e na sua própria página. Cada conversa usa os seus créditos."
+        "help": "Ativado, o chat responde nos seus sites e na sua própria página. Cada conversa usa os seus créditos.",
+        "hintOn": "Ligado: os visitantes dos seus sites podem perguntar. As respostas usam seus créditos."
       },
       "look": "Aparência",
       "greeting": {
@@ -33,9 +34,24 @@
       "color": {
         "label": "Cor",
         "hint": "A cor do botão e da parte de cima do chat.",
-        "help": "Use a cor principal do seu site, no formato #rrggbb. O texto sobre ela fica preto ou branco para ser bem lido.",
+        "help": "Use a cor principal do seu site. O texto em cima fica preto ou branco para ser fácil de ler.",
         "invalid": "Escreva uma cor como #0f766e.",
-        "picker": "Escolher a cor"
+        "picker": "Escolher outra cor",
+        "swatches": "Cores para escolher",
+        "own": "Outra cor",
+        "code": "Escrever o código da cor",
+        "codeLabel": "Código da cor",
+        "codeHint": "Se quem faz o seu site passou um código como #0f766e, escreva aqui.",
+        "names": {
+          "green": "Verde",
+          "blue": "Azul",
+          "indigo": "Índigo",
+          "violet": "Violeta",
+          "pink": "Rosa",
+          "red": "Vermelho",
+          "orange": "Laranja",
+          "black": "Preto"
+        }
       },
       "sources": {
         "title": "O que ele pode ler",
@@ -74,14 +90,14 @@
       },
       "save": "Salvar",
       "saving": "Salvando…",
-      "nowhere": "Ativado, mas sem sites e sem página própria: não abre em lugar nenhum."
+      "nowhere": "Ativado, mas sem sites e sem página própria: não abre em lugar nenhum.",
+      "unsaved": "Você tem alterações não salvas.",
+      "check": "Falta algo: veja o campo em vermelho, acima.",
+      "savedOff": "Salvo. O chat está desligado: ninguém o vê até você ligá-lo."
     },
     "install": {
       "title": "Coloque no seu site",
-      "body": "Cole esta linha no seu site, no final de cada página. O botão do chat aparece no canto.",
-      "off": "O chat está desligado. Ligue acima e salve; depois esta linha funciona.",
-      "noWebsite": "Escreva o endereço do seu site em “Seus sites” e salve. Até lá esta linha não faz nada.",
-      "opensAt": "Abre em {websites}.",
+      "body": "São três passos. Cada um é marcado quando está pronto.",
       "helpLabel": "Mais sobre {name}",
       "example": "Exemplo",
       "copy": "Copiar",
@@ -107,7 +123,36 @@
         "body": "A linha do seu site para de funcionar agora mesmo, e o link da página também. Cole a linha nova para o chat voltar.",
         "confirm": "Fazer uma linha nova",
         "cancel": "Cancelar"
-      }
+      },
+      "working": "Funciona em {website}. Visto {when}.",
+      "step": {
+        "done": "Pronto",
+        "todo": "Falta",
+        "label": "Passo {number}"
+      },
+      "turnOn": {
+        "title": "Ligue o chat e salve",
+        "todo": "Ligue “Responder aos visitantes do meu site”, acima, e clique em Salvar.",
+        "done": "Está ligado."
+      },
+      "website": {
+        "title": "Escreva o endereço do seu site e salve",
+        "todo": "Escreva em “Seus sites”, acima, e clique em Salvar. O chat só abre nos sites dessa lista.",
+        "done": "Abre em {websites}."
+      },
+      "line": {
+        "title": "Cole esta linha no seu site",
+        "locked": "A linha aparece aqui quando você salvar pela primeira vez.",
+        "waiting": "Ainda não vimos a linha no seu site. Cole, abra o seu site e clique em “Verificar agora”.",
+        "seen": "Vimos a linha em {website}, {when}.",
+        "seenOff": "A linha já está em {website}: só faltam os passos acima."
+      },
+      "refused": "A linha está em {website}, mas esse endereço não está em “Seus sites”, então o chat não aparece lá. Se esse site é seu, adicione.",
+      "add": "Adicionar {website}",
+      "added": "Adicionado. Abra esse site de novo: o chat já aparece lá.",
+      "check": "Verificar agora",
+      "insecure": "A linha está em {website}, mas esse site não é seguro (o endereço começa com http://). O chat só abre em sites cujo endereço começa com https://. Peça a quem hospeda o seu site para ativar: costuma ser grátis.",
+      "addedOff": "Adicionado. O chat está desligado: ligue-o (passo 1) e ele aparece nesse site."
     },
     "usage": {
       "title": "Este mês",
@@ -189,7 +234,8 @@
         "send": "Enviar",
         "hint": "Só a equipe da empresa vai ver.",
         "sent": "Obrigado! A equipe vai escrever para você em breve.",
-        "invalid": "Escreva um e-mail como voce@example.com."
+        "invalid": "Escreva um e-mail como voce@example.com.",
+        "ask": "Prefere que uma pessoa da equipe escreva para você?"
       },
       "kind": {
         "unknown": "Ainda não sei isso. Deixe seu e-mail e a equipe vai escrever para você.",

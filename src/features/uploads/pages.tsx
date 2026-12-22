@@ -1,9 +1,11 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { DescriptionList, InfoTip, LoadError, PageHeader, StatCard } from "@/components/ui";
 import { formatBytes } from "@/lib/i18n/format";
-import { hasModule } from "@/lib/session";
+import { canOpen, hasModule } from "@/lib/session";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { allNav } from "@/features/navigation";
 import { loadStorage, type StorageView } from "./dal/storage";
 import { FILES_HREF } from "./nav";
 
@@ -31,7 +33,18 @@ async function Section({
   );
 }
 
-async function StorageBody({ view, multi }: { view: StorageView; multi: boolean }) {
+const PLANS_HREF = "/platform/plans";
+
+async function StorageBody({
+  view,
+  multi,
+  plansHref,
+}: {
+  view: StorageView;
+  multi: boolean;
+  /** The page of the plans, for who may open it. */
+  plansHref: string | null;
+}) {
   const t = await getTranslations("uploads.files");
   const locale = await getLocale();
   const format = await getFormatter();
@@ -79,19 +92,29 @@ async function StorageBody({ view, multi }: { view: StorageView; multi: boolean 
         <DescriptionList
           items={[
             { label: t("limits.largest"), value: size(limits.default_max_file_mb * MB) },
-            { label: t("limits.parts"), value: size(limits.chunk_size_mb * MB) },
-            {
-              label: t("limits.inParts"),
-              value: t("limits.fromSize", { size: size(limits.resumable_threshold_mb * MB) }),
-            },
             {
               label: t("limits.unfinished"),
               value: t("limits.hours", { hours: limits.expiration_hours }),
             },
-            { label: t("limits.previewRows"), value: format.number(limits.import_preview_rows) },
-            { label: t("limits.errorsKept"), value: format.number(limits.import_max_errors) },
           ]}
         />
+        <details className="text-sm">
+          <summary className="cursor-pointer py-1 text-[13px] font-medium text-muted">
+            {t("limits.more")}
+          </summary>
+          <DescriptionList
+            className="mt-2"
+            items={[
+              { label: t("limits.parts"), value: size(limits.chunk_size_mb * MB) },
+              {
+                label: t("limits.inParts"),
+                value: t("limits.fromSize", { size: size(limits.resumable_threshold_mb * MB) }),
+              },
+              { label: t("limits.previewRows"), value: format.number(limits.import_preview_rows) },
+              { label: t("limits.errorsKept"), value: format.number(limits.import_max_errors) },
+            ]}
+          />
+        </details>
         <p className="text-[13px] text-muted">{t("limits.where")}</p>
       </Section>
       {view.plans.length === 0 ? null : (
@@ -105,6 +128,14 @@ async function StorageBody({ view, multi }: { view: StorageView; multi: boolean 
                   : size(plan.max_file_mb * MB),
             }))}
           />
+          {plansHref === null ? null : (
+            <Link
+              href={plansHref}
+              className="self-start text-sm font-semibold text-accent underline-offset-2 hover:underline"
+            >
+              {t("plans.change")}
+            </Link>
+          )}
         </Section>
       )}
     </div>
@@ -126,7 +157,11 @@ export async function FilesPage() {
         crumbs={await pageCrumbs(FILES_HREF)}
       />
       {view.ok ? (
-        <StorageBody view={view.value} multi={access.context.tenancy === "multi"} />
+        <StorageBody
+          view={view.value}
+          multi={access.context.tenancy === "multi"}
+          plansHref={canOpen(allNav, access.context, PLANS_HREF) ? PLANS_HREF : null}
+        />
       ) : (
         <LoadError />
       )}

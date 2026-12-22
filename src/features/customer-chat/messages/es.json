@@ -11,7 +11,7 @@
     "plan": {
       "title": "Tu plan no incluye el chat para tus clientes",
       "body": "Con él, los visitantes de tu sitio preguntan y la IA les responde con tus archivos, usando tus créditos. Cambia tu plan para encenderlo.",
-      "change": "Cambiar plan"
+      "change": "Cambiar de plan"
     },
     "settings": {
       "helpLabel": "Más sobre {name}",
@@ -21,7 +21,8 @@
       "enabled": {
         "label": "Responder a los visitantes de mi sitio",
         "hint": "Apagado: el chat no se abre en ningún lado y no se gasta nada.",
-        "help": "Encendido, el chat responde en tus sitios y en su propia página. Cada conversación usa tus créditos."
+        "help": "Encendido, el chat responde en tus sitios y en su propia página. Cada conversación usa tus créditos.",
+        "hintOn": "Encendido: los visitantes de tus sitios pueden preguntar. Las respuestas usan tus créditos."
       },
       "look": "Cómo se ve",
       "greeting": {
@@ -33,9 +34,24 @@
       "color": {
         "label": "Color",
         "hint": "El color del botón y de la parte de arriba del chat.",
-        "help": "Usa el color principal de tu sitio, con la forma #rrggbb. El texto encima se pone negro o blanco para que se lea bien.",
+        "help": "Usa el color principal de tu sitio. El texto encima se pone negro o blanco para que se lea bien.",
         "invalid": "Escribe un color como #0f766e.",
-        "picker": "Elige el color"
+        "picker": "Elegir otro color",
+        "swatches": "Colores para elegir",
+        "own": "Otro color",
+        "code": "Escribir el código del color",
+        "codeLabel": "Código del color",
+        "codeHint": "Si quien hace tu sitio te dio un código como #0f766e, escríbelo aquí.",
+        "names": {
+          "green": "Verde",
+          "blue": "Azul",
+          "indigo": "Índigo",
+          "violet": "Violeta",
+          "pink": "Rosado",
+          "red": "Rojo",
+          "orange": "Naranja",
+          "black": "Negro"
+        }
       },
       "sources": {
         "title": "Qué puede leer",
@@ -74,14 +90,14 @@
       },
       "save": "Guardar",
       "saving": "Guardando…",
-      "nowhere": "Encendido, pero sin sitios ni página propia: no se abre en ningún lado."
+      "nowhere": "Encendido, pero sin sitios ni página propia: no se abre en ningún lado.",
+      "unsaved": "Tienes cambios sin guardar.",
+      "check": "Falta algo: mira el campo en rojo, arriba.",
+      "savedOff": "Guardado. El chat está apagado: nadie lo ve hasta que lo enciendas."
     },
     "install": {
       "title": "Ponlo en tu sitio web",
-      "body": "Pega esta línea en tu sitio, al final de cada página. El botón del chat aparece en la esquina.",
-      "off": "El chat está apagado. Enciéndelo arriba y guarda; después esta línea funciona.",
-      "noWebsite": "Escribe la dirección de tu sitio en «Tus sitios web» y guarda. Hasta entonces esta línea no hace nada.",
-      "opensAt": "Se abre en {websites}.",
+      "body": "Son tres pasos. Cada uno se marca cuando está listo.",
       "helpLabel": "Más sobre {name}",
       "example": "Ejemplo",
       "copy": "Copiar",
@@ -107,7 +123,36 @@
         "body": "La línea de tu sitio deja de funcionar ya mismo, y también el enlace de la página. Pega la línea nueva para que vuelva el chat.",
         "confirm": "Hacer una línea nueva",
         "cancel": "Cancelar"
-      }
+      },
+      "working": "Funciona en {website}. Lo vimos {when}.",
+      "step": {
+        "done": "Listo",
+        "todo": "Falta",
+        "label": "Paso {number}"
+      },
+      "turnOn": {
+        "title": "Enciende el chat y guarda",
+        "todo": "Enciende «Responder a los visitantes de mi sitio», arriba, y pulsa Guardar.",
+        "done": "Está encendido."
+      },
+      "website": {
+        "title": "Escribe la dirección de tu sitio y guarda",
+        "todo": "Escríbela en «Tus sitios web», arriba, y pulsa Guardar. El chat solo se abre en los sitios de esa lista.",
+        "done": "Se abre en {websites}."
+      },
+      "line": {
+        "title": "Pega esta línea en tu sitio",
+        "locked": "La línea aparece aquí cuando guardes por primera vez.",
+        "waiting": "Todavía no vimos la línea en tu sitio. Pégala, abre tu sitio y pulsa «Comprobar ahora».",
+        "seen": "Vimos la línea en {website}, {when}.",
+        "seenOff": "La línea ya está en {website}: solo faltan los pasos de arriba."
+      },
+      "refused": "La línea está en {website}, pero esa dirección no está en «Tus sitios web», así que ahí el chat no se ve. Si ese sitio es tuyo, agrégalo.",
+      "add": "Agregar {website}",
+      "added": "Agregado. Abre ese sitio otra vez: el chat ya se ve ahí.",
+      "check": "Comprobar ahora",
+      "insecure": "La línea está en {website}, pero ese sitio no es seguro (su dirección empieza con http://). El chat solo se abre en sitios cuya dirección empieza con https://. Pídele a quien aloja tu sitio que lo active: suele ser gratis.",
+      "addedOff": "Agregado. El chat está apagado: enciéndelo (paso 1) y se verá en ese sitio."
     },
     "usage": {
       "title": "Este mes",
@@ -189,7 +234,8 @@
         "send": "Enviar",
         "hint": "Solo lo verá el equipo de la empresa.",
         "sent": "¡Gracias! El equipo te escribirá pronto.",
-        "invalid": "Escribe un correo como tu@example.com."
+        "invalid": "Escribe un correo como tu@example.com.",
+        "ask": "¿Prefieres que te escriba una persona del equipo?"
       },
       "kind": {
         "unknown": "Todavía no sé eso. Déjanos tu correo y el equipo te escribe.",

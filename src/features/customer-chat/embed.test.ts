@@ -180,6 +180,10 @@ describe("the script for the websites", () => {
     expect(() => new Script(script)).not.toThrow();
     expect(script).toContain('"/c/" + key + "?origin="');
     expect(script).toContain("event.source !== frame.contentWindow");
+    // It does not show until the chat says it is there: never a broken square in front of a visitor
+    expect(script.indexOf('style.visibility = "hidden"')).toBeGreaterThan(0);
+    expect(script.indexOf('style.visibility = "hidden"')).toBeLessThan(script.indexOf("place()"));
+    expect(script).toContain('style.visibility = "visible"');
     // A frame that never says it is there is taken away, with the reason in the console
     expect(script).toContain("frame.parentNode.removeChild(frame)");
     expect(script).toContain("Your websites");

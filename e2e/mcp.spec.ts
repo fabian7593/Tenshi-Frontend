@@ -217,16 +217,20 @@ test.describe("AI tools, the super admin (step 8)", () => {
     await expectNoViolations(page, "AI tools, empty");
 
     await page.getByTestId("mcp-add-server").click();
-    const sheet = page.getByRole("dialog", { name: "Add a server" });
+    const sheet = page.getByRole("dialog", { name: "Connect another system" });
     await sheet.getByLabel("Name", { exact: true }).fill("Our Docs");
     await expect(sheet.getByText("Saved as our_docs")).toBeVisible();
     await sheet.getByLabel("Address", { exact: true }).fill("docs.example.com");
     await page.getByTestId("mcp-server-save").click();
     await expect(sheet.getByText("Write a full address that starts with https://")).toBeVisible();
     await sheet.getByLabel("Address", { exact: true }).fill("https://docs.example.com/mcp");
-    await sheet.getByLabel("A key in Authorization (Bearer)").check();
+    // How the key is sent is folded: only a system that names a header needs it
+    await expect(sheet.getByLabel("With a name of its own")).toBeHidden();
+    await sheet.getByText("Advanced options").click();
+    await sheet.getByLabel("With a name of its own").check();
     await page.getByTestId("mcp-server-save").click();
-    await expect(sheet.getByText("Write the key of the server.")).toBeVisible();
+    await expect(sheet.getByText("Write the key, or choose the usual way below.")).toBeVisible();
+    await sheet.getByLabel("The usual way").check();
     await sheet.getByLabel("Key", { exact: true }).fill("a-key-for-the-test");
     await page.getByTestId("mcp-server-save").click();
 
@@ -269,12 +273,12 @@ test.describe("AI tools, the super admin (step 8)", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/ai-tools");
     await page.getByTestId("mcp-add-server").click();
-    const sheet = page.getByRole("dialog", { name: "Add a server" });
+    const sheet = page.getByRole("dialog", { name: "Connect another system" });
     await sheet.getByLabel("Name", { exact: true }).fill("tickets");
     await sheet.getByLabel("Address", { exact: true }).fill("https://tickets.example.com/mcp");
     await page.getByTestId("mcp-server-save").click();
     await expect(
-      page.getByText("Saved, but the server did not answer.", { exact: false }),
+      page.getByText("Saved, but the system did not answer.", { exact: false }),
     ).toBeVisible();
     await expect(page.getByTestId("mcp-server-tickets")).toContainText(
       "Its tools were not checked yet.",

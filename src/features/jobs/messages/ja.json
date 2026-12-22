@@ -45,7 +45,7 @@
     },
     "admin": {
       "title": "バックグラウンドタスク",
-      "description": "プラットフォームがバックグラウンドで実行するすべてのタスク（インポート、メール、Webhook）です。失敗したものは再試行できます。",
+      "description": "みんなが作業を続けている間にアプリが自動で行うこと：メール送信、ファイルの読み取り、ほかのツールへの通知。失敗したものは開いて確認し、原因が解決したらもう一度実行してください。",
       "emptyTitle": "タスクはありません",
       "emptyFilteredTitle": "この状態のタスクはありません",
       "emptyBody": "タスクは待機中、実行中、完了時にここに表示されます。",
@@ -68,7 +68,26 @@
       "attempts": "試行回数",
       "attemptsOf": "{done} / {max}",
       "lastError": "最後のエラー",
-      "noError": "なし"
+      "noError": "なし",
+      "failed": "完了できませんでした。原因を解決したら「再試行」を押してください。最後のエラーは「技術的な詳細」にあります。",
+      "failedWebhook": "相手のツールが通知を受け取れませんでした。接続した人は、理由と対処法を「Webhook」で確認できます。"
+    },
+    "type": {
+      "email_send": "メールを送る",
+      "email_announcement": "お知らせを送る",
+      "webhook_deliver": "ほかのツールへの通知（Webhook）",
+      "ai_run": "AI エージェントの作業",
+      "ai_exam": "AI モデルの試験",
+      "ai_index_messages": "チャットを検索できるようにする",
+      "ai_memory_extract": "チャットの大事な内容を覚える",
+      "rag_ingest": "AI のためにファイルを読む",
+      "schedule_run": "予定されたタスク",
+      "embeddings_reindex": "意味による検索を準備し直す",
+      "tenshi_text_extract": "ファイルの文字を読む",
+      "billing_charge_renewal": "更新の支払いを請求する",
+      "payments_process_event": "支払いを記録する",
+      "uploads_checksum": "アップロードされたファイルを確認する",
+      "event_credits_period_grant": "期間のクレジットを付与する"
     }
   }
 }

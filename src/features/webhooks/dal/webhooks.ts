@@ -31,6 +31,7 @@ const catalogWire = z.object({
     max_endpoints: z.number(),
     used: z.number(),
     pause_after_failures: z.number(),
+    max_attempts: z.number(),
   }),
   groups: z.array(z.object({ key: z.string(), name: z.string() })),
   events: z.array(
@@ -53,6 +54,7 @@ const endpointWire = z.object({
   state: z.enum(DESTINATION_STATES).catch("working"),
   consecutive_failures: z.number().nullish(),
   failing_since: z.string().nullish(),
+  last_delivery: z.object({ arrived: z.boolean() }).nullish(),
   created_date: z.string(),
 });
 
@@ -80,6 +82,7 @@ const destinationOf = (wire: z.infer<typeof endpointWire>): DestinationView => (
   state: wire.state,
   failures: wire.consecutive_failures ?? 0,
   failingSince: wire.failing_since ?? null,
+  last: wire.last_delivery ?? null,
   createdAt: wire.created_date,
 });
 
@@ -131,6 +134,7 @@ export async function getWebhooks(
       max: wire.limits.max_endpoints,
       used: wire.limits.used,
       pauseAfter: wire.limits.pause_after_failures,
+      maxAttempts: wire.limits.max_attempts,
     },
     groups: wire.groups,
     events: wire.events.map((event) => ({

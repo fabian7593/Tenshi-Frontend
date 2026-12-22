@@ -40,7 +40,8 @@
       "technical": "技术详情",
       "address": "供助手使用的应用地址",
       "copy": "复制",
-      "copied": "已复制"
+      "copied": "已复制",
+      "addressHelp": "助手连接本应用的地址。连接 AI 的步骤里已经包含它，只有其他工具要求时才需要。"
     },
     "newKey": {
       "title": "连接一个 AI",
@@ -63,7 +64,8 @@
       "key": "你的密钥",
       "copy": "复制",
       "copied": "已复制",
-      "done": "我已复制，完成"
+      "done": "我已复制，完成",
+      "keyHelp": "它让你的助手以你的身份进入。不要通过聊天或邮件发送：拥有它的人可以做你在这里能做的一切。"
     },
     "paste": {
       "label": "你的助手",
@@ -103,13 +105,13 @@
     },
     "tools": {
       "title": "AI 工具",
-      "subtitle": "应用的智能体可以使用其工具的其他系统。由你选择哪些工具：其他内容不会到达智能体。",
-      "add": "添加服务器",
+      "subtitle": "应用的 AI 可以使用的其他系统的工具。由你选择哪些工具，其他内容不会传给智能体。",
+      "add": "连接系统",
       "empty": {
         "title": "还没有 AI 工具",
-        "description": "例如：添加你的文档服务器，让智能体搜索文档，并在它们写页面之前请人审批。"
+        "description": "例如：连接你的文档系统，让智能体搜索文档，并在写页面之前请人审批。"
       },
-      "listLabel": "AI 工具服务器",
+      "listLabel": "已连接的系统",
       "on": "已开启",
       "off": "已关闭",
       "activeOf": "智能体可以使用 {name}",
@@ -121,9 +123,9 @@
       "edit": "修改",
       "remove": "移除",
       "checked": "已检查：智能体获得你选择的工具",
-      "notReached": "服务器没有响应。请检查它的地址和密钥，然后重试。",
+      "notReached": "系统没有响应。请检查地址和密钥后重试。",
       "savedChoose": "已保存。现在选择它的工具",
-      "savedNotReached": "已保存，但服务器没有响应。请检查它的地址和密钥。",
+      "savedNotReached": "已保存，但系统没有响应。请检查地址和密钥。",
       "toolsSaved": "智能体获得你选择的工具",
       "removeTitle": "移除“{name}”？",
       "removeBody": "智能体会立即停止使用它的工具，它的密钥会被删除。你之后可以重新添加。",
@@ -135,7 +137,7 @@
       "keyLabel": "密钥",
       "keyTypes": {
         "none": "无密钥",
-        "bearer": "在 Authorization（Bearer）中",
+        "bearer": "以常用方式发送（Authorization: Bearer）",
         "header": "在自定义请求头中"
       },
       "keyIn": "在请求头 {header} 中",
@@ -143,37 +145,41 @@
       "seconds": "{count, plural, other {# 秒}}"
     },
     "server": {
-      "addTitle": "添加服务器",
+      "addTitle": "连接其他系统",
       "editTitle": "修改 {name}",
-      "body": "你要连接的系统会提供其 MCP 服务器的地址，如有需要还会提供密钥。",
+      "body": "让 AI 使用其他系统的工具，例如你的文档或日历。那个系统会给你一个地址，有时还有一个密钥。",
       "name": "名称",
-      "nameHelp": "这个服务器的简短名称。智能体看到的工具名称前面会带上它，之后无法更改。",
+      "nameHelp": "用来识别这个系统的简短名称。智能体看到的工具名称前面会带上它，之后无法更改。",
       "nameAs": "保存为 {name}",
       "nameMissing": "请填写以字母开头的名称。",
       "url": "地址",
-      "urlHelp": "MCP 服务器的地址，来自你要连接的系统的文档。",
+      "urlHelp": "由那个系统提供：在它的文档里称为“MCP 服务器”或“MCP 地址”。",
       "urlWrong": "请填写以 https:// 开头的完整地址",
       "description": "用途",
-      "descriptionHelp": "简单说明服务器做什么。智能体会读这些文字来判断何时使用它。",
+      "descriptionHelp": "简单说明这个系统做什么。智能体会读这些文字来判断何时使用它。",
       "descriptionExample": "公司的文档",
-      "auth": "它如何要求密钥",
-      "authHelp": "服务器的文档会说明。大多数使用 Authorization（Bearer）。",
+      "auth": "密钥的发送方式",
+      "authHelp": "几乎所有系统都使用常用方式。只有当文档给出请求头名称时才需要更改。",
       "authTypes": {
-        "none": "不需要密钥",
-        "bearer": "密钥放在 Authorization（Bearer）中",
-        "header": "密钥放在自定义请求头中"
+        "bearer": "常用方式",
+        "header": "使用自定义名称"
       },
-      "header": "请求头名称",
-      "headerHelp": "服务器从哪个请求头读取密钥。",
-      "headerWrong": "请填写请求头名称：字母、数字和短横线。",
+      "header": "发送时使用的名称",
+      "headerHelp": "在那个系统的文档里称为“请求头”或“header”。",
+      "headerWrong": "请用字母、数字和短横线填写该名称。",
       "key": "密钥",
-      "keyHelp": "服务器给你的密钥。它会被加密保存，之后不再显示。",
+      "keyHelp": "那个系统给你的密钥，有时称为“令牌”或“API key”。它会被加密保存，之后不再显示。",
       "keyKept": "已保存一个密钥。只有要更换时才填写新的。",
-      "keyMissing": "请填写服务器的密钥。",
-      "refused": "无法保存。请确认名称没有被其他服务器使用，并且地址是公开的、以 https:// 开头",
+      "keyMissing": "请填写密钥，或在下方选择常用方式。",
+      "refused": "无法保存。请确认没有其他系统使用该名称，并且地址是公开的、以 https:// 开头",
       "cancel": "取消",
       "add": "添加并检查工具",
-      "save": "保存并检查工具"
+      "save": "保存并检查工具",
+      "nameExample": "documents",
+      "keyHint": "如果那个系统不需要密钥，请留空。",
+      "keyRemove": "删除已保存的密钥",
+      "keyRemoved": "保存后会删除已保存的密钥。",
+      "advanced": "高级选项"
     },
     "choose": {
       "title": "{name} 的工具",

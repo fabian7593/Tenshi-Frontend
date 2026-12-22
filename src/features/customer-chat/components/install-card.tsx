@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   Button,
@@ -12,35 +12,37 @@ import {
   ConfirmDialog,
   CopyField,
   Field,
-  InlineAlert,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { ErrorView } from "@/lib/api-error";
 import { rotateKeyAction } from "../actions/company";
-import { hostedLinkOf, snippetOf, type ChatView } from "../rules";
+import { hostedLinkOf, type ChatView } from "../rules";
+import { InstallSteps } from "./install-steps";
 
 /**
- * How to put the chat on the website: the one line to paste, and the link of the page of its own. A new line (a new
- * key) is in the folded part: it stops the old one at once, so it asks first.
+ * How to put the chat on the website: the three steps with what is missing, and the link of the page of its own. A new
+ * line (a new key) is in the folded part: it stops the old one at once, so it asks first.
  */
 export function InstallCard({
   view,
   webOrigin,
   onChanged,
+  onSeen,
+  onWebsiteAdded,
 }: {
   view: ChatView;
   webOrigin: string;
   onChanged: (view: ChatView) => void;
+  onSeen: (view: ChatView) => void;
+  onWebsiteAdded: (view: ChatView, website: string) => void;
 }) {
   const t = useTranslations("customerChat.install");
   const errors = useErrorText();
-  const format = useFormatter();
   const [asking, setAsking] = useState(false);
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState<ErrorView | null>(null);
   const key = view.settings.publicKey;
-  if (key === null) return null;
-  const link = hostedLinkOf(webOrigin, key);
+  const link = key === null ? null : hostedLinkOf(webOrigin, key);
   const help = (name: string) => ({
     helpLabel: t("helpLabel", { name }),
     exampleLabel: t("example"),
@@ -52,32 +54,13 @@ export function InstallCard({
         <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <p className="m-0 text-sm text-muted">{t("body")}</p>
-        {!view.settings.enabled ? (
-          <InlineAlert tone="warning">{t("off")}</InlineAlert>
-        ) : view.settings.origins.length === 0 ? (
-          <InlineAlert tone="warning">{t("noWebsite")}</InlineAlert>
-        ) : (
-          <p className="m-0 text-sm break-words" data-testid="chat-opens-at">
-            {t("opensAt", { websites: format.list(view.settings.origins) })}
-          </p>
-        )}
-        <Field
-          label={t("snippet.label")}
-          hint={t("snippet.hint")}
-          help={t("snippet.help")}
-          {...help(t("snippet.label"))}
-        >
-          {(control) => (
-            <CopyField
-              {...control}
-              value={snippetOf(webOrigin, key)}
-              copyLabel={t("copy")}
-              copiedLabel={t("copied")}
-            />
-          )}
-        </Field>
-        {view.settings.hostedPage ? (
+        <InstallSteps
+          view={view}
+          webOrigin={webOrigin}
+          onSeen={onSeen}
+          onWebsiteAdded={onWebsiteAdded}
+        />
+        {link !== null && view.settings.hostedPage && view.state === "on" ? (
           <Field
             label={t("link.label")}
             hint={t("link.hint")}
@@ -103,7 +86,7 @@ export function InstallCard({
             )}
           </Field>
         ) : null}
-        <details className="text-sm">
+        <details className="text-sm" hidden={key === null}>
           <summary className="cursor-pointer font-medium">{t("technical.title")}</summary>
           <div className="mt-3 flex flex-col items-start gap-3">
             <p className="m-0 text-muted">{t("technical.body")}</p>

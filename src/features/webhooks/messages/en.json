@@ -13,7 +13,8 @@
       "examplesTitle": "For example",
       "sheet": "A new row in a spreadsheet when a payment arrives, with Zapier, Make or n8n.",
       "chat": "A message in a chat channel, like Slack, when someone joins the team.",
-      "server": "Your own server, to update your systems as things happen."
+      "server": "Your own server, to update your systems as things happen.",
+      "sheetCompany": "A new row in a spreadsheet when a visitor leaves you a message, with Zapier, Make or n8n."
     },
     "add": "Add a destination",
     "limit": "{used} of {max} destinations",
@@ -35,13 +36,17 @@
       "delete": "Delete",
       "resume": "Resume",
       "pausedByItself": "It paused by itself after {count, plural, one {# delivery} other {# deliveries}} in a row did not arrive. Check that the address still works, send a test, and resume it.",
-      "failingHelp": "The last deliveries did not arrive. They are tried again; if it goes on, it pauses by itself."
+      "failingHelp": "The last deliveries did not arrive. They are tried again; if it goes on, it pauses by itself.",
+      "untestedHelp": "Nothing was sent to it lately. Send a test to know that it arrives.",
+      "lastFailedHelp": "The last thing we sent did not arrive. Send a test to see why and what to do."
     },
     "state": {
       "working": "Working",
       "failing": "Failing since {date}",
       "paused": "Paused",
-      "paused_by_itself": "Paused by itself"
+      "paused_by_itself": "Paused by itself",
+      "untested": "Not tested",
+      "last_failed": "The last one did not arrive"
     },
     "steps": {
       "label": "Steps to add a destination",
@@ -98,10 +103,20 @@
     "test": {
       "intro": "Send a test notice to check that the address receives it.",
       "send": "Send a test",
-      "sending": "Sending the test…",
-      "arrived": "The test arrived. The destination is ready.",
-      "notArrived": "The test did not arrive: {reason}",
-      "waiting": "Still waiting for an answer. Look at its deliveries in a moment."
+      "sending": "Sending the test to {host}…",
+      "waiting": "Still waiting for an answer. Look at its deliveries in a moment.",
+      "title": "Test of “{name}”",
+      "okTitle": "The test arrived",
+      "okBody": "{host} got it and answered that everything is fine. The notices you chose will arrive here.",
+      "okPaused": "{host} got it and answered that everything is fine. Turn the destination on so that the notices arrive too.",
+      "failTitle": "The test did not arrive",
+      "todo": "What to do",
+      "next": "This was only a test: nothing was lost, and it is not sent again by itself. A real notice that does not arrive is tried up to {attempts, plural, one {# time} other {# times}}.",
+      "nextPause": "If {count, plural, one {# notice never arrives} other {# notices in a row never arrive}}, the destination pauses by itself and we tell you.",
+      "again": "Send another test",
+      "close": "Close",
+      "technical": "Technical details",
+      "fix": "Change the address"
     },
     "result": {
       "succeeded": "Arrived",
@@ -109,16 +124,6 @@
       "retrying": "Trying again",
       "failed": "Did not arrive",
       "canceled": "Not sent"
-    },
-    "reason": {
-      "answered_error": "the address answered with an error. Check the other tool.",
-      "blocked": "that address is not allowed. Use a public address.",
-      "timeout": "the address took too long to answer.",
-      "not_found": "that address does not exist. Check that it is written right.",
-      "refused": "the address refused the connection.",
-      "unreachable": "the address could not be reached.",
-      "canceled": "the destination was paused or deleted before it was sent.",
-      "unknown": "something went wrong. Try again in a moment."
     },
     "deliveries": {
       "title": "Deliveries of “{name}”",
@@ -155,7 +160,73 @@
       "paused": "The destination is paused. Resume it first.",
       "limit_reached": "You reached the most destinations here. Delete one to add another.",
       "invalid_url": "That address cannot be used. Use a public address that starts with https://",
-      "invalid_events": "Some of those events are not available any more. Choose them again."
+      "invalid_events": "Some of those events are not available any more. Choose them again.",
+      "url": {
+        "scheme": "That is not a web address. It starts with https://",
+        "https_only": "The address must start with https:// so nobody can read the notices on the way.",
+        "credentials": "Take the user and the password out of the address: every notice is signed, so the other tool knows it comes from here.",
+        "too_long": "That address is too long.",
+        "not_found": "We did not find that site on the internet. Check the address letter by letter, or copy it again from the other tool.",
+        "private": "That address is private: it only opens inside one network, so notices from here cannot reach it. Use the public address the other tool gives you."
+      }
+    },
+    "problem": {
+      "missing": {
+        "what": "We reached {host}, but that address does not exist there.",
+        "todo": "Copy the address again from the other tool: a part may be missing, or its webhook was deleted there."
+      },
+      "denied": {
+        "what": "We reached {host}, but it did not let us in.",
+        "todo": "That tool asks for a password or a permission. Look there for the address made to receive webhooks: it needs no sign-in."
+      },
+      "page": {
+        "what": "The address exists, but it is a normal page: it does not receive notices.",
+        "todo": "Look in the other tool for the address of its webhook and paste that one here."
+      },
+      "moved": {
+        "what": "{host} sent us to another address, and for safety we do not follow it.",
+        "todo": "Paste the final address that the other tool gives you."
+      },
+      "busy": {
+        "what": "{host} is getting too many messages right now.",
+        "todo": "Wait a few minutes and send another test."
+      },
+      "rejected": {
+        "what": "We reached {host}, but it did not accept the message.",
+        "todo": "Check in the other tool that its webhook is on and that it accepts any content."
+      },
+      "broken": {
+        "what": "The address is right and the notice reached {host}, but that tool failed when it read it.",
+        "todo": "The problem is there, not here. Look at the history of the other tool, or ask who manages it, and send another test."
+      },
+      "blocked": {
+        "what": "That address is private: it only exists inside a network, so we do not send anything there.",
+        "todo": "Use a public address, one that opens from any computer."
+      },
+      "timeout": {
+        "what": "{host} took too long to answer, so we stopped waiting.",
+        "todo": "Check that the other tool is running, and send another test."
+      },
+      "not_found": {
+        "what": "We did not find {host} on the internet.",
+        "todo": "Check the address letter by letter, or copy it again from the other tool."
+      },
+      "refused": {
+        "what": "{host} exists, but nothing is answering there.",
+        "todo": "Check that the other tool is running, and send another test."
+      },
+      "unreachable": {
+        "what": "We could not connect to {host}.",
+        "todo": "Check that the address starts with https:// and opens from any computer, and send another test."
+      },
+      "canceled": {
+        "what": "It was not sent: the destination was paused or deleted first.",
+        "todo": "Turn it on again and send another test."
+      },
+      "unknown": {
+        "what": "Something went wrong on the way.",
+        "todo": "Send another test in a moment."
+      }
     }
   }
 }

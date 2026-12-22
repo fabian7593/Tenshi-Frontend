@@ -55,7 +55,10 @@ function KeyRow({ token, onRevoke }: { token: TokenView; onRevoke: () => void })
             ? t("revokedNote")
             : t(token.status === "expired" ? "ended" : "ends", { date: day(token.expiresAt) })}
         </span>
-        <span className="text-[13px] text-muted">{used}</span>
+        {/* "5 minutes ago" on the server may be "6 minutes ago" when the page wakes up in the browser */}
+        <span className="text-[13px] text-muted" suppressHydrationWarning>
+          {used}
+        </span>
       </div>
       {token.status === "active" ? (
         <Button variant="secondary" size="sm" onClick={onRevoke}>
@@ -82,6 +85,7 @@ export function ConnectAi({
   company: string | null;
 }) {
   const t = useTranslations("mcp.connect");
+  const help = useTranslations("mcp");
   const errors = useErrorText();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
@@ -153,7 +157,11 @@ export function ConnectAi({
               value: "technical",
               title: t("technical"),
               content: (
-                <Field label={t("address")}>
+                <Field
+                  label={t("address")}
+                  help={t("addressHelp")}
+                  helpLabel={help("moreAbout", { field: t("address") })}
+                >
                   {(control) => (
                     <CopyField
                       {...control}

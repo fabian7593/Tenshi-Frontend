@@ -3,8 +3,9 @@ import { HOSTED_PREFIX, WIDGET_MESSAGE } from "./rules";
 /**
  * The script a company pastes in its website (`/c/widget.js`). It only adds a frame with the page of the chat
  * (`/c/<key>?origin=<the website>`), small with its button, bigger when the visitor opens it; the page of the chat says
- * so with a message the script accepts only from that frame and from the web. A frame that never says it is there (the
- * website is not in the list of the company, or the chat is off) is taken away, and the console says what to do. No
+ * so with a message the script accepts only from that frame and from the web. The frame does not show until then: a
+ * website that is not in the list of the company, or a chat that is off, never shows a broken square to a visitor. A
+ * frame that never says it is there is taken away, and the console says what to do. No
  * cookies, nothing of the website is read but its address. Plain ES5 so that any website runs it.
  */
 
@@ -32,6 +33,7 @@ export function widgetScript(): string {
   style.zIndex = "2147483000";
   style.maxWidth = "100vw";
   style.maxHeight = "100vh";
+  style.visibility = "hidden";
   var open = false;
   var ready = false;
   function size() {
@@ -49,6 +51,7 @@ export function widgetScript(): string {
     var data = event.data;
     if (!data || data.type !== "${WIDGET_MESSAGE}") return;
     ready = true;
+    style.visibility = "visible";
     open = data.open === true;
     size();
   });
@@ -62,7 +65,10 @@ export function widgetScript(): string {
   });
   window.addEventListener("resize", size);
   size();
-  (document.body || document.documentElement).appendChild(frame);
+  function place() { (document.body || document.documentElement).appendChild(frame); }
+  // Pasted in the <head>: the page has no body yet
+  if (document.body || document.readyState !== "loading") place();
+  else document.addEventListener("DOMContentLoaded", place);
 })();
 `;
 }

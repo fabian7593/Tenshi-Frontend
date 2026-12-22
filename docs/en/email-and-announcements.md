@@ -25,12 +25,12 @@ customers; customers only receive.
 
 The first card says it in words, with a colored badge:
 
-| Badge                 | What it means                                                                       | What to do                                          |
-| --------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
-| **Working**           | Emails go out through your provider.                                                | Nothing.                                            |
-| **Not set up**        | The provider is missing its server or its key, so nothing goes out.                 | Ask your developer to fill it in the configuration. |
-| **Off on purpose**    | Emails are only written to the log of the server. Useful while you build.           | Nothing while you develop; never in production.     |
-| **Saved to a folder** | Emails are saved as files on the server so you can open them. Only for development. | The same.                                           |
+| Badge                    | What it means                                                                       | What to do                                          |
+| ------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Working**              | Emails go out through your provider.                                                | Nothing.                                            |
+| **Not set up**           | The provider is missing its server or its key, so nothing goes out.                 | Ask your developer to fill it in the configuration. |
+| **Off on purpose**       | Emails are only written to the log of the server. Useful while you build.           | Nothing while you develop; never in production.     |
+| **Not sent, only saved** | Emails are saved as files on the server so you can open them. Only for development. | The same.                                           |
 
 Below, each line has an **(i)**: who sends (your mail server, Brevo, Resend), the sender address people see, whether
 emails go out in the background (and are tried again when the provider fails for a moment), whether bounces are followed,

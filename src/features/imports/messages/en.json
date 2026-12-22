@@ -16,12 +16,21 @@
       "import": "Import"
     },
     "upload": {
-      "help": "A CSV file: its first row has the names of the columns, and each row after it is one record.",
+      "help": "Bring your list in a CSV file. The first row has the names of the columns, and each row below is one record.",
       "prompt": "Choose a CSV file or drop it here",
       "rules": "Only .csv files. Big files go up in parts, and you can pause them.",
       "remove": "Remove {name}",
       "tooBig": "{name} is too big.",
-      "wrongType": "{name} is not a CSV file. Save it as CSV and try again."
+      "wrongType": "{name} is not a CSV file. In Excel, use Save As and choose the type CSV.",
+      "template": "Download a template",
+      "templateHelp": "An empty file with the right columns: open it in Excel or Google Sheets and fill it in.",
+      "templateName": "template",
+      "how": {
+        "title": "Is your list in Excel or Google Sheets?",
+        "excel": "Excel: File → Save As, and choose the type CSV.",
+        "sheets": "Google Sheets: File → Download → Comma-separated values (.csv)."
+      },
+      "empty": "{name} is empty. Choose the file that has your list."
     },
     "match": {
       "help": "Choose which column of your file fills each field. The ones with the same name are already matched.",

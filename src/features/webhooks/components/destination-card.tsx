@@ -18,6 +18,7 @@ import {
 import {
   ALL_EVENTS,
   destinationName,
+  healthOf,
   hostOf,
   type CatalogEvent,
   type DestinationView,
@@ -26,6 +27,8 @@ import { useWebhookText } from "../use-webhook-text";
 
 const TONES = {
   working: "success",
+  untested: "neutral",
+  last_failed: "warning",
   failing: "warning",
   paused: "neutral",
   paused_by_itself: "danger",
@@ -56,6 +59,7 @@ export function DestinationCard({
   const t = useTranslations("webhooks.card");
   const text = useWebhookText(events);
   const name = destinationName(destination);
+  const health = healthOf(destination);
   const all = destination.events.includes(ALL_EVENTS);
   const titles = all ? [] : destination.events.map(text.eventTitle);
   return (
@@ -106,7 +110,7 @@ export function DestinationCard({
           </DropdownMenu>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge tone={TONES[destination.state]} data-testid="webhook-state">
+          <Badge tone={TONES[health]} data-testid="webhook-state">
             {text.state(destination)}
           </Badge>
           <Badge title={titles.join(", ")}>
@@ -117,8 +121,12 @@ export function DestinationCard({
           <InlineAlert tone="danger">
             {t("pausedByItself", { count: destination.failures })}
           </InlineAlert>
-        ) : destination.state === "failing" ? (
+        ) : health === "failing" ? (
           <InlineAlert tone="warning">{t("failingHelp")}</InlineAlert>
+        ) : health === "untested" || health === "last_failed" ? (
+          <p className="m-0 text-sm text-muted">
+            {t(health === "untested" ? "untestedHelp" : "lastFailedHelp")}
+          </p>
         ) : null}
         <div className="mt-auto flex flex-wrap justify-end gap-2 border-t border-border pt-3">
           {destination.active ? null : (
@@ -131,6 +139,12 @@ export function DestinationCard({
               }}
             >
               {t("resume")}
+            </Button>
+          )}
+          {health === "working" || health === "paused" ? null : (
+            <Button size="sm" variant="secondary" onClick={onTest}>
+              <Send aria-hidden />
+              {t("test")}
             </Button>
           )}
           <Button

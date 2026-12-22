@@ -92,8 +92,8 @@ El dueño de una empresa quiere cada pago en una hoja de Google Sheets.
    `https://hooks.zapier.com/hooks/catch/123/abc`. Cópiala.
 2. En la app, **Empresa → Integraciones → Webhooks → Agregar un destino**.
 3. **Dónde**: pega la dirección. Nombre: «Hoja de ventas». **Siguiente**.
-4. **Qué**: desmarca **Todos los eventos** y marca **Llegó un pago**. **Guardar y seguir**.
-5. **Prueba**: **Enviar una prueba**. La ventana dice «La prueba llegó. El destino está listo.»
+4. **Qué**: desmarca **Todos los eventos** y marca **Se hizo un pago**. **Guardar y seguir**.
+5. **Prueba**: **Enviar una prueba**. La ventana dice «La prueba llegó».
 6. De vuelta en Zapier, **Test trigger**: aparece el aviso de prueba. Agrega la acción **Google Sheets → Create Spreadsheet
    Row** y une las columnas: `data.amount`, `data.currency`, `created_at`.
 7. Enciende el Zap. Desde ahora, cada pago es una fila nueva.
@@ -226,11 +226,11 @@ como Slack; tu propio servidor) y un botón: **Agregar un destino**.
 
 **Agregar un destino, en tres pasos.**
 
-| Paso       | Qué hace la persona                                                                                                             | Qué comprueba la pantalla                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Dónde**  | Pega la dirección que le dio la otra herramienta, y un nombre opcional                                                          | Que sea una dirección web (`https://...`). El servidor además rechaza direcciones privadas (como `localhost`) y lo dice en palabras |
-| **Qué**    | Deja **Todos los eventos** (también los que se agreguen después) o elige algunos, agrupados, cada uno con un título y una frase | Al menos un evento                                                                                                                  |
-| **Prueba** | Copia el **secreto** (se muestra solo esta vez) y toca **Enviar una prueba**                                                    | El resultado en palabras: «La prueba llegó» o «La prueba no llegó: la dirección respondió con un error...»                          |
+| Paso       | Qué hace la persona                                                                                                             | Qué comprueba la pantalla                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dónde**  | Pega la dirección que le dio la otra herramienta, y un nombre opcional                                                          | Que sea una dirección web (`https://...`). El servidor además rechaza direcciones privadas (como `localhost`) y lo dice en palabras                              |
+| **Qué**    | Deja **Todos los eventos** (también los que se agreguen después) o elige algunos, agrupados, cada uno con un título y una frase | Al menos un evento                                                                                                                                               |
+| **Prueba** | Copia el **secreto** (se muestra solo esta vez) y toca **Enviar una prueba**                                                    | Lo que respondió la otra herramienta, en palabras: «La prueba llegó», o «La prueba no llegó» con lo que pasó, **Qué hacer** y qué pasaría con un aviso de verdad |
 
 Editar un destino tiene los dos primeros pasos.
 
@@ -240,9 +240,26 @@ interruptor para pausarlo y un menú (**Enviar una prueba**, **Editar**, **Cambi
 | Estado                     | Cuándo                                                                                       | Qué hacer                                                                                    |
 | -------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | **Funciona**               | La última entrega llegó                                                                      | Nada                                                                                         |
+| **Sin probar**             | No se le ha enviado nada últimamente                                                         | Envía una prueba: el botón está en la tarjeta                                                |
+| **Lo último no llegó**     | Una prueba falló                                                                             | Envía otra prueba: dice qué pasó y qué hacer                                                 |
 | **Falla desde el** día tal | Las últimas entregas no llegaron; se intentan de nuevo                                       | Revisa la otra herramienta; envía una prueba                                                 |
 | **En pausa**               | Alguien apagó el interruptor                                                                 | Enciéndelo para volver a enviar                                                              |
 | **Se pausó solo**          | 20 entregas seguidas no llegaron (por defecto). Los administradores reciben un aviso una vez | Arregla la dirección, envía una prueba (la prueba se envía aun en pausa) y toca **Reanudar** |
+
+**Cuando una prueba no llega.** La ventana se queda abierta y lo dice para alguien que nunca vio un webhook:
+
+| Qué hizo la otra herramienta                      | Qué dice la ventana                                                  | Quién lo arregla                                           |
+| ------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Respondió 404 o 410                               | Esa dirección no existe ahí                                          | Tú: copia la dirección otra vez (**Cambiar la dirección**) |
+| Respondió 401 o 403                               | No nos dejó entrar                                                   | Tú: usa la dirección hecha para recibir webhooks           |
+| Respondió 405, o nos mandó a otra dirección (3xx) | Es una página normal, o se movió                                     | Tú: pega la dirección del webhook                          |
+| Respondió 429                                     | Está recibiendo demasiados mensajes                                  | Nadie: espera unos minutos                                 |
+| Respondió otro 4xx                                | No aceptó el mensaje                                                 | La configuración del webhook en la otra herramienta        |
+| Respondió 5xx                                     | La dirección está bien y esa herramienta falló al leerlo             | La otra herramienta                                        |
+| No respondió, o no se encontró                    | Tardó demasiado, no está en internet, o ahí no hay nada que responda | La otra herramienta, o la dirección                        |
+
+Una prueba se intenta una vez y nunca cuenta como falla; la ventana dice cuántas veces se intenta un aviso de verdad. El código,
+el tiempo y la respuesta están doblados en **Detalles técnicos**. **Enviar otra prueba** la repite desde la misma ventana.
 
 **Entregas.** Un panel lateral con lo enviado, lo más nuevo primero: cuándo, qué evento, el resultado en palabras y los
 intentos. **Enviar de nuevo** reenvía una entrega que no llegó (no mientras el destino está en pausa). **Detalles técnicos**
@@ -294,7 +311,7 @@ eventos del equipo existen solo con empresas.
 
 | Grupo                      | Evento                             | Título en pantalla                  |
 | -------------------------- | ---------------------------------- | ----------------------------------- |
-| Pagos                      | `payment.succeeded`                | Llegó un pago                       |
+| Pagos                      | `payment.succeeded`                | Se hizo un pago                     |
 |                            | `payment.failed`                   | Falló un pago                       |
 |                            | `payment.refunded`                 | Se devolvió un pago                 |
 | Suscripciones              | `subscription.activated`           | Empezó una suscripción              |

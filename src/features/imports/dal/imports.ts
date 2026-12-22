@@ -12,6 +12,7 @@ import type { SessionData } from "@/lib/session/payload";
 const importerWire = z.object({
   name: z.string(),
   label: z.string(),
+  delimiter: z.string().nullish(),
   columns: z.array(
     z.object({
       field: z.string(),

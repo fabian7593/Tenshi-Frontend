@@ -30,9 +30,15 @@ Each row says, in words: **when**, the **level**, **what happened** and **who** 
 
 - **Level**: **Error** (something failed and somebody saw it fail), **Warning** (a refusal: a wrong password, a page
   that does not exist, too many requests), **Info** (everything else).
-- **Text** of the message, in the search box.
-- **From** and **To**: whole days.
-- **Person**: the email, or part of it.
+- **Text**, in the search box: the words you see on the screen, or the ones of the server.
+- **From** and **To**: whole days, in the time zone of the app.
+- **Person**: the name or the email, or a part of them, and the magnifying glass. In the menu of a row, **See only this
+  person** does the same.
+- **Automatic tasks**: the ones that went well are left out, because they run every minute and would hide the rest; this
+  filter brings them. One that failed is always there.
+
+What happens every day is said in your language ("Signed in", "Tried to sign in with a wrong password"). The rest shows as
+the server wrote it, in English, and its details say so.
 
 The newest lines come first. **See details** opens the line on the side; the function, the part of the server, the
 answer code, the address and the device are folded under **Technical details**, for when your developer asks for them.
@@ -66,7 +72,8 @@ The screen lists every flag of your project, **read only**, each one described i
 - **On for the role Administrator, 2 people chosen by hand, or 20 % of people.**
 - **Only in the plan Pro.**
 
-It never shows who the chosen people are, only how many.
+It never shows who the chosen people are, only how many. The features the plans sell have a name in five languages; the ones of
+your project take the name and the description you write in `FEATURE_FLAGS` (`NAME`, `DESCRIPTION`), one text or one per language.
 
 **Why can't I switch them here?** Flags live in the configuration of the project (`FEATURE_FLAGS` of the backend), so
 each change is reviewed like code and nobody turns on half a feature by mistake. Ask your developer to change one; the

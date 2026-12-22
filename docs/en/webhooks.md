@@ -92,8 +92,8 @@ The owner of a company wants every payment in a Google Sheets spreadsheet.
    `https://hooks.zapier.com/hooks/catch/123/abc`. Copy it.
 2. In the app, **Company → Integrations → Webhooks → Add a destination**.
 3. **Where**: paste the address. Name: "Sales spreadsheet". **Next**.
-4. **What**: uncheck **All events** and check **A payment arrived**. **Save and continue**.
-5. **Test**: **Send a test**. The window says "The test arrived. The destination is ready."
+4. **What**: uncheck **All events** and check **A payment was made**. **Save and continue**.
+5. **Test**: **Send a test**. The window says "The test arrived".
 6. Back in Zapier, **Test trigger**: the test notice appears. Add the action **Google Sheets → Create Spreadsheet Row** and
    map the columns: `data.amount`, `data.currency`, `created_at`.
 7. Turn the Zap on. From now on, each payment is a new row.
@@ -226,23 +226,40 @@ like Slack; your own server) and one button: **Add a destination**.
 
 **Add a destination, in three steps.**
 
-| Step      | What the person does                                                                                        | What the screen checks                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Where** | Pastes the address the other tool gave, and an optional name                                                | That it is a web address (`https://...`). The server also refuses private addresses (like `localhost`) and says so in words |
-| **What**  | Keeps **All events** (also the ones added later) or chooses some, grouped, each with a title and a sentence | At least one event                                                                                                          |
-| **Test**  | Copies the **secret** (shown only this once) and presses **Send a test**                                    | The result in words: "The test arrived" or "The test did not arrive: the address answered with an error..."                 |
+| Step      | What the person does                                                                                        | What the screen checks                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Where** | Pastes the address the other tool gave, and an optional name                                                | That it is a web address (`https://...`). The server also refuses private addresses (like `localhost`) and says so in words                                 |
+| **What**  | Keeps **All events** (also the ones added later) or chooses some, grouped, each with a title and a sentence | At least one event                                                                                                                                          |
+| **Test**  | Copies the **secret** (shown only this once) and presses **Send a test**                                    | What the other tool answered, in words: "The test arrived", or "The test did not arrive" with what happened, **What to do** and what a real notice would do |
 
 Editing a destination has the first two steps.
 
 **The list.** Each destination is a card with its name (or the site of its address), its state in words, what it receives, a
 switch to pause it, and a menu (**Send a test**, **Edit**, **Change the secret**, **Delete**).
 
-| State                    | When                                                                             | What to do                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Working**              | The last delivery arrived                                                        | Nothing                                                                          |
-| **Failing since** a date | The last deliveries did not arrive; they are tried again                         | Check the other tool; send a test                                                |
-| **Paused**               | Someone turned the switch off                                                    | Turn it on to send again                                                         |
-| **Paused by itself**     | 20 deliveries in a row did not arrive (by default). The admins get a notice once | Fix the address, send a test (a test is sent even while paused), then **Resume** |
+| State                           | When                                                                             | What to do                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Working**                     | The last delivery arrived                                                        | Nothing                                                                          |
+| **Not tested**                  | Nothing was sent to it lately                                                    | Send a test: the card has the button                                             |
+| **The last one did not arrive** | A test failed                                                                    | Send another test: it says what happened and what to do                          |
+| **Failing since** a date        | The last deliveries did not arrive; they are tried again                         | Check the other tool; send a test                                                |
+| **Paused**                      | Someone turned the switch off                                                    | Turn it on to send again                                                         |
+| **Paused by itself**            | 20 deliveries in a row did not arrive (by default). The admins get a notice once | Fix the address, send a test (a test is sent even while paused), then **Resume** |
+
+**When a test does not arrive.** The window stays open and says it for somebody who never saw a webhook:
+
+| What the other tool did                           | What the window says                                               | Who fixes it                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
+| Answered 404 or 410                               | That address does not exist there                                  | You: copy the address again (**Change the address**) |
+| Answered 401 or 403                               | It did not let us in                                               | You: use the address made to receive webhooks        |
+| Answered 405, or sent us to another address (3xx) | It is a normal page, or it moved                                   | You: paste the address of the webhook                |
+| Answered 429                                      | It is getting too many messages                                    | Nobody: wait some minutes                            |
+| Answered another 4xx                              | It did not take the message                                        | The settings of the webhook in the other tool        |
+| Answered 5xx                                      | The address is right and that tool failed when it read it          | The other tool                                       |
+| Did not answer, or was not found                  | It took too long, it is not on the internet, or nothing runs there | The other tool, or the address                       |
+
+A test is tried once and never counts as a failure; the window says how many times a real notice is tried. The code, the time
+and the answer are folded under **Technical details**. **Send another test** repeats it from the same window.
 
 **Deliveries.** A side panel with what was sent, the newest first: when, which event, the result in words and the attempts.
 **Send again** sends a delivery that did not arrive (not while the destination is paused). **Technical details** shows the
@@ -293,7 +310,7 @@ uploads), and the team events exist only with companies.
 
 | Group                      | Event                              | Title on screen                |
 | -------------------------- | ---------------------------------- | ------------------------------ |
-| Payments                   | `payment.succeeded`                | A payment arrived              |
+| Payments                   | `payment.succeeded`                | A payment was made             |
 |                            | `payment.failed`                   | A payment failed               |
 |                            | `payment.refunded`                 | A payment was refunded         |
 | Subscriptions              | `subscription.activated`           | A subscription started         |

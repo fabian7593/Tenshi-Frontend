@@ -58,7 +58,7 @@
         "body": "O que cada plano inclui, seus preços e quem paga o quê."
       },
       "cache": {
-        "title": "Memória para acelerar",
+        "title": "Cache",
         "body": "Guarda respostas por um tempo para que as páginas carreguem mais rápido."
       },
       "config": {

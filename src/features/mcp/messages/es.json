@@ -40,7 +40,8 @@
       "technical": "Detalles técnicos",
       "address": "Dirección de la aplicación para los asistentes",
       "copy": "Copiar",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "addressHelp": "Adónde se conecta un asistente para usar esta aplicación. Los pasos para conectar una IA ya la traen: solo la necesitas si otra herramienta te la pide."
     },
     "newKey": {
       "title": "Conectar una IA",
@@ -63,7 +64,8 @@
       "key": "Tu llave",
       "copy": "Copiar",
       "copied": "Copiado",
-      "done": "Ya la copié, listo"
+      "done": "Ya la copié, listo",
+      "keyHelp": "Deja entrar a tu asistente en tu nombre. No la envíes por chat ni por correo: quien la tenga puede hacer lo mismo que tú aquí."
     },
     "paste": {
       "label": "Tu asistente",
@@ -103,13 +105,13 @@
     },
     "tools": {
       "title": "Herramientas de IA",
-      "subtitle": "Otros sistemas cuyas herramientas pueden usar los agentes de la aplicación. Tú eliges qué herramientas: nada más llega a los agentes.",
-      "add": "Agregar un servidor",
+      "subtitle": "Otros sistemas cuyas herramientas puede usar la IA de la aplicación. Tú eliges qué herramientas: nada más llega a los agentes.",
+      "add": "Conectar un sistema",
       "empty": {
         "title": "Todavía no hay herramientas de IA",
-        "description": "Por ejemplo: agrega el servidor de tus documentos, deja que los agentes los busquen, y pide a una persona que apruebe antes de que escriban una página."
+        "description": "Por ejemplo: conecta el sistema de tus documentos, deja que los agentes los busquen, y pide que una persona apruebe antes de que escriban una página."
       },
-      "listLabel": "Servidores de herramientas de IA",
+      "listLabel": "Sistemas conectados",
       "on": "Encendido",
       "off": "Apagado",
       "activeOf": "Los agentes pueden usar {name}",
@@ -121,9 +123,9 @@
       "edit": "Cambiar",
       "remove": "Quitar",
       "checked": "Revisado: los agentes reciben las herramientas que elegiste",
-      "notReached": "El servidor no respondió. Revisa su dirección y su llave, y vuelve a intentarlo.",
+      "notReached": "El sistema no respondió. Revisa su dirección y su llave, y vuelve a intentarlo.",
       "savedChoose": "Guardado. Ahora elige sus herramientas",
-      "savedNotReached": "Guardado, pero el servidor no respondió. Revisa su dirección y su llave.",
+      "savedNotReached": "Guardado, pero el sistema no respondió. Revisa su dirección y su llave.",
       "toolsSaved": "Los agentes reciben las herramientas que elegiste",
       "removeTitle": "¿Quitar “{name}”?",
       "removeBody": "Los agentes dejan de usar sus herramientas al instante, y se borra su llave. Puedes agregarlo de nuevo después.",
@@ -135,7 +137,7 @@
       "keyLabel": "Llave",
       "keyTypes": {
         "none": "Sin llave",
-        "bearer": "En Authorization (Bearer)",
+        "bearer": "Se envía de la forma habitual (Authorization: Bearer)",
         "header": "En un encabezado propio"
       },
       "keyIn": "En el encabezado {header}",
@@ -143,37 +145,41 @@
       "seconds": "{count, plural, one {# segundo} other {# segundos}}"
     },
     "server": {
-      "addTitle": "Agregar un servidor",
+      "addTitle": "Conectar otro sistema",
       "editTitle": "Cambiar {name}",
-      "body": "El sistema que conectas da la dirección de su servidor MCP y, si pide una, una llave.",
+      "body": "Para que la IA use las herramientas de otro sistema, como tus documentos o tu calendario. Ese sistema te da una dirección y, a veces, una llave.",
       "name": "Nombre",
-      "nameHelp": "Un nombre corto para este servidor. Los agentes ven sus herramientas con él adelante, y no se puede cambiar después.",
+      "nameHelp": "Un nombre corto para reconocer este sistema. Los agentes ven sus herramientas con él adelante, y no se puede cambiar después.",
       "nameAs": "Se guarda como {name}",
       "nameMissing": "Escribe un nombre que empiece con una letra.",
       "url": "Dirección",
-      "urlHelp": "La dirección del servidor MCP, de la documentación del sistema que conectas.",
+      "urlHelp": "Te la da ese sistema: en su documentación se llama «servidor MCP» o «dirección MCP».",
       "urlWrong": "Escribe una dirección completa que empiece con https://",
       "description": "Para qué sirve",
-      "descriptionHelp": "Unas palabras sobre lo que hace el servidor. Los agentes las leen para saber cuándo usarlo.",
+      "descriptionHelp": "Unas palabras sobre lo que hace este sistema. Los agentes las leen para saber cuándo usarlo.",
       "descriptionExample": "Los documentos de la empresa",
-      "auth": "Cómo pide su llave",
-      "authHelp": "Lo dice la documentación del servidor. La mayoría usa Authorization (Bearer).",
+      "auth": "Cómo se envía la llave",
+      "authHelp": "Casi todos los sistemas usan la forma habitual. Cámbiala solo si su documentación da el nombre de un encabezado.",
       "authTypes": {
-        "none": "No necesita llave",
-        "bearer": "Una llave en Authorization (Bearer)",
-        "header": "Una llave en un encabezado propio"
+        "bearer": "De la forma habitual",
+        "header": "Con un nombre propio"
       },
-      "header": "Nombre del encabezado",
-      "headerHelp": "El encabezado del que el servidor lee la llave.",
-      "headerWrong": "Escribe el nombre de un encabezado: letras, números y guiones.",
+      "header": "Nombre con el que se envía",
+      "headerHelp": "En la documentación de ese sistema se llama «encabezado» o «header».",
+      "headerWrong": "Escribe ese nombre con letras, números y guiones.",
       "key": "Llave",
-      "keyHelp": "La llave que te dio el servidor. Se guarda cifrada y nunca se vuelve a mostrar.",
+      "keyHelp": "La llave que te dio ese sistema; a veces la llaman «token» o «API key». Se guarda cifrada y nunca se vuelve a mostrar.",
       "keyKept": "Hay una llave guardada. Escribe una nueva solo para cambiarla.",
-      "keyMissing": "Escribe la llave del servidor.",
-      "refused": "No se pudo guardar. Revisa que otro servidor no use el nombre y que la dirección sea pública y empiece con https://",
+      "keyMissing": "Escribe la llave, o elige abajo la forma habitual.",
+      "refused": "No se pudo guardar. Revisa que otro sistema no use ese nombre y que la dirección sea pública y empiece con https://",
       "cancel": "Cancelar",
       "add": "Agregar y revisar sus herramientas",
-      "save": "Guardar y revisar sus herramientas"
+      "save": "Guardar y revisar sus herramientas",
+      "nameExample": "documentos",
+      "keyHint": "Déjala vacía si ese sistema no pide ninguna.",
+      "keyRemove": "Quitar la llave guardada",
+      "keyRemoved": "La llave guardada se quita al guardar.",
+      "advanced": "Opciones avanzadas"
     },
     "choose": {
       "title": "Herramientas de {name}",

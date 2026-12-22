@@ -225,6 +225,9 @@ export function VisitorChat({
         pending: emailPending,
         onChange: setEmail,
         onSubmit: sendEmail,
+        onOffer: () => {
+          setOffered(true);
+        },
       }}
       {...(mode === "embed"
         ? {

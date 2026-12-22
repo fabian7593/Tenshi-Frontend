@@ -33,6 +33,8 @@ export interface FileUploadProps {
   /** Texts of the refusals. */
   tooBigText: (name: string) => string;
   wrongTypeText: (name: string) => string;
+  /** The refusal of an empty file (0 bytes); without it an empty file is handed over like any other. */
+  emptyText?: (name: string) => string;
   /** Formats a size in bytes ("1.2 MB"). */
   formatSize: (bytes: number) => string;
   disabled?: boolean;
@@ -62,6 +64,7 @@ export function FileUpload({
   removeLabel,
   tooBigText,
   wrongTypeText,
+  emptyText,
   formatSize,
   disabled = false,
   className,
@@ -76,6 +79,7 @@ export function FileUpload({
     const bad: string[] = [];
     for (const file of Array.from(list)) {
       if (!accepted(file, accept)) bad.push(wrongTypeText(file.name));
+      else if (file.size === 0 && emptyText !== undefined) bad.push(emptyText(file.name));
       else if (maxBytes !== undefined && file.size > maxBytes) bad.push(tooBigText(file.name));
       else ok.push(file);
     }

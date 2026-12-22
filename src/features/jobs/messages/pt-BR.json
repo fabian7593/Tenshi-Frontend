@@ -45,7 +45,7 @@
     },
     "admin": {
       "title": "Tarefas em segundo plano",
-      "description": "Cada tarefa que a plataforma executa em segundo plano: importações, e-mails, webhooks. Tente de novo as que falharam.",
+      "description": "O que o app faz sozinho enquanto as pessoas continuam trabalhando: enviar e-mails, ler arquivos, avisar outras ferramentas. Se uma falhou, abra-a e rode de novo quando a causa estiver resolvida.",
       "emptyTitle": "Não há tarefas",
       "emptyFilteredTitle": "Não há tarefas neste estado",
       "emptyBody": "As tarefas aparecem aqui enquanto esperam, enquanto rodam e quando terminam.",
@@ -68,7 +68,26 @@
       "attempts": "Tentativas",
       "attemptsOf": "{done} de {max}",
       "lastError": "Último erro",
-      "noError": "Nenhum"
+      "noError": "Nenhum",
+      "failed": "Não terminou. Quando a causa estiver resolvida, toque em Tentar de novo. O último erro está em Detalhes técnicos.",
+      "failedWebhook": "A outra ferramenta não recebeu o aviso. Quem a conectou vê o motivo, e o que fazer, em Webhooks."
+    },
+    "type": {
+      "email_send": "Enviar um e-mail",
+      "email_announcement": "Enviar um anúncio",
+      "webhook_deliver": "Avisar outra ferramenta (webhook)",
+      "ai_run": "Trabalho de um agente de IA",
+      "ai_exam": "Exame de um modelo de IA",
+      "ai_index_messages": "Preparar as conversas para a busca",
+      "ai_memory_extract": "Lembrar o que importa de uma conversa",
+      "rag_ingest": "Ler um arquivo para a IA",
+      "schedule_run": "Tarefa agendada",
+      "embeddings_reindex": "Preparar de novo a busca por significado",
+      "tenshi_text_extract": "Ler o texto de um arquivo",
+      "billing_charge_renewal": "Cobrar uma renovação",
+      "payments_process_event": "Registrar um pagamento",
+      "uploads_checksum": "Verificar um arquivo enviado",
+      "event_credits_period_grant": "Dar os créditos do período"
     }
   }
 }

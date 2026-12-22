@@ -23,6 +23,7 @@ import {
   type CatalogEvent,
   type CatalogGroup,
   type DestinationView,
+  type WebhooksView,
 } from "../rules";
 import { useWebhookText } from "../use-webhook-text";
 import { EventsPicker } from "./events-picker";
@@ -39,6 +40,7 @@ export function DestinationDialog({
   editing,
   groups,
   events,
+  limits,
   platform,
   onClose,
 }: {
@@ -46,6 +48,7 @@ export function DestinationDialog({
   editing: DestinationView | null;
   groups: readonly CatalogGroup[];
   events: readonly CatalogEvent[];
+  limits: WebhooksView["limits"];
   platform: boolean;
   onClose: () => void;
 }) {
@@ -253,7 +256,7 @@ export function DestinationDialog({
             >
               {t("test.send")}
             </Button>
-            <TestResult state={test.state} />
+            <TestResult state={test.state} destination={created.destination} limits={limits} />
           </div>
         </div>
       )}

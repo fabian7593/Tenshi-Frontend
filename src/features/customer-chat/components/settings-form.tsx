@@ -8,7 +8,6 @@ import {
   Field,
   InfoTip,
   InlineAlert,
-  Input,
   NumberField,
   Switch,
   Textarea,
@@ -19,13 +18,14 @@ import { saveChatAction } from "../actions/company";
 import {
   bodyOf,
   colorOf,
-  DEFAULT_COLOR,
   GREETING_MAX,
+  isUnsaved,
   MONTHLY_MAX,
   normalizeOrigin,
   type ChatSettings,
   type ChatView,
 } from "../rules";
+import { ColorPicker } from "./color-picker";
 import { SourcesSection } from "./sources-section";
 
 /**
@@ -64,6 +64,7 @@ export function SettingsForm({
     exampleLabel: t("example"),
   });
   const color = colorOf(settings.color);
+  const unsaved = isUnsaved(settings, view.settings);
 
   const addWebsites = (values: string[]) => {
     const added = values.filter((value) => !settings.origins.includes(value));
@@ -85,6 +86,7 @@ export function SettingsForm({
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (color === null && (settings.color?.trim() ?? "") !== "") return;
     start(async () => {
       const answer = await saveChatAction(bodyOf(settings));
       if (answer.ok === true) {
@@ -97,11 +99,13 @@ export function SettingsForm({
   };
 
   const notice =
-    failed !== undefined && (failed.issues?.length ?? 0) === 0
-      ? failed.reason === "not_in_plan"
-        ? t("notInPlan")
-        : errors.text(failed)
-      : undefined;
+    failed === undefined
+      ? undefined
+      : (failed.issues?.length ?? 0) > 0
+        ? t("check")
+        : failed.reason === "not_in_plan"
+          ? t("notInPlan")
+          : errors.text(failed);
 
   return (
     <form
@@ -110,11 +114,6 @@ export function SettingsForm({
       noValidate
       data-testid="chat-settings"
     >
-      {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
-      {result !== null && "ok" in result ? (
-        <InlineAlert tone="success">{t("saved")}</InlineAlert>
-      ) : null}
-
       <div className="flex items-start justify-between gap-4 rounded-md border border-border p-4">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="flex items-center gap-1.5 font-medium" id="chat-on-label">
@@ -124,7 +123,9 @@ export function SettingsForm({
               help={t("enabled.help")}
             />
           </span>
-          <span className="text-sm text-muted">{t("enabled.hint")}</span>
+          <span className="text-sm text-muted">
+            {settings.enabled ? t("enabled.hintOn") : t("enabled.hint")}
+          </span>
         </div>
         <Switch
           checked={settings.enabled}
@@ -163,7 +164,6 @@ export function SettingsForm({
           label={t("color.label")}
           hint={t("color.hint")}
           help={t("color.help")}
-          example="#0f766e"
           {...help(t("color.label"))}
           error={
             fieldError("color", t("color.label")) ??
@@ -173,28 +173,14 @@ export function SettingsForm({
           }
         >
           {(control) => (
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                aria-label={t("color.picker")}
-                value={color ?? DEFAULT_COLOR}
-                onChange={(event) => {
-                  set({ color: event.target.value });
-                }}
-                className="h-10 w-14 shrink-0 cursor-pointer rounded-md border border-border bg-surface p-1"
-              />
-              <Input
-                {...control}
-                value={settings.color ?? ""}
-                placeholder={DEFAULT_COLOR}
-                maxLength={7}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(event) => {
-                  set({ color: event.target.value });
-                }}
-              />
-            </div>
+            <ColorPicker
+              value={settings.color}
+              onChange={(value) => {
+                set({ color: value });
+              }}
+              id={control.id}
+              describedBy={control["aria-describedby"]}
+            />
           )}
         </Field>
       </section>
@@ -283,12 +269,21 @@ export function SettingsForm({
         </Field>
       </section>
 
+      {/* Next to the button that was pressed: the form is long and its top is out of sight */}
+      {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
+      {result !== null && "ok" in result ? (
+        <InlineAlert tone="success">{t(view.settings.enabled ? "saved" : "savedOff")}</InlineAlert>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" disabled={pending} data-testid="chat-save">
           {pending ? t("saving") : t("save")}
         </Button>
         {settings.enabled && settings.origins.length === 0 && !settings.hostedPage ? (
           <span className="text-sm text-warning">{t("nowhere")}</span>
+        ) : unsaved && !pending ? (
+          <span className="text-sm text-muted" data-testid="chat-unsaved">
+            {t("unsaved")}
+          </span>
         ) : null}
       </div>
     </form>

@@ -70,7 +70,9 @@ test.describe("webhooks of a company (phase 4)", () => {
     // What: every event by default; the catalog says what each one is
     await expect(dialog.getByTestId("webhook-events-all")).toBeChecked();
     await dialog.getByTestId("webhook-events-all").uncheck();
-    await expect(dialog.getByText("A customer paid: a plan, a renewal")).toBeVisible();
+    await expect(
+      dialog.getByText("A plan, a renewal, credits or a one-time purchase was paid"),
+    ).toBeVisible();
     await dialog.getByTestId("webhook-event-payment.succeeded").check();
     await dialog.getByTestId("webhook-event-organization.member_added").check();
     await dialog.getByTestId("webhook-save").click();
@@ -78,9 +80,7 @@ test.describe("webhooks of a company (phase 4)", () => {
     await expect(dialog.getByText("Copy it now: it is shown only this once.")).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Secret" })).toHaveValue(/^whsec_/);
     await dialog.getByTestId("webhook-send-test").click();
-    await expect(dialog.getByTestId("webhook-test-result")).toHaveText(
-      "The test arrived. The destination is ready.",
-    );
+    await expect(dialog.getByTestId("webhook-test-result")).toContainText("The test arrived");
     await dialog.getByTestId("webhook-done").click();
     const card = page.getByTestId("webhook-destination-1");
     await expect(card.getByRole("heading", { name: "Sales sheet" })).toBeVisible();
@@ -97,9 +97,9 @@ test.describe("webhooks of a company (phase 4)", () => {
     await open(page, "/org/webhooks");
     await page.getByTestId("webhook-destination-1-more").click();
     await page.getByRole("menuitem", { name: "Send a test" }).click();
-    await expect(
-      page.getByText("The test did not arrive: the address answered with an error.").first(),
-    ).toBeVisible();
+    const result = page.getByRole("dialog").getByTestId("webhook-test-result");
+    await expect(result).toContainText("The test did not arrive");
+    await expect(result).toContainText("The problem is there, not here.");
   });
 
   test("the states in words: failing since a date, paused by itself; deliveries can be sent again", async ({
@@ -125,7 +125,7 @@ test.describe("webhooks of a company (phase 4)", () => {
     await failing.getByTestId("webhook-destination-1-deliveries").click();
     const sheet = page.getByTestId("webhook-deliveries");
     const delivery = sheet.getByTestId("webhook-delivery-1");
-    await expect(delivery.getByText("A payment arrived")).toBeVisible();
+    await expect(delivery.getByText("A payment was made")).toBeVisible();
     await expect(delivery.getByText("Did not arrive")).toBeVisible();
     await expect(delivery.getByText("Internal Server Error")).toBeHidden();
     await delivery.getByText("Technical details").click();

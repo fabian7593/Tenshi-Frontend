@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTimeZone, getTranslations } from "next-intl/server";
 import { InfoTip, InlineAlert, LoadError, PageHeader } from "@/components/ui";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { can } from "@/lib/session";
@@ -9,7 +9,8 @@ import { listLogs } from "./dal/logs";
 import { CacheList } from "./components/cache-list";
 import { FlagList } from "./components/flag-list";
 import { LogsTable } from "./components/logs-table";
-import { LOGS_TABLE } from "./schemas";
+import { messagesSaidWith, sayLog } from "./log-words";
+import { LOGS_TABLE, logsQuery } from "./schemas";
 
 /** `/platform/logs`: what happened in the server, searched by date, level, text and person. */
 export async function LogsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -18,7 +19,11 @@ export async function LogsPage({ searchParams }: { searchParams: Promise<SearchP
   if (access === null) return <NoAccess />;
   const t = await getTranslations("system.logs");
   const state = parseTableState(await searchParams, LOGS_TABLE);
-  const list = await listLogs(access.session, toBackendQuery(state));
+  const starts = messagesSaidWith(state.q, (words) => sayLog(words, t));
+  const list = await listLogs(access.session, {
+    ...logsQuery(toBackendQuery(state), await getTimeZone()),
+    ...(starts.length === 0 ? {} : { starts: starts.join("\n") }),
+  });
   return (
     <>
       <PageHeader

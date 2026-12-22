@@ -42,6 +42,9 @@ const viewWire = z.object({
     resets_at: z.string(),
   }),
   files: z.array(z.object({ id: z.number(), name: z.string(), ready: z.boolean() })).catch([]),
+  seen: z
+    .array(z.object({ website: z.string(), allowed: z.boolean(), last_date: z.string() }))
+    .catch([]),
   limits: z.object({
     max_message_chars: z.number(),
     max_origins: z.number(),
@@ -100,6 +103,11 @@ const viewOf = (wire: z.infer<typeof viewWire>): ChatView => ({
     resetsAt: wire.usage.resets_at,
   },
   files: wire.files,
+  seen: wire.seen.map((one) => ({
+    website: one.website,
+    allowed: one.allowed,
+    lastAt: one.last_date,
+  })),
   limits: {
     maxMessageChars: wire.limits.max_message_chars,
     maxOrigins: wire.limits.max_origins,

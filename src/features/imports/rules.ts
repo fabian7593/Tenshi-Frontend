@@ -20,6 +20,21 @@ export interface MatchedColumn {
   header: string | null;
 }
 
+/**
+ * What a spreadsheet expects between two columns: a semicolon where the decimals go with a comma (most of Latin America
+ * and Europe), a comma elsewhere. Any of them can be imported.
+ */
+export const delimiterFor = (locale: string): string =>
+  new Intl.NumberFormat(locale).format(1.5).includes(",") ? ";" : ",";
+
+/** An empty CSV with the columns of an importer, named as the screen names them. */
+export function templateCsv(labels: readonly string[], delimiter: string): string {
+  const cell = (text: string) =>
+    text.includes(delimiter) || /["\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  // The mark at the start makes a spreadsheet read the accents right
+  return `\uFEFF${labels.map(cell).join(delimiter)}\r\n`;
+}
+
 /** The first guess, as the backend matched the headers by their names (the person changes what is wrong). */
 export function choiceOf(columns: readonly MatchedColumn[]): ColumnChoice {
   return Object.fromEntries(columns.map((column) => [column.field, column.header ?? ""]));

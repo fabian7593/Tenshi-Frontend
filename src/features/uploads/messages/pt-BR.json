@@ -28,7 +28,8 @@
         "too-big": "Este arquivo é maior do que o seu plano permite. Escolha um arquivo menor.",
         "off": "Os envios estão desligados agora. Tente mais tarde.",
         "gone": "Este envio expirou. Envie o arquivo de novo.",
-        "failed": "O envio parou. Verifique sua conexão e envie o arquivo de novo."
+        "failed": "O envio parou. Verifique sua conexão e envie o arquivo de novo.",
+        "refused": "O arquivo chegou, mas não pôde ser usado. A página onde você o enviou diz por quê."
       }
     },
     "files": {
@@ -54,7 +55,7 @@
       "limits": {
         "title": "Limites",
         "help": "O que todo envio deve respeitar. Um plano pode permitir arquivos maiores.",
-        "largest": "Maior arquivo (quando o plano não diz nada)",
+        "largest": "Maior arquivo, se o plano não disser outra coisa",
         "parts": "Tamanho de cada parte",
         "inParts": "Enviados em partes",
         "fromSize": "Arquivos de {size} ou mais",
@@ -62,12 +63,14 @@
         "hours": "{hours, plural, one {# hora} other {# horas}}",
         "previewRows": "Linhas verificadas antes de uma importação",
         "errorsKept": "Linhas com erros guardadas por importação",
-        "where": "Estes limites são definidos na configuração do projeto."
+        "where": "Quem mantém o app muda estes limites.",
+        "more": "Detalhes técnicos"
       },
       "plans": {
         "title": "Maior arquivo por plano",
         "help": "Cada plano pode permitir um maior arquivo diferente. Um plano sem limite próprio usa o geral.",
-        "default": "O limite geral ({size})"
+        "default": "O limite geral ({size})",
+        "change": "Mudar em Planos"
       }
     }
   }

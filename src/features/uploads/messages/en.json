@@ -28,7 +28,8 @@
         "too-big": "This file is bigger than your plan allows. Choose a smaller file.",
         "off": "Uploads are turned off right now. Try again later.",
         "gone": "This upload expired. Upload the file again.",
-        "failed": "The upload stopped. Check your connection and upload the file again."
+        "failed": "The upload stopped. Check your connection and upload the file again.",
+        "refused": "The file arrived but could not be used. The page where you added it says why."
       }
     },
     "files": {
@@ -54,7 +55,7 @@
       "limits": {
         "title": "Limits",
         "help": "What every upload must respect. A plan can allow bigger files.",
-        "largest": "Largest file (when the plan says nothing)",
+        "largest": "Largest file, when the plan does not say",
         "parts": "Size of each part",
         "inParts": "Sent in parts",
         "fromSize": "Files of {size} or more",
@@ -62,12 +63,14 @@
         "hours": "{hours, plural, one {# hour} other {# hours}}",
         "previewRows": "Rows checked before an import",
         "errorsKept": "Rows with errors kept per import",
-        "where": "These limits are set in the configuration of the project."
+        "where": "The person who maintains the app changes these limits.",
+        "more": "Technical details"
       },
       "plans": {
         "title": "Largest file per plan",
         "help": "Each plan can allow a different largest file. A plan without its own limit uses the general one.",
-        "default": "The general limit ({size})"
+        "default": "The general limit ({size})",
+        "change": "Change it in Plans"
       }
     }
   }

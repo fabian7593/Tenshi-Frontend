@@ -37,8 +37,10 @@ The owner of a restaurant wants the website to answer questions at night.
    they write.
 4. **What it may read** → **Only the files I choose** → the menu and the hours (not the prices of the suppliers).
 5. **Your websites** → `https://www.restaurant.example` and Enter.
-6. **Save**. The card **Put it on your website** shows the line to paste and the link of its own page.
-7. They copy the line and paste it in the website, at the end of each page (whoever makes the website can do it).
+6. **Save**. The card **Put it on your website** ticks the first two steps (on, and the address of the website) and shows the
+   line to paste.
+7. They copy the line and paste it in the website, at the end of each page (whoever makes the website can do it). They open
+   the website, come back and press **Check now**: the card says **It works on https://www.restaurant.example**.
 
 That night a visitor asks «do you have gluten-free dishes?». The chat answers with what the menu says. Another one asks «can I
 bring my dog?»: the files do not say it, so the chat offers to leave an email. The owner gets a notice (in the bell and by
@@ -50,19 +52,19 @@ The page has two tabs, so it never gets crowded.
 
 **Set up**
 
-| Part                                        | What it is for                                                                                                                                 |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Answer the visitors of my website**       | On or off. Off: the chat does not open anywhere and nothing is spent                                                                           |
-| **First message**                           | What the chat says before the visitor writes. Empty: a short greeting with the name of the company                                             |
-| **Color**                                   | The color of the button and of the top of the chat. The text on it turns black or white, whichever reads better                                |
-| **What it may read**                        | **All the files of the company**, or **Only the files I choose**. With no files yet, it says so, with a link to **Add files**                  |
-| **Your websites**                           | Where the line works, up to 10. A page of the website counts as the website. Anything that is not a website is said on the field before saving |
-| **Its own page**                            | A page with only the chat, to share as a link. Useful without a website, or to try it                                                          |
-| **Your limit for the month**                | A lower limit than the plan, if the company wants one. Empty: the limit of the plan                                                            |
-| **Put it on your website**                  | The line to paste and the link of its own page, each with **Copy**                                                                             |
-| **Technical details** → **Make a new line** | If the line was copied where it should not be. It asks first: the old line and the old link stop working at once                               |
-| **This month**                              | On or off, and «120 of 1,000 conversations», with the day it starts again                                                                      |
-| **Preview**                                 | The chat as a visitor sees it, with the first message and the color being written                                                              |
+| Part                                        | What it is for                                                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Answer the visitors of my website**       | On or off. Off: the chat does not open anywhere and nothing is spent                                                                                                                 |
+| **First message**                           | What the chat says before the visitor writes. Empty: a short greeting with the name of the company                                                                                   |
+| **Color**                                   | The color of the button and of the top of the chat. The text on it turns black or white, whichever reads better                                                                      |
+| **What it may read**                        | **All the files of the company**, or **Only the files I choose**. With no files yet, it says so, with a link to **Add files**                                                        |
+| **Your websites**                           | Where the line works, up to 10. A page of the website counts as the website. Anything that is not a website is said on the field before saving                                       |
+| **Its own page**                            | A page with only the chat, to share as a link. Useful without a website, or to try it                                                                                                |
+| **Your limit for the month**                | A lower limit than the plan, if the company wants one. Empty: the limit of the plan                                                                                                  |
+| **Put it on your website**                  | Three steps that are ticked when they are ready: it is on, the website is in the list, and the line is on the website. **Check now** reads it again. Below, the link of its own page |
+| **Technical details** → **Make a new line** | If the line was copied where it should not be. It asks first: the old line and the old link stop working at once                                                                     |
+| **This month**                              | On or off, and «120 of 1,000 conversations», with the day it starts again                                                                                                            |
+| **Preview**                                 | The chat as a visitor sees it, with the first message and the color being written                                                                                                    |
 
 **Conversations**: the newest first, with when, where (the website or its own page), the first question, how many questions and
 **Left an email**. **Read** opens it whole, with the email as a link to write back. **Delete** asks first. Conversations are
@@ -76,6 +78,8 @@ deleted by themselves after 90 days (`CUSTOMER_CHAT.KEEP_DAYS` of the backend).
   answers in the language of the question.
 - When the AI does not know, cannot answer now, or the month is used up: a box to leave an email. Only the team of the company
   sees it.
+- After any answer, **Would you rather a person from the team wrote to you?** opens the same box: the visitor never has to wait
+  for the AI to say it does not know.
 - If the visitor comes back, the conversation is still there (it is kept in that browser).
 - Every answer says it was written by AI.
 
@@ -104,12 +108,13 @@ the page and the menu entry do not exist.
 
 ## When it does not open
 
-| What happens                              | Why, and what to do                                                                                 |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| The button does not appear on the website | The address of the website is not in **Your websites**, or it is written with another name (`www.`) |
-| «This chat is not available»              | It is off, the plan does not include it, a new line was made, or its own page is off                |
-| Every answer offers the email             | The month is used up, the company has no credits, or the files do not talk about that               |
-| «Too many messages in a short time»       | The same visitor wrote many messages in a minute: it protects the credits of the company            |
+| What happens                                 | Why, and what to do                                                                                                                                                                                  |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The button does not appear on the website    | **Put it on your website** says it. If the line is on a website that is not in the list (often the same name with or without `www.`), the card names it and **Add** puts it in the list and saves it |
+| The card says that the website is not secure | Its address starts with `http://`. The chat opens only on `https://`: ask who hosts the website to turn it on                                                                                        |
+| «This chat is not available»                 | It is off, the plan does not include it, a new line was made, or its own page is off                                                                                                                 |
+| Every answer offers the email                | The month is used up, the company has no credits, or the files do not talk about that                                                                                                                |
+| «Too many messages in a short time»          | The same visitor wrote many messages in a minute: it protects the credits of the company                                                                                                             |
 
 ## How it is kept safe
 
@@ -117,6 +122,9 @@ the page and the menu entry do not exist.
   cannot do: open on another website, go beyond the limits, or read anything but the chosen files.
 - **Only the listed websites can show it.** The page of the chat answers with `frame-ancestors` naming those websites, so a
   browser refuses to show it anywhere else. The script `/c/widget.js` is the only file other websites may load.
+- **The visitor never sees a broken square.** The frame of the chat is hidden until the chat answers from inside it. On a
+  website that is not in the list, or with the chat off, nothing shows; the web tells the backend where the line was opened
+  (`POST /customer-chat/public/:key/opened`, only with its API key), and the company reads it in its card.
 - **The page cannot lie about where it is.** When the server draws the page it decides the website and signs it (a ticket with
   the keys of the web, 12 hours); every question brings the ticket back.
 - **Limits per visitor, per address and per month**, in the backend. A program outside a browser can say any website, so these

@@ -31,6 +31,8 @@ export interface PanelEmail {
   pending: boolean;
   onChange: (value: string) => void;
   onSubmit: () => void;
+  /** The visitor asks for a person after an answer: the field to leave an email shows. Without it (the preview) nothing is offered. */
+  onOffer?: () => void;
 }
 
 export interface ChatPanelProps {
@@ -111,7 +113,7 @@ export function ChatPanel({
           <Heading id={titleId} className="m-0 truncate text-base font-semibold">
             {name}
           </Heading>
-          <p className="m-0 truncate text-xs opacity-90">{t("subtitle")}</p>
+          <p className="m-0 line-clamp-2 text-xs opacity-90">{t("subtitle")}</p>
         </div>
         {onClose === undefined ? null : (
           <button
@@ -194,6 +196,21 @@ export function ChatPanel({
               </p>
             )}
           </form>
+        ) : null}
+        {/* An answer may not be what the visitor needs: a person can always be asked for, without waiting for "I do not know" */}
+        {!email.offered &&
+        !email.sent &&
+        !writing &&
+        email.onOffer !== undefined &&
+        turns.some((turn) => turn.from === "chat" && turn.note !== true) ? (
+          <button
+            type="button"
+            onClick={email.onOffer}
+            className="cursor-pointer self-start rounded-sm text-sm text-muted underline underline-offset-2 hover:text-text"
+            data-testid="chat-ask-person"
+          >
+            {t("email.ask")}
+          </button>
         ) : null}
         {email.sent ? (
           <p role="status" className="m-0 text-sm text-success" data-testid="chat-email-sent">

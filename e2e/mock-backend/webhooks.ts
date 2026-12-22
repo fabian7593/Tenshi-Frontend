@@ -41,8 +41,9 @@ const EVENTS = [
   {
     name: "payment.succeeded",
     group: "payments",
-    title: "A payment arrived",
-    description: "A customer paid: a plan, a renewal, credits or a one-time purchase.",
+    title: "A payment was made",
+    description:
+      "A plan, a renewal, credits or a one-time purchase was paid. A company only gets its own payments.",
     companiesOnly: false,
   },
   {
@@ -81,6 +82,8 @@ interface Destination {
   failing_since: string | null;
   secret: string;
   created_date: string;
+  /** It was there before the test began, and something arrived already. */
+  used: boolean;
 }
 interface Delivery {
   id: number;
@@ -123,7 +126,21 @@ const stateOf = (destination: Destination): State =>
       ? "failing"
       : "working";
 
-const wireOf = (destination: Destination) => ({
+/** How the newest delivery of a destination went, as the backend tells it. */
+const lastOf = (deliveries: readonly Delivery[], destination: Destination) => {
+  const last = deliveries.filter((delivery) => delivery.endpointId === destination.id).at(-1);
+  return last === undefined
+    ? destination.used
+      ? { arrived: true, is_test: false, date: CREATED }
+      : null
+    : {
+        arrived: last.status === "succeeded",
+        is_test: last.event === "webhook.ping",
+        date: last.created_date,
+      };
+};
+
+const wireOf = (deliveries: readonly Delivery[], destination: Destination) => ({
   id: destination.id,
   url: destination.url,
   description: destination.description,
@@ -132,6 +149,7 @@ const wireOf = (destination: Destination) => ({
   state: stateOf(destination),
   consecutive_failures: destination.consecutive_failures,
   failing_since: destination.failing_since,
+  last_delivery: lastOf(deliveries, destination),
   created_date: destination.created_date,
 });
 const deliveryWire = (delivery: Delivery) => ({
@@ -187,6 +205,7 @@ export function createWebhooksMock(): FeatureMock {
       failing_since: state === "failing" || state === "paused_by_itself" ? FAILING_SINCE : null,
       secret: `whsec_mock_${String(id)}`,
       created_date: CREATED,
+      used: true,
     };
     destinations.push(destination);
     // A destination that fails has a delivery that did not arrive, so "Send again" has something to send
@@ -283,15 +302,19 @@ export function createWebhooksMock(): FeatureMock {
           max_endpoints: MAX_ENDPOINTS,
           used: mine.length,
           pause_after_failures: PAUSE_AFTER,
+          max_attempts: 6,
         },
         groups: GROUPS.filter((group) => events.some((event) => event.group === group.key)),
         events,
       });
     }
     if (method === "GET" && path === "/webhooks/endpoints")
-      return ok(mine.map(wireOf), {
-        pagination: { page: 1, size: 100, total: mine.length, total_pages: 1 },
-      });
+      return ok(
+        mine.map((one) => wireOf(deliveries, one)),
+        {
+          pagination: { page: 1, size: 100, total: mine.length, total_pages: 1 },
+        },
+      );
     if (method === "POST" && path === "/webhooks/endpoints") {
       if (plan === "not_in_plan") return refuse(403, "Webhooks are not in the plan", "not_in_plan");
       if (mine.length >= MAX_ENDPOINTS) return refuse(409, "Limit reached", "limit_reached");
@@ -303,7 +326,8 @@ export function createWebhooksMock(): FeatureMock {
         description: typeof body.description === "string" ? body.description : null,
         events,
       });
-      return ok({ ...wireOf(destination), secret: destination.secret });
+      destination.used = false;
+      return ok({ ...wireOf(deliveries, destination), secret: destination.secret });
     }
 
     const one = /^\/webhooks\/endpoints\/([^/]+)(?:\/(ping|rotate_secret|deliveries))?$/.exec(path);
@@ -328,7 +352,7 @@ export function createWebhooksMock(): FeatureMock {
             destination.failing_since = null;
           }
         }
-        return ok(wireOf(destination));
+        return ok(wireOf(deliveries, destination));
       }
       if (method === "DELETE" && action === undefined) {
         destinations = destinations.filter((item) => item !== destination);

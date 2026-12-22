@@ -97,7 +97,11 @@ export function NewKeyDialog({
         }
       >
         <InlineAlert tone="warning">{t("onlyNow")}</InlineAlert>
-        <Field label={t("key")}>
+        <Field
+          label={t("key")}
+          help={t("keyHelp")}
+          helpLabel={help("moreAbout", { field: t("key") })}
+        >
           {(control) => (
             <CopyField
               {...control}

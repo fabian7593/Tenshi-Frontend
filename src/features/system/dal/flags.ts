@@ -10,6 +10,7 @@ const flagsWire = z.object({
   flags: z.array(
     z.object({
       name: z.string(),
+      label: z.string().nullish(),
       description: z.string().nullish(),
       reach: z.enum(["off", "everyone", "some", "plans_only"]),
       roles: z.array(named),
@@ -33,6 +34,7 @@ export async function listFlags(session: SessionData): Promise<Result<FeatureFla
     ok: true,
     value: result.value.data.flags.map((flag) => ({
       name: flag.name,
+      label: flag.label ?? null,
       description: flag.description ?? "",
       reach: flag.reach,
       roles: flag.roles.map((role) => role.name),

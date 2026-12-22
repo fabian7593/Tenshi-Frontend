@@ -106,6 +106,8 @@ export function createCustomerChatMock(): FeatureMock {
   ];
   const chats = new Map<string, Settings>();
   let conversations: Conversation[] = [];
+  /** Where the line of each public key was opened, the last first. */
+  const seen = new Map<string, { website: string; last_date: string }[]>();
 
   /** Whose chat a call is about: the company entered, or the account without companies. */
   const spaceOf = (user: MockUser, organizationId: string | null): string | null =>
@@ -137,6 +139,10 @@ export function createCustomerChatMock(): FeatureMock {
         resets_at: nextMonth(),
       },
       files,
+      seen: (seen.get(settings.public_key ?? "") ?? []).map((one) => ({
+        ...one,
+        allowed: settings.origins.includes(one.website),
+      })),
       limits: { max_message_chars: MAX_MESSAGE, max_origins: 10, keep_days: KEEP_DAYS },
     };
   };
@@ -173,9 +179,21 @@ export function createCustomerChatMock(): FeatureMock {
     (origin === HOSTED ? settings.hosted_page : settings.origins.includes(origin));
 
   const publicRoute = (call: FeatureMockCall): Reply | null => {
-    const match = /^\/customer-chat\/public\/([^/]+)(\/messages|\/email)?$/.exec(call.path);
+    const match = /^\/customer-chat\/public\/([^/]+)(\/messages|\/email|\/opened)?$/.exec(
+      call.path,
+    );
     if (match === null) return null;
     if (!on) return notFound();
+    if (match[2] === "/opened") {
+      // Always the same answer, also for a chat that is off
+      const key = decodeURIComponent(match[1] ?? "");
+      const website = call.headers["x-embed-origin"];
+      if (typeof website === "string") {
+        const others = (seen.get(key) ?? []).filter((one) => one.website !== website);
+        seen.set(key, [{ website, last_date: new Date().toISOString() }, ...others]);
+      }
+      return ok({ received: true });
+    }
     const chat = chatOfKey(decodeURIComponent(match[1] ?? ""));
     if (chat === null) return notFound();
     const { space, settings } = chat;

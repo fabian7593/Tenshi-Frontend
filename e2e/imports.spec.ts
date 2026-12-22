@@ -34,6 +34,12 @@ async function uploadTheFile(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Import" }).click();
   const sheet = sheetOf(page);
   await expect(sheet.getByRole("heading", { name: "Import people" })).toBeVisible();
+  // Who has no file yet takes an empty one with the columns, named as on the screen
+  const [template] = await Promise.all([
+    page.waitForEvent("download"),
+    sheet.getByRole("button", { name: "Download a template" }).click(),
+  ]);
+  expect(template.suggestedFilename()).toMatch(/template\.csv$/);
   await sheet.getByTestId("file-upload-input").setInputFiles(csv);
   await expect(sheet.getByRole("combobox", { name: "Name" })).toBeVisible();
 }

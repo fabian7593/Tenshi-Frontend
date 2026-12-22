@@ -51,7 +51,9 @@ The tray opens by itself in the bottom corner when a file starts to go up. For e
 - **The other uploads of the app report here too.** The logo of the brand and the files of the AI show in the tray while they go up
   (those have no pause: they are small and go in one piece).
 - **Errors say what to do**: «This file is bigger than your plan allows. Choose a smaller file.», «This upload expired. Upload the
-  file again.», «The upload stopped. Check your connection and upload the file again.»
+  file again.», «The upload stopped. Check your connection and upload the file again.» A file that arrived but could not be used
+  (empty, or not really a PDF) never blames the connection: «The file arrived but could not be used. The page where you added it
+  says why.» An import refuses an empty file before sending it. A file of the AI of up to 20 MB goes up whole.
 
 How it travels: the file goes up in parts of at most 4 MB through the web (`PATCH /uploads/files/{id}`), never straight from the
 browser to the backend, so the key of the session never reaches the browser. If the connection drops, the upload pauses instead of
@@ -63,6 +65,8 @@ A list with an importer shows **Import** next to its title. In this template, **
 importer called `users`. The button opens a side window with four steps:
 
 1. **File.** The person chooses a CSV file or drops it there. It goes up in the tray. A file that is not CSV, or too big, says so.
+   Who has no file yet uses **Download a template**: an empty file with the right columns, named as on the screen. **Is your list in Excel or
+   Google Sheets?** says how to save it as CSV. The CSV of Excel in any language works, with commas or semicolons.
 2. **Columns.** Each field of the importer has a list with the columns of the file. The ones with the same name (or another known
    name: «Mail» for «Email») are already chosen. A required field without a column says «Choose a column for this field.» and the
    next step waits. Two fields on the same column get a warning. **Do not import** leaves an optional field out.
@@ -95,7 +99,7 @@ import { ImportAction } from "@/features/imports/server";
 
 - **Space in use**, **Files kept** and **Uploads in progress**, with where the files are kept (this server or cloud storage).
 - **Who uses the most**: the companies whose files take the most space (the people, in an app without companies).
-- **Limits**: the largest file when the plan says nothing, the size of each part, from what size files go in parts, after how long an
+- **Limits**: the largest file when the plan says nothing (and, under **Technical details**, the size of each part and from what size files go in parts), after how long an
   unfinished upload is deleted, how many rows the check reads and how many rows with errors are kept.
 - **Largest file per plan**: each plan can allow a bigger file; a plan without its own limit uses the general one.
 

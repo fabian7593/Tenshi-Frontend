@@ -13,7 +13,8 @@
       "examplesTitle": "Por exemplo",
       "sheet": "Uma linha nova em uma planilha quando chega um pagamento, com Zapier, Make ou n8n.",
       "chat": "Uma mensagem em um canal de chat, como o Slack, quando alguém entra na equipe.",
-      "server": "Seu próprio servidor, para atualizar seus sistemas conforme as coisas acontecem."
+      "server": "Seu próprio servidor, para atualizar seus sistemas conforme as coisas acontecem.",
+      "sheetCompany": "Uma linha nova em uma planilha quando um visitante deixa uma mensagem, com Zapier, Make ou n8n."
     },
     "add": "Adicionar um destino",
     "limit": "{used} de {max} destinos",
@@ -35,13 +36,17 @@
       "delete": "Excluir",
       "resume": "Retomar",
       "pausedByItself": "Ele pausou sozinho depois que {count, plural, one {# entrega seguida não chegou} other {# entregas seguidas não chegaram}}. Confira se o endereço ainda funciona, envie um teste e retome-o.",
-      "failingHelp": "As últimas entregas não chegaram. Elas são tentadas de novo; se continuar assim, ele pausa sozinho."
+      "failingHelp": "As últimas entregas não chegaram. Elas são tentadas de novo; se continuar assim, ele pausa sozinho.",
+      "untestedHelp": "Nada foi enviado a ele ultimamente. Envie um teste para saber se chega.",
+      "lastFailedHelp": "O último envio não chegou. Envie um teste para ver por quê e o que fazer."
     },
     "state": {
       "working": "Funcionando",
       "failing": "Falhando desde {date}",
       "paused": "Pausado",
-      "paused_by_itself": "Pausou sozinho"
+      "paused_by_itself": "Pausou sozinho",
+      "untested": "Sem teste",
+      "last_failed": "O último não chegou"
     },
     "steps": {
       "label": "Etapas para adicionar um destino",
@@ -98,10 +103,20 @@
     "test": {
       "intro": "Envie um aviso de teste para conferir que o endereço o recebe.",
       "send": "Enviar um teste",
-      "sending": "Enviando o teste…",
-      "arrived": "O teste chegou. O destino está pronto.",
-      "notArrived": "O teste não chegou: {reason}",
-      "waiting": "Ainda aguardando uma resposta. Veja as entregas dele em um instante."
+      "sending": "Enviando o teste para {host}…",
+      "waiting": "Ainda aguardando uma resposta. Veja as entregas dele em um instante.",
+      "title": "Teste de “{name}”",
+      "okTitle": "O teste chegou",
+      "okBody": "{host} recebeu e respondeu que está tudo certo. Os avisos que você escolheu vão chegar lá.",
+      "okPaused": "{host} recebeu e respondeu que está tudo certo. Retome o destino para que os avisos também cheguem.",
+      "failTitle": "O teste não chegou",
+      "todo": "O que fazer",
+      "next": "Era só um teste: nada se perdeu e ele não é reenviado sozinho. Um aviso de verdade que não chega é tentado até {attempts, plural, one {# vez} other {# vezes}}.",
+      "nextPause": "Se {count, plural, one {# aviso não chegar} other {# avisos seguidos não chegarem}}, o destino é pausado sozinho e avisamos você.",
+      "again": "Enviar outro teste",
+      "close": "Fechar",
+      "technical": "Detalhes técnicos",
+      "fix": "Mudar o endereço"
     },
     "result": {
       "succeeded": "Chegou",
@@ -109,16 +124,6 @@
       "retrying": "Tentando de novo",
       "failed": "Não chegou",
       "canceled": "Não enviado"
-    },
-    "reason": {
-      "answered_error": "o endereço respondeu com um erro. Confira a outra ferramenta.",
-      "blocked": "esse endereço não é permitido. Use um endereço público.",
-      "timeout": "o endereço demorou demais para responder.",
-      "not_found": "esse endereço não existe. Confira se está escrito certo.",
-      "refused": "o endereço recusou a conexão.",
-      "unreachable": "não foi possível chegar ao endereço.",
-      "canceled": "o destino foi pausado ou excluído antes do envio.",
-      "unknown": "algo deu errado. Tente de novo em um instante."
     },
     "deliveries": {
       "title": "Entregas de “{name}”",
@@ -155,7 +160,73 @@
       "paused": "O destino está pausado. Retome-o primeiro.",
       "limit_reached": "Você chegou ao máximo de destinos aqui. Exclua um para adicionar outro.",
       "invalid_url": "Esse endereço não pode ser usado. Use um endereço público que comece com https://",
-      "invalid_events": "Alguns desses eventos não estão mais disponíveis. Escolha-os de novo."
+      "invalid_events": "Alguns desses eventos não estão mais disponíveis. Escolha-os de novo.",
+      "url": {
+        "scheme": "Isso não é um endereço da web. Ele começa com https://",
+        "https_only": "O endereço precisa começar com https://, assim ninguém lê os avisos no caminho.",
+        "credentials": "Tire o usuário e a senha do endereço: cada aviso vai assinado, assim a outra ferramenta sabe que vem daqui.",
+        "too_long": "Esse endereço é longo demais.",
+        "not_found": "Não encontramos esse site na internet. Confira o endereço letra por letra, ou copie de novo da outra ferramenta.",
+        "private": "Esse endereço é privado: só abre dentro de uma rede, então os avisos daqui não chegam. Use o endereço público que a outra ferramenta dá."
+      }
+    },
+    "problem": {
+      "missing": {
+        "what": "Chegamos a {host}, mas esse endereço não existe lá.",
+        "todo": "Copie o endereço de novo na outra ferramenta: pode faltar uma parte, ou o webhook foi apagado lá."
+      },
+      "denied": {
+        "what": "Chegamos a {host}, mas não nos deixou entrar.",
+        "todo": "Essa ferramenta pede uma senha ou uma permissão. Procure lá o endereço feito para receber webhooks: ele não pede login."
+      },
+      "page": {
+        "what": "O endereço existe, mas é uma página normal: não recebe avisos.",
+        "todo": "Procure na outra ferramenta o endereço do webhook dela e cole aqui."
+      },
+      "moved": {
+        "what": "{host} nos mandou para outro endereço e, por segurança, não o seguimos.",
+        "todo": "Cole o endereço final que a outra ferramenta mostra."
+      },
+      "busy": {
+        "what": "{host} está recebendo mensagens demais neste momento.",
+        "todo": "Espere alguns minutos e envie outro teste."
+      },
+      "rejected": {
+        "what": "Chegamos a {host}, mas não aceitou a mensagem.",
+        "todo": "Confira na outra ferramenta se o webhook está ligado e aceita qualquer conteúdo."
+      },
+      "broken": {
+        "what": "O endereço está certo e o aviso chegou a {host}, mas essa ferramenta falhou ao ler.",
+        "todo": "O problema está lá, não aqui. Veja o histórico da outra ferramenta, ou pergunte a quem cuida dela, e envie outro teste."
+      },
+      "blocked": {
+        "what": "Esse endereço é privado: só existe dentro de uma rede, então não enviamos nada para lá.",
+        "todo": "Use um endereço público, que abra em qualquer computador."
+      },
+      "timeout": {
+        "what": "{host} demorou demais para responder e paramos de esperar.",
+        "todo": "Confira se a outra ferramenta está funcionando e envie outro teste."
+      },
+      "not_found": {
+        "what": "Não encontramos {host} na internet.",
+        "todo": "Confira o endereço letra por letra, ou copie de novo na outra ferramenta."
+      },
+      "refused": {
+        "what": "{host} existe, mas nada responde lá.",
+        "todo": "Confira se a outra ferramenta está funcionando e envie outro teste."
+      },
+      "unreachable": {
+        "what": "Não conseguimos conectar com {host}.",
+        "todo": "Confira se o endereço começa com https:// e abre em qualquer computador, e envie outro teste."
+      },
+      "canceled": {
+        "what": "Não foi enviado: o destino foi pausado ou apagado antes.",
+        "todo": "Retome o destino e envie outro teste."
+      },
+      "unknown": {
+        "what": "Algo deu errado no caminho.",
+        "todo": "Envie outro teste daqui a pouco."
+      }
     }
   }
 }

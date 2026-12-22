@@ -16,12 +16,21 @@
       "import": "Importar"
     },
     "upload": {
-      "help": "Un archivo CSV: su primera fila tiene los nombres de las columnas, y cada fila siguiente es un registro.",
+      "help": "Trae tu lista en un archivo CSV. La primera fila tiene los nombres de las columnas, y cada fila de abajo es un registro.",
       "prompt": "Elige un archivo CSV o suéltalo aquí",
       "rules": "Solo archivos .csv. Los archivos grandes suben en partes y puedes pausarlos.",
       "remove": "Quitar {name}",
       "tooBig": "{name} es demasiado grande.",
-      "wrongType": "{name} no es un archivo CSV. Guárdalo como CSV e inténtalo otra vez."
+      "wrongType": "{name} no es un archivo CSV. En Excel, usa Guardar como y elige el tipo CSV.",
+      "template": "Descargar una plantilla",
+      "templateHelp": "Un archivo vacío con las columnas correctas: ábrelo en Excel o Google Sheets y llénalo.",
+      "templateName": "plantilla",
+      "how": {
+        "title": "¿Tu lista está en Excel o en Google Sheets?",
+        "excel": "Excel: Archivo → Guardar como, y elige el tipo CSV.",
+        "sheets": "Google Sheets: Archivo → Descargar → Valores separados por comas (.csv)."
+      },
+      "empty": "{name} está vacío. Elige el archivo que tiene tu lista."
     },
     "match": {
       "help": "Elige qué columna de tu archivo llena cada campo. Las que tienen el mismo nombre ya están emparejadas.",
