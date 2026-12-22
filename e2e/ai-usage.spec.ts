@@ -73,7 +73,9 @@ test.describe("the use of the AI", () => {
     await expect(customers.getByText("Agencia Nube")).toBeVisible();
     // 3.2.5: the app itself pays nothing, but shows what its own use would cost
     await expect(customers.getByTestId("platform-app-equivalent")).toContainText("≈ 150");
-    await expect(page.getByTestId("platform-models").getByText("qwen2.5").first()).toBeVisible();
+    // The model by its name; its code only in the (i)
+    await expect(page.getByTestId("platform-models").getByText("Qwen 2.5").first()).toBeVisible();
+    await expect(page.getByTestId("platform-models").getByText("qwen2.5")).toBeHidden();
     await expectNoViolations(page, "platform AI usage");
   });
 

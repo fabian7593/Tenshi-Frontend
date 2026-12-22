@@ -46,7 +46,11 @@ test.describe("the Email screen (phase 4)", () => {
     await expect(page.getByTestId("email-status").getByText("Not set up")).toBeVisible();
     await page.getByRole("button", { name: "Send a test email" }).click();
     await expect(
-      page.getByText("The test email could not go out: email is not set up.").first(),
+      page
+        .getByText(
+          "The test did not go out: the email service is not connected yet. The person who maintains the app connects it.",
+        )
+        .first(),
     ).toBeVisible();
   });
 

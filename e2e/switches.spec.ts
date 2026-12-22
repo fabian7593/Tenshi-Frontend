@@ -98,7 +98,7 @@ const CASES: SwitchCase[] = [
     setup: [{ path: "/__reports", data: { on: true } }],
     href: "/reports",
     home: "/app",
-    label: "Dashboards",
+    label: "Reports",
   },
   {
     module: "schedules",

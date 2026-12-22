@@ -64,13 +64,16 @@ test.describe("a notification written with the AI", () => {
     await tab(page, "Español").click();
     await expect(box(page, "Subject")).toHaveValue("Te damos la bienvenida a Panadería Luna");
     await box(page, "Subject").fill("Te damos la bienvenida");
-    await box(page, "Code").fill("luna_welcome");
+    // Nobody has to name it; who programs the project may, under the technical details
+    await page.getByText("Technical details", { exact: true }).click();
+    await box(page, "Name in the code").fill("luna_welcome");
     await button(page, "Create").click();
     await expect(page).toHaveURL(/\/platform\/notification$/);
-    await expect(page.getByText("Showing 1 to 17 of 17")).toBeVisible();
+    // Each of the five languages was saved; the list has one line per notification, in the language of the person
+    expect(await saved(request)).toHaveLength(5);
+    await expect(page.getByText("Showing 1 to 13 of 13")).toBeVisible();
     await expect(
-      // The list shows the subject, the type and the language (not the code)
-      page.getByRole("row", { name: /^Te damos la bienvenida .*\bes\b/ }),
+      page.getByRole("row", { name: /^Welcome to Panadería Luna General In the app and by email/ }),
     ).toBeVisible();
   });
 
@@ -159,10 +162,14 @@ test.describe("a notification written with the AI", () => {
     await expect(button(page, "Complete with AI")).toHaveCount(0);
   });
 
-  test("a code that is taken is refused before anything is written", async ({ page, request }) => {
+  test("a name in the code that is taken is refused before anything is written", async ({
+    page,
+    request,
+  }) => {
     await signIn(page, USERS.superAdmin);
     await open(page, NEW);
-    await box(page, "Code").fill("notice_02");
+    await page.getByText("Technical details", { exact: true }).click();
+    await box(page, "Name in the code").fill("notice_02");
     await tab(page, "Español").click();
     await box(page, "Subject").fill("Hola");
     await box(page, "Email message").fill("Hola");
@@ -189,8 +196,8 @@ test.describe("a notification written with the AI", () => {
         await speak(page, language);
         await panel(page).getByRole("button").first().click();
         await panel(page).getByRole("textbox").fill("Welcome the new clients");
-        // The (i), "Write a proposal" and "Cancel"
-        await panel(page).getByRole("button").nth(1).click();
+        // "Write a proposal", the first button that is not an (i)
+        await panel(page).locator("button:not([data-info-tip])").first().click();
         await expect(ready(page)).toBeVisible();
         await expectNoViolations(page, `a proposal (${language})`);
         expect(await overflow(page)).toBe(0);

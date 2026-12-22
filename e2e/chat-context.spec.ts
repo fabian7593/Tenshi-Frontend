@@ -38,9 +38,13 @@ test.describe("the context of a conversation (/ai/chat)", () => {
     );
 
     await meter.click();
-    const dialog = page.getByRole("dialog", { name: "The context of this conversation" });
-    await expect(dialog).toContainText("The AI reads 5,520 of the 7,168 tokens");
+    const dialog = page.getByRole("dialog", { name: "The space of this conversation" });
+    await expect(dialog).toContainText("This one uses 77% of the space.");
     await expect(dialog).toContainText("About 2 credits");
+    // The tokens are for who wants them: folded under the technical details
+    await expect(dialog.getByText("It reads 5,520 of the 7,168 tokens that fit.")).toBeHidden();
+    await dialog.getByRole("button", { name: "Technical details" }).click();
+    await expect(dialog.getByText("It reads 5,520 of the 7,168 tokens that fit.")).toBeVisible();
     await expectNoViolations(page, "chat context", true);
     await dialog.getByRole("button", { name: "Summarize and go on" }).click();
     await expect(dialog).toHaveCount(0);

@@ -203,7 +203,7 @@ test.describe("roles and permissions", () => {
     await expect(page.getByText(/people have this role|person has this role/)).toBeVisible();
   });
 
-  test("deletes a custom role after typing its name, never a code", async ({ page }) => {
+  test("deletes a custom role after confirming it by its name, nothing typed", async ({ page }) => {
     await open(page, "/platform/roles/new");
     await page.getByLabel("Name", { exact: true }).fill("Temp");
     await page.getByRole("button", { name: "Create role" }).click();
@@ -211,9 +211,10 @@ test.describe("roles and permissions", () => {
     await open(page, "/platform/roles");
     await page.getByRole("button", { name: "Actions for Temp" }).click();
     await page.getByRole("menuitem", { name: "Delete" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
-    await dialog.getByLabel("Type Temp to confirm", { exact: true }).fill("Temp");
+    // The window names the role in words and says which roles can go; nobody types anything
+    const dialog = page.getByRole("dialog", { name: "Delete the role Temp?" });
+    await expect(dialog).toContainText("Only a role nobody has can be deleted.");
+    await expect(dialog.getByRole("textbox")).toHaveCount(0);
     await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByText("Role deleted.", { exact: true })).toBeVisible();
   });

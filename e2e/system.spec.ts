@@ -87,7 +87,9 @@ test.describe("the feature flags (phase 4)", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/flags");
     await expect(
-      page.getByText("They change in the configuration of the project, not here."),
+      page.getByText(
+        "Here you only look. To change who gets a feature, ask the person who maintains the app: it changes in the configuration of the project.",
+      ),
     ).toBeVisible();
     const list = page.getByTestId("flag-list");
     await expect(list.locator('[data-flag="weekly_reports"]')).toContainText(
