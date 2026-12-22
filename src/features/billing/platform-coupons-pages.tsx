@@ -22,12 +22,12 @@ async function openCouponsPage() {
   await requireContext();
   const billing = await loadBilling();
   if (!billing.available || !frontendConfig.PAYMENTS.COUPONS) notFound();
-  return openPage(HREF);
+  return { access: await openPage(HREF), billing };
 }
 
 /** `/platform/coupons`: every coupon, with search, filters, sorting and pages from the backend. */
 export async function AdminCouponsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const access = await openCouponsPage();
+  const { access } = await openCouponsPage();
   if (access === null) return <NoAccess />;
   const [t, state] = await Promise.all([
     getTranslations("billing.platformCoupons"),
@@ -54,7 +54,7 @@ export async function AdminCouponsPage({ searchParams }: { searchParams: Promise
 
 /** `/platform/coupons/new` (`id` is `null`) and `/platform/coupons/[id]`: the editor of a coupon as a full page. */
 export async function CouponEditorPage({ id }: { id: string | null }) {
-  const access = await openCouponsPage();
+  const { access, billing } = await openCouponsPage();
   if (access === null) return <NoAccess />;
   const { session, context } = access;
   const t = await getTranslations("billing.platformCoupons.editor");
@@ -85,6 +85,7 @@ export async function CouponEditorPage({ id }: { id: string | null }) {
       <CouponEditor
         coupon={coupon}
         plans={plans}
+        currency={billing.currency}
         permissions={Object.values(COUPON_PERMISSIONS).filter((key) => can(context, key))}
       />
     </>

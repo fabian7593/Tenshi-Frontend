@@ -55,7 +55,13 @@ test.describe("the plans of the platform", () => {
     // The code comes out of the name: nobody has to write it
     await expect(page.getByLabel("Code", { exact: true })).toHaveValue("starter");
     await page.getByLabel("Description", { exact: true }).fill("A small plan to begin with.");
-    // The amount is typed in decimals; the screen shows what it will be stored as, and the card previews it
+    // The amount is in the one currency of the project, said in words; it is typed in decimals, the screen shows what
+    // it will be stored as, and the card previews it
+    await expect(
+      page.getByText(
+        "In US dollars, the currency of the whole project, with decimals, for example 9.99. It is the final price.",
+      ),
+    ).toBeVisible();
     await page.getByLabel("Amount", { exact: true }).fill("5.50");
     await expect(page.getByText("It will be saved as $5.50.")).toBeVisible();
     const preview = page.getByRole("complementary", { name: "Preview" });

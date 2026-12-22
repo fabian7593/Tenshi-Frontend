@@ -128,9 +128,31 @@ section.
 **Which one do I choose?** AI credits, if your app has AI. Other credits, almost never: leave it empty unless you really sell that
 other thing. Writing `ai` there is refused, because it already has its section.
 
+## One currency for the whole project
+
+Every plan price, [pack of credits](credits.md#credit-packs-platformcredit-packs) and amount [coupon](platform-payments.md#coupons)
+is in **one currency**, the one of the project: `PAYMENTS.CURRENCY` of the backend, `USD` by default. The web reads it from
+the backend (`billing.currency` of `GET /app/capabilities`) and the forms say it in words: the amount of a price reads "In US
+dollars, the currency of the whole project, with decimals, for example 9.99". Nobody chooses a currency in a form, and an
+action sends the one of the project even if the browser was told something else; the backend refuses any other one.
+
+**An example.** The project charges in US dollars and a plan costs `US$9.99`. A customer in Mexico pays with a card in
+Mexican pesos: the card is charged US$9.99, and their bank converts it to pesos with its own rate (some banks add a small
+fee for paying abroad). The customer pays the same as everybody; Tenshi does not convert anything and keeps one price list.
+
+**Why only one?** It is how most SaaS charge: GitHub, for example, charges in US dollars in every country. One currency
+keeps one price list, numbers that can be added up in the [business panel](business-metrics.md) and no exchange rates to
+keep. Some payment providers can show a local price and convert underneath (Stripe calls it Adaptive Pricing): that is a
+setting of the provider, not of Tenshi, and the project still charges in its currency.
+
+**Which one do I choose?** `USD` when the customers are in several countries: every card can pay it. A local currency
+(`CRC`, `EUR`, `MXN`) only when every customer pays in it, for example a SaaS sold only in one country. Change it before
+selling: the prices, packs and coupons that already exist keep the currency they were made in (the backend explains
+it in `docs/en/modules/billing.md`, section 3.17).
+
 ## Price types: which one do I pick?
 
-Amounts are typed in dollars with decimals (`19.99`); the web converts them once to the whole number the backend keeps
+Amounts are typed in the currency of the project with decimals (`19.99`); the web converts them once to the whole number the backend keeps
 (`1999`) and shows "It will be saved as $19.99" before saving. The price is final: it is what the person pays. More
 decimals than the currency has are refused, never rounded.
 

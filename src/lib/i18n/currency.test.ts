@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { currencyDecimals, currencyOptions, formatMinorUnits } from "./currency";
+import { currencyDecimals, currencyName, formatMinorUnits } from "./currency";
 import {
   decimalSeparator,
   formatMoney,
@@ -13,17 +13,15 @@ import { formatMinor } from "@/features/metrics/rules";
 const bare = (text: string, locale: string): string =>
   text.replaceAll(decimalSeparator(locale) === "," ? /[^\d,]/g : /[^\d.]/g, "");
 
-describe("the currencies to choose from", () => {
-  it("are named in the language of the person, with the chosen ones first and each one once", () => {
-    const options = currencyOptions("es", ["USD", "CRC", "USD", "bad"]);
-    expect(options.slice(0, 2)).toEqual([
-      { value: "USD", label: "Dólar estadounidense (USD)" },
-      { value: "CRC", label: "Colón costarricense (CRC)" },
-    ]);
-    expect(options.filter((option) => option.value === "USD")).toHaveLength(1);
-    expect(options.some((option) => option.value === "bad")).toBe(false);
-    expect(options.length).toBeGreaterThan(100);
-    expect(currencyOptions("en", ["EUR"])[0]).toEqual({ value: "EUR", label: "Euro (EUR)" });
+describe("the name of the currency of the project", () => {
+  it("is said in the language of the person, as a sentence says it, never as a code", () => {
+    expect(currencyName("USD", "en")).toBe("US dollars");
+    expect(currencyName("USD", "es")).toBe("dólares estadounidenses");
+    expect(currencyName("USD", "pt-BR")).toBe("dólares americanos");
+    expect(currencyName("USD", "ja")).toBe("米ドル");
+    expect(currencyName("USD", "zh-CN")).toBe("美元");
+    expect(currencyName("CRC", "es")).toBe("colones costarricenses");
+    expect(currencyName("not a currency", "en")).toBe("not a currency");
   });
 });
 

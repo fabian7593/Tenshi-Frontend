@@ -56,6 +56,7 @@ describe("resolveBilling", () => {
     expect(resolveBilling(parse(null)).available).toBe(false);
     expect(resolveBilling(parse({ trial_payment_method: "start" }))).toEqual({
       available: true,
+      currency: "USD",
       trialPaymentMethod: "start",
       renewalNoticeDays: 7,
       cancelReasons: [],
@@ -77,6 +78,7 @@ describe("resolveBilling", () => {
   it("takes billing as present, with the card at the end, when the backend did not say", () => {
     const unknown = {
       available: true,
+      currency: "USD",
       trialPaymentMethod: "end",
       renewalNoticeDays: 7,
       cancelReasons: [],
@@ -88,6 +90,13 @@ describe("resolveBilling", () => {
     expect(resolveBilling(null)).toEqual(unknown);
     expect(resolveBilling(parse(undefined))).toEqual(unknown);
     expect(resolveBilling(parse({}))).toEqual(unknown);
+  });
+
+  it("reads the one currency of the project (`billing.currency`); a code that is not one is refused", () => {
+    expect(resolveBilling(parse({ currency: "CRC" })).currency).toBe("CRC");
+    expect(capabilitiesWireSchema.safeParse({ billing: { currency: "dollars" } }).success).toBe(
+      false,
+    );
   });
 
   it("reads the days before the end of a period when whoever pays by hand is told", () => {

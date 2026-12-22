@@ -14,7 +14,6 @@ export const couponDraftSchema: z.ZodType<CouponDraft> = z.object({
   discountType: z.enum(DISCOUNT_TYPES),
   percentOff: text(20),
   amountOff: text(40),
-  currency: text(10),
   duration: z.enum(DURATIONS),
   periods: text(20),
   maxRedemptions: text(20),

@@ -947,7 +947,7 @@
         }
       },
       "amount": "Valor",
-      "amountHint": "Em {currency}, com decimais, por exemplo 9,99. É o preço final.",
+      "amountHint": "Em {currency}, a moeda de todo o projeto, com decimais, por exemplo 9,99. É o preço final.",
       "amountPreview": "Será salvo como {amount}.",
       "amountPerson": "Valor por pessoa",
       "charge": {
@@ -1284,8 +1284,7 @@
           "percent": "Porcentagem de desconto",
           "percentHint": "Um número de 1 a 100.",
           "amount": "Valor do desconto",
-          "currency": "Moeda",
-          "currencyHint": "A moeda dos preços com os quais ele funciona.",
+          "amountHint": "Em {currency}, a moeda de todo o projeto.",
           "duration": "Por quanto tempo",
           "durationHint": "Em quantas cobranças de uma assinatura ele se aplica.",
           "periods": "Número de cobranças"
@@ -1636,7 +1635,7 @@
           "text": "Como se paga. “Renova” é o que quase todo SaaS usa: mensal, a cada 6 meses ou anual."
         },
         "amount": {
-          "text": "O que o cliente paga em cada cobrança. Nada é somado na hora de pagar."
+          "text": "O que o cliente paga em cada cobrança. Está na moeda de todo o projeto: um cartão em outra moeda também paga, e o banco dele faz a conversão. Nada é somado na hora de pagar."
         },
         "interval": {
           "text": "A unidade de tempo do preço. Junto com o campo ao lado, diz quando é cobrado de novo."
@@ -1670,18 +1669,15 @@
           "example": "Lançamento"
         },
         "type": {
-          "text": "Uma porcentagem tira a mesma parte de qualquer preço. Um valor tira sempre o mesmo dinheiro, em uma moeda."
+          "text": "Uma porcentagem tira a mesma parte de qualquer preço. Um valor tira sempre o mesmo dinheiro, na moeda de todo o projeto."
         },
         "percent": {
           "text": "Com 20, um preço de 10,00 fica em 8,00.",
           "example": "20"
         },
         "amount": {
-          "text": "O dinheiro que tira em cada cobrança.",
+          "text": "O dinheiro que tira em cada cobrança, na moeda de todo o projeto.",
           "example": "5,00"
-        },
-        "currency": {
-          "text": "A moeda desse dinheiro: o cupom só funciona com preços nela."
         },
         "duration": {
           "text": "Quanto tempo o desconto dura para quem o usou: só a próxima cobrança, algumas cobranças, ou enquanto tiver o plano."
@@ -1829,10 +1825,6 @@
       "wrong": "Um número inteiro de 1 a 90.",
       "create": "Colocar o desconto à venda",
       "created": "O desconto está à venda."
-    },
-    "currencyPicker": {
-      "search": "Busque uma moeda",
-      "none": "Nenhuma moeda tem esse nome."
     }
   }
 }

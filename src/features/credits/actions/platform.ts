@@ -6,7 +6,7 @@ import { z } from "zod";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { translationsPatchSchema } from "@/lib/i18n/translations";
 import { can } from "@/lib/session";
-import { requireContext } from "@/features/auth/server";
+import { loadBilling, requireContext } from "@/features/auth/server";
 import { decimalSeparator, minorDigits, toMinorUnits } from "@/features/billing/server";
 import {
   adjustWallet,
@@ -40,7 +40,6 @@ const packDraft = z.object({
     .positive()
     .max(2 ** 31),
   price: z.string().max(20),
-  currency: z.string().trim().length(3),
   isActive: z.boolean(),
   sortOrder: z.number().int().min(-1_000_000).max(1_000_000),
 });
@@ -97,7 +96,6 @@ export async function savePackAction(
   const texts = translationsChange.safeParse(translations);
   if (!parsed.success || !texts.success || (!creating && !isId(id))) return { view: INVALID };
   const data = parsed.data;
-  const currency = data.currency.toUpperCase();
   let body: Record<string, unknown> = {
     name: data.name,
     is_active: data.isActive,
@@ -105,6 +103,8 @@ export async function savePackAction(
     ...(texts.data === null ? {} : { translations: texts.data }),
   };
   if (creating) {
+    // The one currency of the project: nobody chooses another one, and the backend refuses another one
+    const { currency } = await loadBilling();
     const price = toMinorUnits(
       data.price,
       decimalSeparator(await getLocale()),

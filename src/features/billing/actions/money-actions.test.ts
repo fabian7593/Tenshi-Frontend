@@ -20,6 +20,7 @@ vi.mock("next-intl/server", () => ({
 }));
 vi.mock("@/features/auth/server", () => ({
   requireContext: () => Promise.resolve({ session: { at: "token" }, context: mocks.context }),
+  loadBilling: () => Promise.resolve({ currency: "CRC" }),
 }));
 vi.mock("../dal/payments-admin", () => ({
   approvePayment: mocks.approve,
@@ -61,7 +62,6 @@ const draft = {
   discountType: "percent",
   percentOff: "20",
   amountOff: "",
-  currency: "USD",
   duration: "once",
   periods: "",
   maxRedemptions: "",
@@ -212,6 +212,13 @@ describe("coupons: the work", () => {
       coupon: { id: 9, code: "SUMMER20" },
     });
     expect(mocks.save.mock.calls[0]?.[2]).toMatchObject({ code: "SUMMER20", percent_off: 20 });
+  });
+  it("makes an amount coupon in the one currency of the project, whatever the browser sent", async () => {
+    mocks.context = { permissions: ["coupon.create"] };
+    mocks.save.mockResolvedValue({ ok: true, value: { id: 9, code: "SUMMER20" } });
+    const amount = { ...draft, discountType: "amount", amountOff: "5", currency: "EUR" };
+    expect((await saveCouponAction(null, amount, [])).ok).toBe(true);
+    expect(mocks.save.mock.calls[0]?.[2]).toMatchObject({ amount_off: 500, currency: "CRC" });
   });
   it("names a code that is taken", async () => {
     mocks.context = { permissions: ["coupon.create"] };

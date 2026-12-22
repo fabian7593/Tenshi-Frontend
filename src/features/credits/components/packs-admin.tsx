@@ -13,11 +13,14 @@ import { useCreditsAction } from "./use-credits-action";
 export function PacksAdmin({
   packs,
   languages,
+  currency,
   permissions,
 }: {
   packs: readonly PackRow[];
   /** The active languages of the platform: the name of a pack can be written in each one. */
   languages: readonly string[];
+  /** The one currency of the project (`billing.currency`): a new pack is in it. */
+  currency: string;
   permissions: readonly string[];
 }) {
   const t = useTranslations("credits.platform.packs");
@@ -109,6 +112,7 @@ export function PacksAdmin({
           key={editing?.id ?? "new"}
           pack={editing}
           languages={languages}
+          currency={currency}
           open={open}
           onOpenChange={setOpen}
         />

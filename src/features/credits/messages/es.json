@@ -215,19 +215,15 @@
           "name": "Nombre",
           "credits": "Créditos",
           "price": "Precio",
-          "priceHint": "Unidades de la moneda con decimales, por ejemplo 7.00.",
-          "currency": "Moneda",
-          "currencyHint": "La moneda en que se cobra el paquete.",
+          "priceHint": "En {currency}, la moneda de todo el proyecto. Por ejemplo 7,00.",
           "isActive": "A la venta",
           "sortOrder": "Orden",
           "sortOrderHint": "Los números menores van primero.",
-          "fixed": "Los créditos, el precio y la moneda de un paquete no se pueden cambiar.",
+          "fixed": "Los créditos y el precio de un paquete no se pueden cambiar.",
           "save": "Guardar",
           "cancel": "Cancelar",
           "saved": "Paquete guardado",
-          "deleted": "Paquete eliminado",
-          "currencySearch": "Busca una moneda",
-          "currencyNone": "Ninguna moneda tiene ese nombre."
+          "deleted": "Paquete eliminado"
         }
       },
       "prices": {
@@ -362,10 +358,7 @@
           "example": "500"
         },
         "price": {
-          "text": "Se paga una vez, no cada mes. No se puede guardar un paquete que venda sus créditos por menos de lo que te cuesta la IA."
-        },
-        "currency": {
-          "text": "La moneda con la que paga el cliente. Tu proveedor de pagos tiene que aceptarla."
+          "text": "Se paga una vez, no cada mes. Está en la moneda de todo el proyecto: un cliente con tarjeta en otra moneda también lo compra, y su banco hace la conversión. No se puede guardar un paquete que venda sus créditos por menos de lo que te cuesta la IA."
         },
         "sortOrder": {
           "text": "El lugar del paquete en la lista que ve el cliente. Lo habitual es ir del más pequeño al más grande."

@@ -96,6 +96,10 @@ The coupon editor has the code (it is written in capitals and cannot be changed 
 account. The detail shows **how many times it was used**. The list shows the **newest first** (the coupon you just made
 is at the top); any column with an arrow sorts it another way.
 
+An **amount** is in the [one currency of the whole project](plans-and-prices.md#one-currency-for-the-whole-project): the
+field says it in words ("In US dollars, the currency of the whole project") and nobody chooses a currency. A percentage
+works with any price.
+
 What a coupon **takes off** (code, discount, duration) is fixed when it is made, used or not. Afterwards only the name,
 the limits, the last day and the plans can change, and those changes count from now on: the payments already made keep
 the discount they had.

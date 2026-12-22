@@ -184,17 +184,15 @@ test.describe("the credits of the platform", () => {
     await page.getByLabel("Name", { exact: true }).fill("Mega");
     await page.getByLabel("Credits", { exact: true }).fill("9000");
     await page.getByLabel("Price", { exact: true }).fill("60.00");
-    // The currency is chosen by its name, with search: nobody writes its code
-    const currency = page.getByRole("combobox", { name: "Currency", exact: true });
-    await expect(currency).toHaveText("US Dollar (USD)");
-    await currency.click();
-    await page.keyboard.type("euro");
-    await page.getByRole("option", { name: "Euro (EUR)", exact: true }).click();
-    await expect(currency).toHaveText("Euro (EUR)");
+    // One currency for the whole project: the price says it in words, and nobody chooses another one
+    await expect(
+      page.getByText("In US dollars, the currency of the whole project. For example 7.00."),
+    ).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Currency", exact: true })).toHaveCount(0);
     await page.getByTestId("pack-save").click();
     await expect(
       page.getByTestId("admin-pack-list").getByRole("listitem").filter({ hasText: "Mega" }),
-    ).toContainText("€");
+    ).toContainText("$60");
 
     await open(page, "/platform/credit-rates");
     await expect(page.getByTestId("rates-notice")).toContainText("applies to the next calls");

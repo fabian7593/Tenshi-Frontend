@@ -24,7 +24,12 @@ const pack: PackRow = {
 };
 const draw = (packs: readonly PackRow[]) =>
   renderIntl(
-    <PacksAdmin packs={packs} languages={["en"]} permissions={[P.packCreate, P.packUpdate]} />,
+    <PacksAdmin
+      packs={packs}
+      languages={["en"]}
+      currency="USD"
+      permissions={[P.packCreate, P.packUpdate]}
+    />,
   );
 
 beforeEach(() => {
@@ -44,7 +49,6 @@ describe("the fields of a credit pack", () => {
       ["Name", "Example: Starter"],
       ["Credits", "Example: 500"],
       ["Price", "Paid once, not every month"],
-      ["Currency", "Your payment provider has to accept it"],
       ["Order", "from the smallest to the biggest"],
       ["On sale", "keeps the credits"],
     ] as const) {
@@ -72,20 +76,20 @@ describe("the fields of a credit pack", () => {
     });
   });
 
-  it("chooses the currency by its name, never typing three letters", async () => {
+  it("is in the one currency of the project: the price says it in words, and nobody chooses another one", async () => {
     const { user } = draw([]);
     await user.click(screen.getByTestId("pack-new"));
-    const currency = await screen.findByRole("combobox", { name: "Currency" });
-    expect(currency).toHaveTextContent("US Dollar (USD)");
-    await user.click(currency);
-    await user.type(screen.getByPlaceholderText("Search a currency"), "Costa Rican");
-    await user.click(screen.getByRole("option", { name: "Costa Rican Colón (CRC)" }));
-    expect(currency).toHaveTextContent("Costa Rican Colón (CRC)");
+    expect(
+      await screen.findByText(
+        "In US dollars, the currency of the whole project. For example 7.00.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Currency" })).toBeNull();
   });
 
   it("is in the language of the person", async () => {
     const { user } = renderIntl(
-      <PacksAdmin packs={[]} languages={["es"]} permissions={[P.packCreate]} />,
+      <PacksAdmin packs={[]} languages={["es"]} currency="USD" permissions={[P.packCreate]} />,
       { locale: "es" },
     );
     await user.click(screen.getByTestId("pack-new"));

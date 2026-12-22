@@ -215,19 +215,15 @@
           "name": "Nome",
           "credits": "Créditos",
           "price": "Preço",
-          "priceHint": "Unidades da moeda com decimais, por exemplo 7,00.",
-          "currency": "Moeda",
-          "currencyHint": "A moeda em que o pacote é cobrado.",
+          "priceHint": "Em {currency}, a moeda de todo o projeto. Por exemplo 7,00.",
           "isActive": "À venda",
           "sortOrder": "Ordem",
           "sortOrderHint": "Os números menores vêm primeiro.",
-          "fixed": "Os créditos, o preço e a moeda de um pacote não podem mudar.",
+          "fixed": "Os créditos e o preço de um pacote não podem mudar.",
           "save": "Salvar",
           "cancel": "Cancelar",
           "saved": "Pacote salvo",
-          "deleted": "Pacote excluído",
-          "currencySearch": "Busque uma moeda",
-          "currencyNone": "Nenhuma moeda tem esse nome."
+          "deleted": "Pacote excluído"
         }
       },
       "prices": {
@@ -362,10 +358,7 @@
           "example": "500"
         },
         "price": {
-          "text": "É pago uma vez, não todo mês. Não é possível salvar um pacote que venda os créditos por menos do que a IA custa para você."
-        },
-        "currency": {
-          "text": "A moeda com que o cliente paga. Seu provedor de pagamentos precisa aceitá-la."
+          "text": "É pago uma vez, não todo mês. Está na moeda de todo o projeto: um cliente com cartão em outra moeda também compra, e o banco dele faz a conversão. Não é possível salvar um pacote que venda os créditos por menos do que a IA custa para você."
         },
         "sortOrder": {
           "text": "O lugar do pacote na lista que o cliente vê. O normal é ir do menor para o maior."

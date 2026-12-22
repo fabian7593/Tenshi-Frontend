@@ -170,6 +170,7 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
         agencies={saas.companies && saas.subAccounts}
         options={options.ok ? options.value : NO_OPTIONS}
         languages={capabilityList(capabilities, "languages")}
+        currency={billing.currency}
         can={{
           create: can(context, "plan.create"),
           update: can(context, "plan.update"),

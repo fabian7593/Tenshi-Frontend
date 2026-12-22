@@ -1,4 +1,5 @@
 import type { createBillingExtrasMock } from "./billing-extras";
+import { sentCurrency } from "./currency";
 import type { createPaymentsMock } from "./payments";
 import type { Call, Reply } from "./platform";
 import { languageOf, mergeTranslations, textsIn, type Translations } from "./texts";
@@ -397,8 +398,8 @@ export function createCreditsMock(
           return refuse(400, null, "credits");
         if (!Number.isInteger(body.price) || Number(body.price) <= 0)
           return refuse(400, null, "price");
-        if (typeof body.currency !== "string" || !/^[A-Z]{3}$/.test(body.currency))
-          return refuse(400, null, "currency");
+        const currency = sentCurrency(body.currency);
+        if (currency === null) return refuse(400, null, "currency");
         const texts = mergeTranslations({}, body.translations, ["name"], languages());
         if ("refused" in texts) return texts.refused;
         const created: Pack = {
@@ -407,7 +408,7 @@ export function createCreditsMock(
           name: body.name.trim(),
           credits: Number(body.credits),
           price: Number(body.price),
-          currency: body.currency,
+          currency,
           is_active: body.is_active !== false,
           sort_order: Number.isInteger(body.sort_order) ? Number(body.sort_order) : 0,
         };

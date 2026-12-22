@@ -1,3 +1,4 @@
+import { PROJECT_CURRENCY, sentCurrency } from "./currency";
 import { planOptions } from "./plan-options";
 import type { Call, Reply } from "./platform";
 import { languageOf, mergeTranslations, textsIn, type Translations } from "./texts";
@@ -339,12 +340,18 @@ export function createPlansMock(
     if (!Number.isInteger(trial) || trial < 0 || trial > 366)
       return bad("trial_days", "Invalid trial");
     if (body.per_seat === true && type === "lifetime") return bad("per_seat", "Invalid per seat");
+    const currency = sentCurrency(body.currency);
+    if (currency === null)
+      return bad(
+        "currency",
+        `currency must be ${PROJECT_CURRENCY}: the whole project charges in one currency`,
+      );
     return {
       type,
       amount: body.amount as number,
       // Like the backend: the whole price is written again, and one that does not say it is for the whole company
       per_seat: body.per_seat === true,
-      currency: typeof body.currency === "string" ? body.currency : "USD",
+      currency,
       interval: type === "lifetime" ? null : (interval as Price["interval"]),
       interval_count: type === "lifetime" ? 1 : count,
       period_count: type === "prepaid" ? (body.period_count as number) : null,
@@ -426,6 +433,7 @@ export function createPlansMock(
     capability: () =>
       billing.on
         ? {
+            currency: PROJECT_CURRENCY,
             trial_payment_method: billing.trial,
             timezone: billing.timezone,
             // 2.1x: the fake provider saves methods; Stripe's wallets only where Stripe is on

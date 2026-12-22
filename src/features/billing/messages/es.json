@@ -947,7 +947,7 @@
         }
       },
       "amount": "Monto",
-      "amountHint": "En {currency}, con decimales, por ejemplo 9,99. Es el precio final.",
+      "amountHint": "En {currency}, la moneda de todo el proyecto, con decimales, por ejemplo 9,99. Es el precio final.",
       "amountPreview": "Se guardará como {amount}.",
       "amountPerson": "Monto por persona",
       "charge": {
@@ -1284,8 +1284,7 @@
           "percent": "Porcentaje de descuento",
           "percentHint": "Un número de 1 a 100.",
           "amount": "Monto de descuento",
-          "currency": "Moneda",
-          "currencyHint": "La moneda de los precios con los que sirve.",
+          "amountHint": "En {currency}, la moneda de todo el proyecto.",
           "duration": "Por cuánto tiempo",
           "durationHint": "En cuántos cobros de una suscripción se aplica.",
           "periods": "Cantidad de cobros"
@@ -1636,7 +1635,7 @@
           "text": "Cómo se paga. «Se renueva» es el que usa casi todo SaaS: mensual, cada 6 meses o anual."
         },
         "amount": {
-          "text": "Lo que el cliente paga en cada cobro. Al pagar no se le suma nada."
+          "text": "Lo que el cliente paga en cada cobro. Está en la moneda de todo el proyecto: una tarjeta en otra moneda también lo paga, y su banco hace la conversión. Al pagar no se le suma nada."
         },
         "interval": {
           "text": "La unidad de tiempo del precio. Junto con el campo de al lado dice cuándo se vuelve a cobrar."
@@ -1670,18 +1669,15 @@
           "example": "Lanzamiento"
         },
         "type": {
-          "text": "Un porcentaje quita la misma parte de cualquier precio. Un monto quita siempre el mismo dinero, en una moneda."
+          "text": "Un porcentaje quita la misma parte de cualquier precio. Un monto quita siempre el mismo dinero, en la moneda de todo el proyecto."
         },
         "percent": {
           "text": "Con 20, un precio de 10,00 queda en 8,00.",
           "example": "20"
         },
         "amount": {
-          "text": "El dinero que quita en cada cobro.",
+          "text": "El dinero que quita en cada cobro, en la moneda de todo el proyecto.",
           "example": "5,00"
-        },
-        "currency": {
-          "text": "La moneda de ese dinero: el cupón solo sirve con precios en ella."
         },
         "duration": {
           "text": "Cuánto le dura el descuento a quien lo usó: solo el próximo cobro, algunos cobros, o mientras tenga el plan."
@@ -1829,10 +1825,6 @@
       "wrong": "Un número entero de 1 a 90.",
       "create": "Poner el descuento a la venta",
       "created": "El descuento está a la venta."
-    },
-    "currencyPicker": {
-      "search": "Busca una moneda",
-      "none": "Ninguna moneda tiene ese nombre."
     }
   }
 }

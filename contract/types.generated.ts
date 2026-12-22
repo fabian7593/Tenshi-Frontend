@@ -1220,7 +1220,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise currency: the one currency of every price, pack and amount coupon, timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -1758,7 +1758,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a coupon */
+        /**
+         * Create a coupon
+         * @description An amount coupon takes amount_off of the currency of the project (PAYMENTS.CURRENCY, billing.currency of GET /app/capabilities): currency may be left out, and another one answers 400 with data.errors (currency, invalid, params.currency).
+         */
         post: operations["postCouponAdd"];
         delete?: never;
         options?: never;
@@ -1914,7 +1917,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a pack of credits for sale */
+        /**
+         * Create a pack of credits for sale
+         * @description The price is in the currency of the project (PAYMENTS.CURRENCY, billing.currency of GET /app/capabilities): currency may be left out, and another one answers 400 with data.errors (currency, invalid, params.currency).
+         */
         post: operations["postCreditPackAdd"];
         delete?: never;
         options?: never;
@@ -5767,7 +5773,7 @@ export interface paths {
         put?: never;
         /**
          * Create a price of a plan (amounts in minor units)
-         * @description per_seat: true makes the amount the price of ONE person each period: the company buys a number of seats and pays amount x seats (2.1r). It needs multi-tenant mode with TENANCY.SEATS on, is never a lifetime price, and answers 400 with data.errors (per_seat) otherwise. With it, the limit members of the plan is the number of seats bought.
+         * @description per_seat: true makes the amount the price of ONE person each period: the company buys a number of seats and pays amount x seats (2.1r). It needs multi-tenant mode with TENANCY.SEATS on, is never a lifetime price, and answers 400 with data.errors (per_seat) otherwise. With it, the limit members of the plan is the number of seats bought. The amount is in the currency of the project (PAYMENTS.CURRENCY, billing.currency of GET /app/capabilities): currency may be left out, and another one answers 400 with data.errors (currency, invalid, params.currency).
          */
         post: operations["postPlanPriceAdd"];
         delete?: never;
@@ -16065,6 +16071,7 @@ export interface operations {
                      *           "sub_account_billing": "parent"
                      *         },
                      *         "billing": {
+                     *           "currency": "USD",
                      *           "timezone": "America/Costa_Rica",
                      *           "trial_payment_method": "end",
                      *           "renewal_notice_days": 7,
@@ -16183,6 +16190,8 @@ export interface operations {
                             };
                             /** @description null when the module billing is off. trial_payment_method is the live PLANS.TRIAL_PAYMENT_METHOD: "end" = the free trial starts with no card and the owner adds one before it ends; "start" = the checkout saves a payment method first (nothing is charged) and the trial starts when it is saved. renewal_notice_days is the live PLANS.RENEWAL_NOTICE_DAYS (days before the end of a period when an owner that pays by hand is told to pay; 0 = no notice). paypal_renewal is the live PAYMENTS.PROVIDERS.PAYPAL.RENEWAL while PayPal is on: "manual" = PayPal charges one payment at a time and the customer pays each period; "automatic" = a PayPal subscription charges each period; null = PayPal is off */
                             billing?: {
+                                /** @description The one currency of the project (PAYMENTS.CURRENCY, live), ISO 4217 such as USD: every plan price, pack of credits and amount coupon is in it. The forms of the admin show it and never offer another one */
+                                currency: string;
                                 /** @description The time zone of the billing dates (PLANS.TIMEZONE, live), an IANA name such as America/Costa_Rica. The emails and the receipts write their dates with it: write current_period_end, trial_ends_at and the others with it too, so the same period does not end on two different days */
                                 timezone: string;
                                 /** @enum {string} */
@@ -17760,7 +17769,7 @@ export interface operations {
                     percent_off?: number;
                     /** @description Required for an amount coupon: minor units of currency (500 = 5.00) */
                     amount_off?: number;
-                    /** @description Required for an amount coupon: ISO 4217 such as USD */
+                    /** @description Optional for an amount coupon: the currency of the project (PAYMENTS.CURRENCY) when left out; another currency is refused with 400 */
                     currency?: string;
                     /**
                      * @description For how many charges it discounts
@@ -18395,7 +18404,6 @@ export interface operations {
                  *       },
                  *       "credits": 500,
                  *       "price": 1500,
-                 *       "currency": "USD",
                  *       "is_active": true,
                  *       "sort_order": 1
                  *     }
@@ -18413,8 +18421,8 @@ export interface operations {
                     credits: number;
                     /** @description Minor units of the currency (700 = 7.00), never a decimal number */
                     price: number;
-                    /** @description ISO 4217 such as USD (any case; kept upper case) */
-                    currency: string;
+                    /** @description Optional: the currency of the project (PAYMENTS.CURRENCY) when left out. Any case; another currency is refused with 400 */
+                    currency?: string;
                     /**
                      * @description false takes it off sale without deleting it
                      * @default true
@@ -33650,7 +33658,6 @@ export interface operations {
                  *       "plan_id": 3,
                  *       "type": "recurring",
                  *       "amount": 700,
-                 *       "currency": "USD",
                  *       "interval": "month",
                  *       "interval_count": 1,
                  *       "trial_days": 7
@@ -33672,8 +33679,8 @@ export interface operations {
                      * @default false
                      */
                     per_seat?: boolean;
-                    /** @description ISO 4217 such as USD or CRC (any case; kept upper case) */
-                    currency: string;
+                    /** @description Optional: the currency of the project (PAYMENTS.CURRENCY, in GET /app/capabilities as billing.currency) when left out. Any case; another currency is refused with 400 */
+                    currency?: string;
                     /**
                      * @description Required for recurring and prepaid; a lifetime price has none
                      * @enum {string}
@@ -33860,7 +33867,6 @@ export interface operations {
                  * @example {
                  *       "type": "recurring",
                  *       "amount": 800,
-                 *       "currency": "USD",
                  *       "interval": "month"
                  *     }
                  */
@@ -33878,8 +33884,8 @@ export interface operations {
                      * @default false
                      */
                     per_seat?: boolean;
-                    /** @description ISO 4217 such as USD or CRC (any case; kept upper case) */
-                    currency: string;
+                    /** @description Optional: the currency of the project (PAYMENTS.CURRENCY, in GET /app/capabilities as billing.currency) when left out. Any case; another currency is refused with 400 */
+                    currency?: string;
                     /**
                      * @description Required for recurring and prepaid; a lifetime price has none
                      * @enum {string}

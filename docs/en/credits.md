@@ -173,8 +173,10 @@ permission again in the server; the backend decides.
 ### Credit packs: `/platform/credit-packs`
 
 Needs `credit_pack.get_all` to see and `credit_pack.update` to change. The list shows every pack, the inactive ones too, with
-its credits, price, order and state. **New pack** asks for a name, the credits, the price (whole currency units with decimals,
-`7.00`, saved as minor units) and the currency, chosen by its name from a list with search ("US Dollar (USD)"). **After a pack exists, its credits, price and currency never
+its credits, price, order and state. **New pack** asks for a name, the credits and the price (whole currency units with decimals,
+`7.00`, saved as minor units). The price is in the [one currency of the whole project](plans-and-prices.md#one-currency-for-the-whole-project):
+the field says it in words ("In US dollars, the currency of the whole project") and nobody chooses another one; a customer whose
+card is in another currency buys it too, and their bank converts it. **After a pack exists, its credits and price never
 change** (the backend only lets you edit the name, whether it is on sale and the order): if a price changes, deactivate the pack
 and create another one, so old receipts keep saying what the customer really bought. A pack that was sold cannot be deleted;
 deactivate it. Each field has an **(i)** that says what it is for, with an example when it helps.

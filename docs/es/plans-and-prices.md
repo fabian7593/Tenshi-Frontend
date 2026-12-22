@@ -133,9 +133,31 @@ propia sección.
 **¿Cuál elijo?** Créditos de IA, si tu app tiene IA. Otros créditos, casi nunca: déjalo vacío si de verdad no vendes esa otra cosa.
 Escribir `ai` ahí se rechaza, porque ya tiene su sección.
 
+## Una sola moneda para todo el proyecto
+
+Cada precio de un plan, [paquete de créditos](credits.md#paquetes-de-créditos-platformcredit-packs) y [cupón](platform-payments.md#cupones)
+de monto está en **una sola moneda**, la del proyecto: `PAYMENTS.CURRENCY` del backend, `USD` por defecto. La web la lee del
+backend (`billing.currency` de `GET /app/capabilities`) y los formularios la dicen con palabras: el monto de un precio dice «En
+dólares estadounidenses, la moneda de todo el proyecto, con decimales, por ejemplo 9,99». Nadie elige una moneda en un
+formulario, y una acción envía la del proyecto aunque el navegador diga otra; el backend rechaza cualquier otra.
+
+**Un ejemplo.** El proyecto cobra en dólares y un plan cuesta `US$9.99`. Un cliente en México paga con una tarjeta en
+pesos mexicanos: a la tarjeta se le cobran US$9.99, y su banco los convierte a pesos con su propio tipo de cambio (algunos
+bancos cobran una pequeña comisión por pagar en el extranjero). El cliente paga lo mismo que todos; Tenshi no convierte nada y tiene una sola lista de precios.
+
+**¿Por qué una sola?** Así cobra la mayoría de los SaaS: GitHub, por ejemplo, cobra en dólares en todos los países. Una sola
+moneda da una sola lista de precios, números que se pueden sumar en el [panel del negocio](business-metrics.md) y ningún tipo
+de cambio que mantener. Algunos proveedores de pago pueden mostrar un precio local y convertir por debajo (Stripe lo llama
+Adaptive Pricing): eso es un ajuste del proveedor, no de Tenshi, y el proyecto sigue cobrando en su moneda.
+
+**¿Cuál elijo?** `USD` cuando tus clientes están en varios países: cualquier tarjeta puede pagarlo. Una moneda local (`CRC`,
+`EUR`, `MXN`) solo cuando todos tus clientes pagan en ella, por ejemplo un SaaS que se vende en un solo país. Cámbiala antes de
+vender: los precios, paquetes y cupones que ya existen conservan la moneda en que se crearon (el backend lo explica en
+`docs/es/modules/billing.md`, sección 3.17).
+
 ## Tipos de precio: ¿cuál elijo?
 
-Los montos se escriben en dólares con decimales (`19.99`); la web los convierte una sola vez al número entero que guarda
+Los montos se escriben en la moneda del proyecto con decimales (`19.99`); la web los convierte una sola vez al número entero que guarda
 el backend (`1999`) y muestra «Se guardará como $19.99» antes de guardar. El precio es final: es lo que paga la persona.
 Más decimales de los que tiene la moneda se rechazan, nunca se redondean.
 

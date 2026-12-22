@@ -39,7 +39,10 @@ export async function loadSaas(): Promise<SaasFlags> {
   return resolveSaas(frontendConfig.SAAS.SHAPE, await loadCapabilities());
 }
 
-/** Whether billing exists in this backend and how its free trial asks for the card (`billing` of the capabilities). */
+/**
+ * Whether billing exists in this backend, the one currency of the project and how its free trial asks for the card
+ * (`billing` of the capabilities).
+ */
 export async function loadBilling(): Promise<BillingFlags> {
   return resolveBilling(await loadCapabilities());
 }

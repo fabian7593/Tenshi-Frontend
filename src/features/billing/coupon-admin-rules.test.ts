@@ -11,7 +11,7 @@ import {
 } from "./coupon-admin-rules";
 
 const NOW = new Date("2026-06-15T12:00:00Z");
-const typed = { decimal: "." as const, digits: 2, zone: "UTC" };
+const typed = { decimal: "." as const, digits: 2, currency: "USD", zone: "UTC" };
 
 const percent: CouponDraft = {
   ...EMPTY_COUPON_DRAFT,
@@ -114,20 +114,10 @@ describe("couponIssues", () => {
       { field: "duration_periods", code: "out_of_range" },
     ]);
   });
-  it("checks the amount and the currency of a fixed coupon", () => {
-    const fixed: CouponDraft = {
-      ...percent,
-      discountType: "amount",
-      amountOff: "0",
-      currency: "US",
-    };
-    expect(couponIssues(fixed, true, typed, NOW).map((item) => item.field)).toEqual([
-      "amount_off",
-      "currency",
-    ]);
-    expect(couponIssues({ ...fixed, amountOff: "5", currency: "usd" }, true, typed, NOW)).toEqual(
-      [],
-    );
+  it("checks the amount of a fixed coupon; its currency is the one of the project, nobody chooses it", () => {
+    const fixed: CouponDraft = { ...percent, discountType: "amount", amountOff: "0" };
+    expect(couponIssues(fixed, true, typed, NOW).map((item) => item.field)).toEqual(["amount_off"]);
+    expect(couponIssues({ ...fixed, amountOff: "5" }, true, typed, NOW)).toEqual([]);
   });
   it("checks the limits and a last day in the past only for a new coupon", () => {
     const limited = { ...percent, maxRedemptions: "0", maxPerOwner: "", expiresDay: "2026-06-01" };
@@ -166,23 +156,22 @@ describe("couponBody", () => {
       percent_off: 20,
     });
   });
-  it("sends a fixed amount in minor units with its currency, and the repeat count", () => {
+  it("sends a fixed amount in minor units in the currency of the project, and the repeat count", () => {
     const body = couponBody(
       {
         ...percent,
         discountType: "amount",
         amountOff: "5.5",
-        currency: "usd",
         duration: "repeating",
         periods: "3",
       },
       true,
-      typed,
+      { ...typed, currency: "CRC" },
     );
     expect(body).toMatchObject({
       discount_type: "amount",
       amount_off: 550,
-      currency: "USD",
+      currency: "CRC",
       duration: "repeating",
       duration_periods: 3,
     });

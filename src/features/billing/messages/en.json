@@ -947,7 +947,7 @@
         }
       },
       "amount": "Amount",
-      "amountHint": "In {currency}, with decimals, for example 9.99. It is the final price.",
+      "amountHint": "In {currency}, the currency of the whole project, with decimals, for example 9.99. It is the final price.",
       "amountPreview": "It will be saved as {amount}.",
       "amountPerson": "Amount per person",
       "charge": {
@@ -1284,8 +1284,7 @@
           "percent": "Percent off",
           "percentHint": "A number from 1 to 100.",
           "amount": "Amount off",
-          "currency": "Currency",
-          "currencyHint": "The currency of the prices it works with.",
+          "amountHint": "In {currency}, the currency of the whole project.",
           "duration": "For how long",
           "durationHint": "On how many charges of a subscription it applies.",
           "periods": "Number of charges"
@@ -1636,7 +1635,7 @@
           "text": "How it is paid. “It renews” is the one almost every SaaS uses: monthly, every 6 months or yearly."
         },
         "amount": {
-          "text": "What the customer pays in each charge. Nothing is added when they pay."
+          "text": "What the customer pays in each charge. It is in the currency of the whole project: a card in another currency pays it too, and its bank converts it. Nothing is added when they pay."
         },
         "interval": {
           "text": "The unit of time of the price. Together with the next field it says when it is charged again."
@@ -1670,18 +1669,15 @@
           "example": "Launch"
         },
         "type": {
-          "text": "A percent takes off the same part of any price. An amount takes off the same money, in one currency."
+          "text": "A percent takes off the same part of any price. An amount takes off the same money, in the currency of the whole project."
         },
         "percent": {
           "text": "With 20, a price of 10.00 is left at 8.00.",
           "example": "20"
         },
         "amount": {
-          "text": "The money it takes off each charge.",
+          "text": "The money it takes off each charge, in the currency of the whole project.",
           "example": "5.00"
-        },
-        "currency": {
-          "text": "The currency of that money: the coupon only works with prices in it."
         },
         "duration": {
           "text": "How long the discount lasts for whoever used it: only the next charge, some charges, or while they keep the plan."
@@ -1829,10 +1825,6 @@
       "wrong": "A whole number from 1 to 90.",
       "create": "Put the discount on sale",
       "created": "The discount is on sale."
-    },
-    "currencyPicker": {
-      "search": "Search a currency",
-      "none": "No currency has that name."
     }
   }
 }

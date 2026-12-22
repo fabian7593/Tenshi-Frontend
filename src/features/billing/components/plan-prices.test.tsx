@@ -67,6 +67,7 @@ const draw = (value: PlanView | null, money: MarginsView = margins()) =>
       agencies={false}
       options={NO_OPTIONS}
       languages={["en"]}
+      currency="USD"
       can={{ create: true, update: true, priceCreate: true, priceUpdate: true }}
     />,
   );

@@ -4,7 +4,7 @@ import Link from "@/components/ui/link";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, Checkbox, DatePicker, Field, InlineAlert, Input, toast } from "@/components/ui";
+import { Button, DatePicker, Field, InlineAlert, Input, toast } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { saveCouponAction } from "../actions/coupons-admin";
@@ -20,7 +20,7 @@ import {
 import { decimalSeparator, minorDigits } from "../money";
 import { CouponDialogs, type CouponDialog } from "./coupon-dialogs";
 import { CouponDiscountFields } from "./coupon-discount-fields";
-import { CouponBadge, useUsageText } from "./coupon-parts";
+import { CouponBadge, CouponPlans, useUsageText } from "./coupon-parts";
 import { FormSection } from "./form-section";
 import { useFieldHelp } from "./use-field-help";
 
@@ -32,11 +32,14 @@ import { useFieldHelp } from "./use-field-help";
 export function CouponEditor({
   coupon,
   plans,
+  currency,
   permissions,
 }: {
   /** `null`: a new coupon. */
   coupon: CouponView | null;
   plans: readonly { code: string; name: string }[];
+  /** The one currency of the project (`billing.currency`): the amount of a new coupon is in it. */
+  currency: string;
   /** The permissions of the person that the editor needs (the actions ask again on the server). */
   permissions: readonly string[];
 }) {
@@ -48,13 +51,16 @@ export function CouponEditor({
   const router = useRouter();
   const usage = useUsageText();
   const creating = coupon === null;
-  const typedIn = (currency: string) => ({
+  // The amount of a coupon that exists stays in its own currency; a new one is in the one of the project
+  const amountIn = coupon?.currency ?? currency;
+  const typed = {
     decimal: decimalSeparator(locale),
-    digits: minorDigits(currency),
+    digits: minorDigits(amountIn),
+    currency: amountIn,
     zone,
-  });
+  };
   const [draft, setDraft] = useState<CouponDraft>(
-    coupon === null ? EMPTY_COUPON_DRAFT : draftOfCoupon(coupon, typedIn(coupon.currency ?? "USD")),
+    coupon === null ? EMPTY_COUPON_DRAFT : draftOfCoupon(coupon, typed),
   );
   const [issues, setIssues] = useState<readonly ApiIssue[]>([]);
   const [notice, setNotice] = useState<string | undefined>(undefined);
@@ -64,8 +70,6 @@ export function CouponEditor({
   const actions = coupon === null ? null : couponActions(coupon, has);
   const readOnly = creating ? !has("coupon.create") : actions?.edit !== true;
   const fixed = !creating;
-  const code = draft.currency.trim().toUpperCase();
-  const typed = typedIn(/^[A-Z]{3}$/.test(code) ? code : "USD");
   const set = <K extends keyof CouponDraft>(key: K, value: CouponDraft[K]) => {
     setDraft({ ...draft, [key]: value });
   };
@@ -96,10 +100,6 @@ export function CouponEditor({
       router.push("/platform/coupons");
       router.refresh();
     });
-  };
-
-  const toggle = (planCode: string, on: boolean) => {
-    set("plans", on ? [...draft.plans, planCode] : draft.plans.filter((item) => item !== planCode));
   };
 
   return (
@@ -176,7 +176,13 @@ export function CouponEditor({
         title={t("discount.title")}
         description={fixed ? t("discount.fixed") : t("discount.body")}
       >
-        <CouponDiscountFields draft={draft} onChange={setDraft} issues={issues} fixed={fixed} />
+        <CouponDiscountFields
+          draft={draft}
+          onChange={setDraft}
+          issues={issues}
+          fixed={fixed}
+          currency={amountIn}
+        />
       </FormSection>
       <FormSection id="limits" title={t("limits.title")} description={t("limits.body")}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -240,28 +246,15 @@ export function CouponEditor({
           )}
         </Field>
       </FormSection>
-      <FormSection id="plans" title={t("plans.title")} description={t("plans.body")}>
-        {plans.length === 0 ? (
-          <p className="m-0 text-sm text-muted">{t("plans.none")}</p>
-        ) : (
-          plans.map((plan) => (
-            <Checkbox
-              key={plan.code}
-              label={plan.name}
-              checked={draft.plans.includes(plan.code)}
-              disabled={readOnly}
-              onChange={(event) => {
-                toggle(plan.code, event.target.checked);
-              }}
-            />
-          ))
-        )}
-        {coupon !== null && coupon.prices.length > 0 ? (
-          <p className="m-0 text-[13px] text-muted">
-            {t("plans.prices", { count: coupon.prices.length })}
-          </p>
-        ) : null}
-      </FormSection>
+      <CouponPlans
+        plans={plans}
+        chosen={draft.plans}
+        prices={coupon?.prices.length ?? 0}
+        disabled={readOnly}
+        onChange={(next) => {
+          set("plans", next);
+        }}
+      />
       <div className="sticky bottom-3 z-20 flex flex-wrap justify-end gap-3 rounded-lg border border-border bg-surface p-3 shadow-card max-md:bottom-20">
         {coupon !== null && actions?.archive === true ? (
           <Button

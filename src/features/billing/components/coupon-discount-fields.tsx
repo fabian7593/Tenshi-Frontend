@@ -1,35 +1,39 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { CurrencySelect, Field, Input, RadioGroup, Select } from "@/components/ui";
+import { useLocale, useTranslations } from "next-intl";
+import { Field, Input, RadioGroup, Select } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { currencyName } from "@/lib/i18n/currency";
 import { DISCOUNT_TYPES, DURATIONS, type CouponDraft, type Duration } from "../coupon-admin-rules";
-import { DEFAULT_CURRENCY } from "../money";
 import { useFieldHelp } from "./use-field-help";
 
 /**
- * What a coupon takes off: the type, the percent or the amount with its currency, and for how many charges. They are
- * typed only while the coupon is new; afterwards they are shown and cannot change (`fixed`), so a change never rewrites
- * the discount of a charge that already happened.
+ * What a coupon takes off: the type, the percent or the amount, and for how many charges. An amount is in the one
+ * currency of the project ([currency]): its hint says it, and nobody chooses another one. They are typed only while the
+ * coupon is new; afterwards they are shown and cannot change (`fixed`), so a change never rewrites the discount of a
+ * charge that already happened.
  */
 export function CouponDiscountFields({
   draft,
   onChange,
   issues,
   fixed,
+  currency,
 }: {
   draft: CouponDraft;
   onChange: (next: CouponDraft) => void;
   issues: readonly ApiIssue[];
   fixed: boolean;
+  /** The currency of the amount: the one of the project (`billing.currency`), or the one of a coupon that exists. */
+  currency: string;
 }) {
   const t = useTranslations("billing.platformCoupons.editor.discount");
   const types = useTranslations("billing.platformCoupons.types");
   const durations = useTranslations("billing.platformCoupons.durations");
   const errors = useErrorText();
   const help = useFieldHelp("coupon");
-  const tc = useTranslations("billing.currencyPicker");
+  const locale = useLocale();
   const creating = !fixed;
   const set = <K extends keyof CouponDraft>(key: K, value: CouponDraft[K]) => {
     onChange({ ...draft, [key]: value });
@@ -79,50 +83,27 @@ export function CouponDiscountFields({
           )}
         </Field>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label={t("amount")}
-            {...help("amount", t("amount"))}
-            required={creating}
-            error={errorOf("amount_off", t("amount"))}
-          >
-            {(control) => (
-              <Input
-                {...control}
-                inputMode="decimal"
-                autoComplete="off"
-                value={draft.amountOff}
-                disabled={fixed}
-                invalid={issueOf("amount_off") !== undefined}
-                onChange={(event) => {
-                  set("amountOff", event.target.value);
-                }}
-              />
-            )}
-          </Field>
-          <Field
-            label={t("currency")}
-            {...help("currency", t("currency"))}
-            required={creating}
-            hint={t("currencyHint")}
-            error={errorOf("currency", t("currency"))}
-          >
-            {(control) => (
-              <CurrencySelect
-                {...control}
-                label={t("currency")}
-                value={draft.currency}
-                first={[DEFAULT_CURRENCY]}
-                searchPlaceholder={tc("search")}
-                emptyText={tc("none")}
-                disabled={fixed}
-                onValueChange={(value) => {
-                  set("currency", value);
-                }}
-              />
-            )}
-          </Field>
-        </div>
+        <Field
+          label={t("amount")}
+          {...help("amount", t("amount"))}
+          required={creating}
+          hint={t("amountHint", { currency: currencyName(currency, locale) })}
+          error={errorOf("amount_off", t("amount"))}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              inputMode="decimal"
+              autoComplete="off"
+              value={draft.amountOff}
+              disabled={fixed}
+              invalid={issueOf("amount_off") !== undefined}
+              onChange={(event) => {
+                set("amountOff", event.target.value);
+              }}
+            />
+          )}
+        </Field>
       )}
       <Field label={t("duration")} {...help("duration", t("duration"))} hint={t("durationHint")}>
         {(control) => (

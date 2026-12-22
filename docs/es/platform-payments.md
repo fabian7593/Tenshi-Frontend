@@ -97,6 +97,10 @@ vigencia, los usos máximos y los usos máximos por cuenta. El detalle muestra *
 **primero los más nuevos** (el cupón que acabas de crear queda arriba); cualquier columna con flecha la ordena de otra
 forma.
 
+Un **monto** está en la [única moneda de todo el proyecto](plans-and-prices.md#una-sola-moneda-para-todo-el-proyecto): el
+campo la dice con palabras («En dólares estadounidenses, la moneda de todo el proyecto») y nadie elige una moneda. Un
+porcentaje sirve con cualquier precio.
+
 Lo que un cupón **descuenta** (código, descuento, duración) queda fijo al crearlo, se haya usado o no. Después solo se
 pueden cambiar el nombre, los límites, el último día y los planes, y esos cambios cuentan de ahí en adelante: los pagos
 ya hechos conservan el descuento que tuvieron.

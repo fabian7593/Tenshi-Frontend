@@ -511,6 +511,9 @@ test.describe("the coupons of the platform", () => {
     await open(page, "/platform/coupons/2");
     await expect(page.getByLabel(/^Code/)).toBeDisabled();
     await expect(page.getByLabel(/^Amount off/)).toBeDisabled();
+    // The amount is in the one currency of the project: said in words, never chosen
+    await expect(page.getByText("In US dollars, the currency of the whole project.")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Currency", exact: true })).toHaveCount(0);
     await page.getByLabel(/^Name/).fill("Five off, renamed");
     await page.getByTestId("coupon-save").click();
     await expect(toast(page, "Changes saved.")).toBeVisible();

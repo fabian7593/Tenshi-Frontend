@@ -94,6 +94,7 @@ const draw = (value: PlanView | null, agencies = true) =>
       agencies={agencies}
       options={options}
       languages={["en"]}
+      currency="USD"
       can={{ create: true, update: true, priceCreate: true, priceUpdate: true }}
     />,
   );

@@ -15,7 +15,7 @@ import {
   type TranslationsDraft,
 } from "@/lib/i18n/translations";
 import { savePlanAction, savePriceAction } from "../actions/plans";
-import { DEFAULT_CURRENCY, decimalSeparator, minorDigits } from "../money";
+import { decimalSeparator, minorDigits } from "../money";
 import { planMoney, type AiPlanPiece, type MarginsView } from "../plan-ai";
 import {
   EMPTY_DRAFT,
@@ -71,6 +71,7 @@ export function PlanEditor({
   agencies,
   options,
   languages,
+  currency,
   can,
 }: {
   /** `null`: a new plan. */
@@ -87,6 +88,8 @@ export function PlanEditor({
   options: PlanOptions;
   /** The active languages of the platform: the name and the description can be written in each one. */
   languages: readonly string[];
+  /** The one currency of the project (`billing.currency`): every new price is in it. */
+  currency: string;
   can: EditorPermissions;
 }) {
   const t = useTranslations("billing.editor");
@@ -104,8 +107,6 @@ export function PlanEditor({
   const [priceIssues, setPriceIssues] = useState<readonly ApiIssue[]>([]);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [pending, startTransition] = useTransition();
-  const currency =
-    plan === null ? DEFAULT_CURRENCY : (plan.prices[0]?.currency ?? DEFAULT_CURRENCY);
   const withPrice = creating && can.priceCreate;
   const wantsPrice = withPrice && firstPrice.amount.trim() !== "";
 

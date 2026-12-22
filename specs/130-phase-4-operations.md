@@ -344,7 +344,14 @@ examples. Each guide has: what it is, with an example; "Which one do I choose?";
   explain it).
 - **d24, the docs:** clear, with examples, roles instead of names, real SaaS as examples, B2B, B2C and B2B2C
   (2026-12-20).
+- **d25, one currency for the whole project** (`PAYMENTS.CURRENCY` of the backend, `billing.currency` of the
+  capabilities, `USD` by default): plan prices, packs of credits and amount coupons are in it. The forms say it in words
+  ("In US dollars, the currency of the whole project") and nobody chooses another one; the actions send the one of the
+  capabilities; a customer whose card is in another currency pays the same and their bank converts it (2026-12-22:
+  "always in dollars, and the conversion is done by each company").
 
 ## 9. Status notes
 
 - 2026-12-20: the spec written and approved by the owner; step 1 started.
+- 2026-12-22: d25, one currency for the whole project: the currency pickers of the pack and of the amount coupon are
+  gone; the hints and the (i) of the price, the pack and the coupon say the currency in words.

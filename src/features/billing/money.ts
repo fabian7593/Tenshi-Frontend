@@ -6,9 +6,6 @@ import { currencyDecimals, formatMinorUnits } from "@/lib/i18n/currency";
  * on the text (never `Number * 100`, which gives 1998.9999999999998 for 19.99) and sends the integer.
  */
 
-/** This phase sells in US dollars only (specs/100-phase-2-saas.md, section 7); the backend keeps the `currency` field. */
-export const DEFAULT_CURRENCY = "USD";
-
 /** Most whole digits of an amount: with two decimals it stays far below `Number.MAX_SAFE_INTEGER`. */
 export const MAX_WHOLE_DIGITS = 9;
 

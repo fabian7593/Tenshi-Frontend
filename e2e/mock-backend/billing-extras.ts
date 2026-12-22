@@ -1,3 +1,4 @@
+import { sentCurrency } from "./currency";
 import type { Call, Reply } from "./platform";
 
 /**
@@ -548,8 +549,8 @@ export function createBillingExtrasMock() {
         )
           return bad("percent_off", "range");
         if (type === "amount" && !(Number(body.amount_off) > 0)) return bad("amount_off", "range");
-        if (type === "amount" && !/^[A-Z]{3}$/.test(String(body.currency ?? "")))
-          return bad("currency", "format");
+        const currency = sentCurrency(body.currency);
+        if (type === "amount" && currency === null) return bad("currency", "invalid");
         const duration =
           body.duration === "repeating" || body.duration === "forever" ? body.duration : "once";
         if (duration === "repeating" && !(Number(body.duration_periods) >= 1))
@@ -569,7 +570,7 @@ export function createBillingExtrasMock() {
                 ? Number(body.duration_periods)
                 : null,
           problem: null,
-          currency: type === "amount" ? String(body.currency) : null,
+          currency: type === "amount" ? currency : null,
           archived: false,
           expiresAt: null,
           maxRedemptions: null,

@@ -102,7 +102,6 @@ export interface CouponDraft {
   discountType: DiscountType;
   percentOff: string;
   amountOff: string;
-  currency: string;
   duration: Duration;
   periods: string;
   maxRedemptions: string;
@@ -118,7 +117,6 @@ export const EMPTY_COUPON_DRAFT: CouponDraft = {
   discountType: "percent",
   percentOff: "",
   amountOff: "",
-  currency: "USD",
   duration: "once",
   periods: "",
   maxRedemptions: "",
@@ -127,10 +125,14 @@ export const EMPTY_COUPON_DRAFT: CouponDraft = {
   plans: [],
 };
 
-/** How the form writes and reads: the decimal sign, the decimals of the currency, and the zone its days belong to. */
+/**
+ * How the form writes and reads: the decimal sign, the currency of the amount and its decimals, and the zone its days
+ * belong to. The currency is the one of the project (`billing.currency`) for a new coupon: nobody chooses another one.
+ */
 export interface TypedFormat {
   decimal: "." | ",";
   digits: number;
+  currency: string;
   zone: string;
 }
 
@@ -145,7 +147,6 @@ export function draftOfCoupon(
     discountType: coupon.discountType,
     percentOff: coupon.percentOff === null ? "" : String(coupon.percentOff),
     amountOff: coupon.amountOff === null ? "" : fromMinorUnits(coupon.amountOff, digits, decimal),
-    currency: coupon.currency ?? "USD",
     duration: coupon.duration,
     periods: coupon.durationPeriods === null ? "" : String(coupon.durationPeriods),
     maxRedemptions: coupon.maxRedemptions === null ? "" : String(coupon.maxRedemptions),
@@ -195,7 +196,6 @@ export function couponIssues(
       const amount = toMinorUnits(draft.amountOff, typed.decimal, typed.digits);
       if (draft.amountOff.trim() === "") issues.push(issue("amount_off", "required"));
       else if (amount === null || amount <= 0) issues.push(issue("amount_off", "invalid"));
-      if (!/^[A-Za-z]{3}$/.test(draft.currency.trim())) issues.push(issue("currency", "format"));
     }
     if (draft.duration === "repeating" && whole(draft.periods, 1, MAX_PERIODS) === null)
       issues.push(
@@ -247,7 +247,7 @@ export function couponBody(
   if (draft.discountType === "percent") body.percent_off = Number(draft.percentOff);
   else {
     body.amount_off = toMinorUnits(draft.amountOff, typed.decimal, typed.digits);
-    body.currency = draft.currency.trim().toUpperCase();
+    body.currency = typed.currency;
   }
   return body;
 }

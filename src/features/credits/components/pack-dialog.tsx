@@ -1,17 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-  Button,
-  CurrencySelect,
-  Dialog,
-  Field,
-  InfoTip,
-  Input,
-  Switch,
-  TranslationsField,
-} from "@/components/ui";
+import { Button, Dialog, Field, InfoTip, Input, Switch, TranslationsField } from "@/components/ui";
+import { currencyName } from "@/lib/i18n/currency";
 import {
   translationsDraft,
   translationsPatch,
@@ -29,7 +21,6 @@ interface Draft {
   name: string;
   credits: string;
   price: string;
-  currency: string;
   isActive: boolean;
   sortOrder: string;
 }
@@ -38,7 +29,6 @@ const blank: Draft = {
   name: "",
   credits: "",
   price: "",
-  currency: "USD",
   isActive: true,
   sortOrder: "0",
 };
@@ -46,27 +36,31 @@ const draftOf = (pack: PackRow): Draft => ({
   name: pack.name,
   credits: String(pack.credits),
   price: pack.priceText,
-  currency: pack.currency,
   isActive: pack.isActive,
   sortOrder: String(pack.sortOrder),
 });
 
 /**
- * Makes a pack or edits one. The credits, the price and the currency of a pack that exists never change (somebody may have
- * bought it); its name, its translations, its order and whether it is on sale do.
+ * Makes a pack or edits one. A new pack is in the one currency of the project ([currency]): the price says it, and nobody
+ * chooses another one. The credits and the price of a pack that exists never change (somebody may have bought it); its
+ * name, its translations, its order and whether it is on sale do.
  */
 export function PackDialog({
   pack,
   languages,
+  currency,
   open,
   onOpenChange,
 }: {
   pack: PackRow | null;
   languages: readonly string[];
+  /** The one currency of the project (`billing.currency`). */
+  currency: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("credits.platform.packs.form");
+  const locale = useLocale();
   const help = useFieldHelp("pack");
   const onSale = help("isActive", t("isActive"));
   const first = useFirstField();
@@ -87,7 +81,6 @@ export function PackDialog({
             name: draft.name,
             credits: Number(draft.credits) || 0,
             price: editing ? "1" : draft.price,
-            currency: draft.currency,
             isActive: draft.isActive,
             sortOrder: Number(draft.sortOrder) || 0,
           },
@@ -151,7 +144,11 @@ export function PackDialog({
               />
             )}
           </Field>
-          <Field label={t("price")} {...help("price", t("price"))} hint={t("priceHint")}>
+          <Field
+            label={t("price")}
+            {...help("price", t("price"))}
+            hint={t("priceHint", { currency: currencyName(currency, locale) })}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -159,25 +156,6 @@ export function PackDialog({
                 value={draft.price}
                 onChange={(event) => {
                   set({ price: event.target.value });
-                }}
-              />
-            )}
-          </Field>
-          <Field
-            label={t("currency")}
-            {...help("currency", t("currency"))}
-            hint={t("currencyHint")}
-          >
-            {(control) => (
-              <CurrencySelect
-                {...control}
-                label={t("currency")}
-                value={draft.currency}
-                first={["USD"]}
-                searchPlaceholder={t("currencySearch")}
-                emptyText={t("currencyNone")}
-                onValueChange={(value) => {
-                  set({ currency: value });
                 }}
               />
             )}

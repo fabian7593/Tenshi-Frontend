@@ -56,32 +56,28 @@ export function formatUsd(value: number, locale: string): string {
 }
 
 /**
- * Every currency the browser knows, named in [locale] ("Dólar estadounidense (USD)"), for a list to choose from (only the
- * names come from `Intl`, never the decimals): [first] at the top, then the rest by name. A code the browser does not name
- * keeps its code.
+ * The name of a currency in the language of the person, as a sentence says it before an amount ("US dollars", "dólares
+ * estadounidenses", "米ドル"): what a form writes instead of a code of three letters. A code the browser does not name
+ * stays as it came.
  */
-export function currencyOptions(
-  locale: string,
-  first: readonly string[] = [],
-): { value: string; label: string }[] {
-  let names: Intl.DisplayNames | null = null;
+export function currencyName(currency: string, locale: string): string {
   try {
-    names = new Intl.DisplayNames([locale], { type: "currency" });
+    const name = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      currencyDisplay: "name",
+    })
+      .formatToParts(2)
+      .filter((part) => part.type === "currency")
+      .map((part) => part.value)
+      .join("")
+      .trim();
+    if (name === "") return currency;
+    // Portuguese writes it in lower case inside a sentence ("em dólares americanos"); Intl starts it with a capital
+    return locale.startsWith("pt")
+      ? `${name.charAt(0).toLocaleLowerCase(locale)}${name.slice(1)}`
+      : name;
   } catch {
-    names = null;
+    return currency;
   }
-  const label = (code: string) => {
-    const name = names?.of(code);
-    if (name === undefined || name === code) return code;
-    // A list starts each name with a capital ("dólar estadounidense" is "Dólar estadounidense (USD)")
-    return `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)} (${code})`;
-  };
-  const top = [...new Set(first.filter((code) => /^[A-Z]{3}$/.test(code)))];
-  const known =
-    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : [];
-  const rest = known
-    .filter((code) => !top.includes(code))
-    .map((code) => ({ value: code, label: label(code) }))
-    .sort((a, b) => a.label.localeCompare(b.label, locale));
-  return [...top.map((code) => ({ value: code, label: label(code) })), ...rest];
 }

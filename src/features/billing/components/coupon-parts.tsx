@@ -1,9 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui";
+import { Badge, Checkbox } from "@/components/ui";
 import { formatMoney } from "../money";
 import { stateOf, type CouponState, type CouponView } from "../coupon-admin-rules";
+import { FormSection } from "./form-section";
 
 const TONE: Record<CouponState, "success" | "neutral" | "warning"> = {
   active: "success",
@@ -51,4 +52,48 @@ export function useUsageText() {
     coupon.maxRedemptions === null
       ? t("unlimited", { count: coupon.redeemedCount })
       : t("limited", { count: coupon.redeemedCount, max: coupon.maxRedemptions });
+}
+
+/** The plans a coupon applies to, as boxes to tick; the prices it already points to are said in one line. */
+export function CouponPlans({
+  plans,
+  chosen,
+  prices,
+  disabled,
+  onChange,
+}: {
+  plans: readonly { code: string; name: string }[];
+  chosen: readonly string[];
+  /** How many prices a coupon that exists points to (the editor keeps them as they are). */
+  prices: number;
+  disabled: boolean;
+  onChange: (plans: string[]) => void;
+}) {
+  const t = useTranslations("billing.platformCoupons.editor");
+  return (
+    <FormSection id="plans" title={t("plans.title")} description={t("plans.body")}>
+      {plans.length === 0 ? (
+        <p className="m-0 text-sm text-muted">{t("plans.none")}</p>
+      ) : (
+        plans.map((plan) => (
+          <Checkbox
+            key={plan.code}
+            label={plan.name}
+            checked={chosen.includes(plan.code)}
+            disabled={disabled}
+            onChange={(event) => {
+              onChange(
+                event.target.checked
+                  ? [...chosen, plan.code]
+                  : chosen.filter((item) => item !== plan.code),
+              );
+            }}
+          />
+        ))
+      )}
+      {prices > 0 ? (
+        <p className="m-0 text-[13px] text-muted">{t("plans.prices", { count: prices })}</p>
+      ) : null}
+    </FormSection>
+  );
 }

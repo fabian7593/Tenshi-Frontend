@@ -40,6 +40,11 @@ export const capabilitiesWireSchema = z.object({
   /** Backend 2.1k: `null` when the module billing is off; otherwise how the free trial asks for the card. */
   billing: z
     .object({
+      /** The one currency of the project (`PAYMENTS.CURRENCY`): every plan price, pack of credits and amount coupon is in it. */
+      currency: z
+        .string()
+        .regex(/^[A-Z]{3}$/)
+        .optional(),
       trial_payment_method: z.enum(["end", "start"]).optional(),
       /** Backend 2.1v: the zone of the billing dates (`PLANS.TIMEZONE`), an IANA name: the emails and receipts use it. */
       timezone: z.string().optional(),
@@ -214,6 +219,11 @@ export type TrialPaymentMethod = "start" | "end";
 export interface BillingFlags {
   /** The module billing is on: without it there is no price page, no plans screen and no link to them. */
   available: boolean;
+  /**
+   * The one currency of the project (`billing.currency`): the forms of the platform show it and the actions send it; nobody
+   * chooses another one. When the backend did not say, `USD`, the default of `PAYMENTS.CURRENCY`.
+   */
+  currency: string;
   /** `"start"`: the card is asked when the trial starts. `"end"` (the backend default): no card until the trial ends. */
   trialPaymentMethod: TrialPaymentMethod;
   /** Days before a period ends when whoever pays by hand is told to pay; 0: no notice. */
@@ -237,6 +247,7 @@ export function resolveBilling(capabilities: Capabilities | null): BillingFlags 
   const billing = capabilities?.billing;
   return {
     available: billing !== null,
+    currency: billing?.currency ?? "USD",
     trialPaymentMethod: billing?.trial_payment_method ?? "end",
     renewalNoticeDays: billing?.renewal_notice_days ?? 7,
     cancelReasons: billing?.cancel_reasons ?? [],

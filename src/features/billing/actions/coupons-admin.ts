@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale, getTimeZone } from "next-intl/server";
 import type { ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
-import { requireContext } from "@/features/auth/server";
+import { loadBilling, requireContext } from "@/features/auth/server";
 import { COUPON_PERMISSIONS, couponBody, couponIssues } from "../coupon-admin-rules";
 import { couponDraftSchema, priceIdsSchema } from "../coupon-admin-schema";
 import { archiveCoupon, deleteCoupon, saveCoupon } from "../dal/coupons-admin";
@@ -43,10 +43,12 @@ export async function saveCouponAction(
   const parsed = couponDraftSchema.safeParse(draft);
   const prices = priceIdsSchema.safeParse(keepPrices);
   if (!parsed.success || !prices.success || (!creating && !isId(id))) return { view: INVALID };
-  const code = parsed.data.currency.trim().toUpperCase();
+  // The one currency of the project: an amount coupon is in it, and the backend refuses another one
+  const { currency } = await loadBilling();
   const typed = {
     decimal: decimalSeparator(await getLocale()),
-    digits: minorDigits(/^[A-Z]{3}$/.test(code) ? code : "USD"),
+    digits: minorDigits(currency),
+    currency,
     zone: await getTimeZone(),
   };
   const issues = couponIssues(parsed.data, creating, typed, new Date());

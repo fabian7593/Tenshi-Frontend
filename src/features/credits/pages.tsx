@@ -10,7 +10,7 @@ import {
   LoadError,
   PageHeader,
 } from "@/components/ui";
-import { capabilityList } from "@/lib/capabilities";
+import { capabilityList, resolveBilling } from "@/lib/capabilities";
 import { hasModule, can } from "@/lib/session";
 import { loadCapabilities, requireContext } from "@/features/auth/server";
 import { canManageBilling, formatMoney } from "@/features/billing/server";
@@ -53,6 +53,8 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
     getMyPrices(access.session),
   ]);
   if (!wallet.ok) return <LoadError />;
+  // Without the price list the wallet still works: the card is not drawn and the history says the code of the action
+  const actionPrices = costs.ok ? costs.value : [];
   const pays = wallet.value.paidByAgency;
   if (pays !== null)
     return (
@@ -63,15 +65,10 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
           crumbs={await pageCrumbs("/credits")}
         />
         <AgencyPaysCard pays={pays} />
-        <PriceList prices={costs.ok ? costs.value : []} title={t("prices.title")} />
+        <PriceList prices={actionPrices} title={t("prices.title")} />
         <History title={t("agencyPays.history")}>
           {history.ok ? (
-            <HistoryList
-              page={history.value}
-              type={null}
-              prices={costs.ok ? costs.value : []}
-              clientUse
-            />
+            <HistoryList page={history.value} type={null} prices={actionPrices} clientUse />
           ) : (
             <LoadError />
           )}
@@ -79,8 +76,6 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
       </>
     );
   const packList = packs.ok ? packs.value : [];
-  // Without the price list the wallet still works: the card is not drawn and the history says the code of the action
-  const actionPrices = costs.ok ? costs.value : [];
   const prices = packList.map((pack) => formatMoney(pack.price, pack.currency, locale));
   // Buying a pack goes through the billing checkout: without the module there is nothing to press
   const billingOn = hasModule(access.context, "billing");
@@ -244,6 +239,7 @@ export async function CreditPacksPage() {
             priceText: formatMoney(pack.price, pack.currency, locale),
           }))}
           languages={capabilityList(capabilities, "languages")}
+          currency={resolveBilling(capabilities).currency}
           permissions={permissions}
         />
       ) : (

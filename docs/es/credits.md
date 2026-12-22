@@ -173,9 +173,11 @@ servidor; el backend decide.
 ### Paquetes de créditos: `/platform/credit-packs`
 
 Necesita `credit_pack.get_all` para ver y `credit_pack.update` para cambiar. La lista muestra todos los paquetes, también los
-inactivos, con sus créditos, precio, orden y estado. **Nuevo paquete** pide nombre, créditos, precio (unidades enteras de
-moneda con decimales, `7.00`, guardado en unidades menores) y moneda, elegida por su nombre de una lista con búsqueda («Dólar estadounidense (USD)»). **Una vez creado, los créditos, el precio y
-la moneda de un paquete nunca cambian** (el backend solo deja editar el nombre, si está a la venta y el orden): si cambia el
+inactivos, con sus créditos, precio, orden y estado. **Nuevo paquete** pide nombre, créditos y precio (unidades enteras de
+moneda con decimales, `7,00`, guardado en unidades menores). El precio está en la [única moneda de todo el proyecto](plans-and-prices.md#una-sola-moneda-para-todo-el-proyecto):
+el campo la dice con palabras («En dólares estadounidenses, la moneda de todo el proyecto») y nadie elige otra; un cliente con
+tarjeta en otra moneda también lo compra, y su banco hace la conversión. **Una vez creado, los créditos y el precio de un
+paquete nunca cambian** (el backend solo deja editar el nombre, si está a la venta y el orden): si cambia el
 precio, desactiva el paquete y crea otro, así los recibos viejos siguen diciendo lo que el cliente compró de verdad. Un paquete
 que se vendió no se puede borrar; desactívalo. Cada campo tiene una **(i)** que dice para qué sirve, con un ejemplo cuando ayuda.
 

@@ -215,19 +215,15 @@
           "name": "Name",
           "credits": "Credits",
           "price": "Price",
-          "priceHint": "Whole currency units with decimals, for example 7.00.",
-          "currency": "Currency",
-          "currencyHint": "The currency the pack is charged in.",
+          "priceHint": "In {currency}, the currency of the whole project. For example 7.00.",
           "isActive": "On sale",
           "sortOrder": "Order",
           "sortOrderHint": "Smaller numbers first.",
-          "fixed": "The credits, the price and the currency of a pack cannot be changed.",
+          "fixed": "The credits and the price of a pack cannot be changed.",
           "save": "Save",
           "cancel": "Cancel",
           "saved": "Pack saved",
-          "deleted": "Pack deleted",
-          "currencySearch": "Search a currency",
-          "currencyNone": "No currency has that name."
+          "deleted": "Pack deleted"
         }
       },
       "prices": {
@@ -362,10 +358,7 @@
           "example": "500"
         },
         "price": {
-          "text": "Paid once, not every month. A pack that sells its credits for less than the AI costs you cannot be saved."
-        },
-        "currency": {
-          "text": "The money the customer pays with. Your payment provider has to accept it."
+          "text": "Paid once, not every month. It is in the currency of the whole project: a customer whose card is in another currency buys it too, and their bank converts it. A pack that sells its credits for less than the AI costs you cannot be saved."
         },
         "sortOrder": {
           "text": "The place of the pack in the list the customer sees. They usually go from the smallest to the biggest."

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Field, Input, RadioGroup, Select } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { currencyName } from "@/lib/i18n/currency";
 import { decimalSeparator, formatMoney, minorDigits, toMinorUnits } from "../money";
 import { isPerSeat, type PriceDraft } from "../plan-draft";
 import { INTERVALS, PRICE_TYPES, type PriceType } from "../plan-rules";
@@ -80,7 +81,7 @@ export function PriceFields({
         hint={
           minor !== null && minor > 0
             ? t("amountPreview", { amount: formatMoney(minor, currency, locale) })
-            : t("amountHint", { currency })
+            : t("amountHint", { currency: currencyName(currency, locale) })
         }
         error={errorOf("amount", amountLabel)}
       >

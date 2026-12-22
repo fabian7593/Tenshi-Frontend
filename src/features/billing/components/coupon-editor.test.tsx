@@ -10,7 +10,9 @@ import { CouponEditor } from "./coupon-editor";
 
 describe("CouponEditor", () => {
   it("says in words that a new coupon cannot end on a day that already passed", () => {
-    renderIntl(<CouponEditor coupon={null} plans={[]} permissions={["coupon.create"]} />);
+    renderIntl(
+      <CouponEditor coupon={null} plans={[]} currency="USD" permissions={["coupon.create"]} />,
+    );
     fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2020-01-01" } });
     fireEvent.click(screen.getByTestId("coupon-save"));
     expect(
