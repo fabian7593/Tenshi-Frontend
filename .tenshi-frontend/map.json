@@ -11,6 +11,7 @@
     ],
     "permissions": [],
     "operations": [
+      "DELETE /me/email",
       "DELETE /privacy/account",
       "GET /auth/2fa/status",
       "GET /auth/oauth/identities",
@@ -31,10 +32,13 @@
     "tests": [
       "account/actions/account-actions.test.ts",
       "account/components/account-1b2.test.tsx",
+      "account/components/account-crumbs.test.tsx",
       "account/components/account-layout.test.tsx",
       "account/components/account.test.tsx",
       "account/components/language.test.tsx",
-      "account/components/notice-choices.test.tsx"
+      "account/components/notice-choices.test.tsx",
+      "account/nav.test.ts",
+      "account/pages.test.tsx"
     ]
   },
   {
@@ -127,15 +131,18 @@
       "ai/actions/caps.test.ts",
       "ai/actions/sharing.test.ts",
       "ai/agents-rules.test.ts",
+      "ai/body-limit.test.ts",
       "ai/chat-rules.test.ts",
       "ai/chat-stream.test.ts",
       "ai/company-rules.test.ts",
       "ai/components/agent-form.test.tsx",
       "ai/components/chat-app.test.tsx",
+      "ai/components/chat-header.test.tsx",
       "ai/components/chat-screen.test.tsx",
       "ai/components/chat-sources.test.tsx",
       "ai/components/chat-tasks.test.tsx",
       "ai/components/context-meter.test.tsx",
+      "ai/components/credits-left.test.tsx",
       "ai/components/instructions-editor.test.tsx",
       "ai/components/knowledge-editor.test.tsx",
       "ai/components/model-exams.test.tsx",
@@ -143,15 +150,19 @@
       "ai/components/run-live.test.tsx",
       "ai/components/sharing.test.tsx",
       "ai/components/source-files.test.tsx",
+      "ai/components/sources-panel.test.tsx",
       "ai/components/task-board.test.tsx",
+      "ai/components/use-stick-to-bottom.test.tsx",
       "ai/dal/chat-shared.test.ts",
       "ai/knowledge-rules.test.ts",
       "ai/offered-question.test.tsx",
       "ai/pick-rules.test.ts",
+      "ai/plan-rules.test.ts",
       "ai/rules.test.ts",
       "ai/sharing-rules.test.ts",
       "ai/sources-rules.test.ts",
-      "ai/tasks-rules.test.ts"
+      "ai/tasks-rules.test.ts",
+      "ai/use-add-source.test.tsx"
     ]
   },
   {
@@ -271,7 +282,10 @@
     "operations": [
       "GET /audit"
     ],
-    "tests": []
+    "tests": [
+      "audit/components/audit-table.test.tsx",
+      "audit/words.test.ts"
+    ]
   },
   {
     "name": "auth",
@@ -285,6 +299,7 @@
       "/register",
       "/reset-password/[token]",
       "/sign-in",
+      "/site-status/changed",
       "/two-factor",
       "/unsubscribe/[token]"
     ],
@@ -314,7 +329,9 @@
     "tests": [
       "auth/actions/actions.test.ts",
       "auth/company-domain.test.ts",
+      "auth/company-gate.test.ts",
       "auth/components/account-forms.test.tsx",
+      "auth/components/confirm-again.test.tsx",
       "auth/components/forms.test.tsx",
       "auth/consent-gate-coverage.test.ts",
       "auth/consent-gate-rules.test.ts",
@@ -373,6 +390,7 @@
       "GET /me/receipts",
       "GET /me/receipts/get",
       "GET /me/receipts/pdf",
+      "GET /plan/options",
       "GET /plans",
       "POST /me/coupons/redeem",
       "PUT /me/billing_details"
@@ -389,12 +407,14 @@
       "billing/attempt-store.test.ts",
       "billing/billing-details-rules.test.ts",
       "billing/change-rules.test.ts",
+      "billing/checkout-place.test.ts",
       "billing/checkout-purchase.test.ts",
       "billing/checkout-result-rules.test.ts",
       "billing/checkout-rules.test.ts",
       "billing/components/billing-screens.test.tsx",
       "billing/components/checkout-form.test.tsx",
       "billing/components/checkout-link.test.tsx",
+      "billing/components/coupon-editor.test.tsx",
       "billing/components/coupon-field.test.tsx",
       "billing/components/coupons-card.test.tsx",
       "billing/components/credit-sign.test.tsx",
@@ -417,6 +437,7 @@
       "billing/dal/purchase-quote.test.ts",
       "billing/dal/return-host.test.ts",
       "billing/dal/subscription-covered.test.ts",
+      "billing/dal/subscriptions-admin.test.ts",
       "billing/dal/wire.test.ts",
       "billing/frame-rules.test.ts",
       "billing/money-errors.test.ts",
@@ -425,11 +446,13 @@
       "billing/payment-method-rules.test.ts",
       "billing/payment-rules.test.ts",
       "billing/payments-admin-rules.test.ts",
+      "billing/payments-pages.test.tsx",
       "billing/plan-ai.test.ts",
       "billing/plan-choices.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
       "billing/plan-fit-rules.test.ts",
+      "billing/plan-options.test.ts",
       "billing/plan-rules.test.ts",
       "billing/proof-rules.test.ts",
       "billing/provider-adapters.test.ts",
@@ -458,8 +481,10 @@
     "tests": [
       "branding/components/brand-preview.test.tsx",
       "branding/components/domain-card.test.tsx",
+      "branding/dal/branding.test.ts",
       "branding/domain-actions.test.ts",
       "branding/domain-rules.test.ts",
+      "branding/palette.test.ts",
       "branding/rules.test.ts"
     ]
   },
@@ -482,6 +507,7 @@
     "operations": [
       "GET /me/credits",
       "GET /me/credits/auto-pay",
+      "GET /me/credits/clients",
       "GET /me/credits/history",
       "GET /me/credits/packs",
       "GET /me/credits/prices",
@@ -496,6 +522,7 @@
       "credits/components/pack-dialog.test.tsx",
       "credits/components/rates-admin.test.tsx",
       "credits/dal/wallet.test.ts",
+      "credits/rate-rules.test.ts",
       "credits/rules.test.ts"
     ]
   },
@@ -515,6 +542,9 @@
     ],
     "tests": [
       "customer-chat/actions/visitor.test.ts",
+      "customer-chat/components/chat-panel.test.tsx",
+      "customer-chat/components/install-steps-wake.test.tsx",
+      "customer-chat/components/setup.test.tsx",
       "customer-chat/embed.test.ts",
       "customer-chat/rules.test.ts",
       "customer-chat/ticket.test.ts"
@@ -546,7 +576,9 @@
     "routes": [
       "/[area]/[[...path]]"
     ],
-    "permissions": [],
+    "permissions": [
+      "plan.create"
+    ],
     "operations": [],
     "tests": [
       "home/home.test.tsx",
@@ -594,6 +626,7 @@
     "operations": [],
     "tests": [
       "legal/components/consent-boxes.test.tsx",
+      "legal/gate-text.test.ts",
       "legal/legal.test.ts"
     ]
   },
@@ -617,6 +650,7 @@
       "PUT /mcp/organization"
     ],
     "tests": [
+      "mcp/components/company-switch.test.tsx",
       "mcp/rules.test.ts"
     ]
   },
@@ -633,6 +667,7 @@
     ],
     "tests": [
       "metrics/components/chart-parts.test.tsx",
+      "metrics/dal/metrics.test.ts",
       "metrics/rules.test.ts"
     ]
   },
@@ -674,7 +709,6 @@
       "notification.create",
       "notification.delete",
       "notification.get_all",
-      "notification.get_by_id",
       "notification.update"
     ],
     "operations": [
@@ -697,6 +731,7 @@
       "notification/components/notification-row.test.tsx",
       "notification/components/template-creator.test.tsx",
       "notification/components/template-editor.test.tsx",
+      "notification/notice-list.test.ts",
       "notification/notice-rules.test.ts",
       "notification/notification.generated.test.ts",
       "notification/template-actions.test.ts",
@@ -731,21 +766,27 @@
       "organization.update"
     ],
     "operations": [
-      "GET /me/usage"
+      "GET /me/usage",
+      "POST /public/invitation"
     ],
     "tests": [
+      "organizations/actions/company.test.ts",
       "organizations/closing-hidden.test.ts",
       "organizations/components/company-list.test.tsx",
       "organizations/components/console-tables.test.tsx",
+      "organizations/components/invitation-card.test.tsx",
       "organizations/components/invite-form.test.tsx",
       "organizations/components/members-table.test.tsx",
       "organizations/components/other-tab-dialog.test.tsx",
+      "organizations/components/role-permissions.test.tsx",
       "organizations/components/support-banner.test.tsx",
       "organizations/console-rules.test.ts",
       "organizations/dal/console-members.test.ts",
       "organizations/invitations-rules.test.ts",
+      "organizations/link-invitation-rules.test.ts",
       "organizations/members-rules.test.ts",
       "organizations/other-tab.test.ts",
+      "organizations/role-level.test.ts",
       "organizations/roles-rules.test.ts",
       "organizations/seat-meter.test.ts"
     ]
@@ -768,6 +809,8 @@
       "POST /reports/results"
     ],
     "tests": [
+      "reports/components/board-list.test.tsx",
+      "reports/components/filter-value.test.tsx",
       "reports/components/period-fields.test.tsx",
       "reports/components/report-card.test.tsx",
       "reports/rules.test.ts",
@@ -787,7 +830,9 @@
     ],
     "operations": [],
     "tests": [
-      "roles/components/roles.test.tsx"
+      "roles/components/roles-table.test.tsx",
+      "roles/components/roles.test.tsx",
+      "roles/level-rules.test.ts"
     ]
   },
   {
@@ -843,6 +888,7 @@
     ],
     "tests": [
       "system/components/system-screens.test.tsx",
+      "system/log-words.test.ts",
       "system/system-words.test.ts"
     ]
   },
@@ -860,7 +906,8 @@
       "POST /uploads/files"
     ],
     "tests": [
-      "uploads/rules.test.ts"
+      "uploads/rules.test.ts",
+      "uploads/tray-store.test.ts"
     ]
   },
   {
@@ -881,7 +928,8 @@
     ],
     "operations": [],
     "tests": [
-      "users/actions/users-actions.test.ts"
+      "users/actions/users-actions.test.ts",
+      "users/components/user-form.test.tsx"
     ]
   },
   {
