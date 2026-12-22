@@ -144,6 +144,8 @@ export interface MySubscription {
   ownerCredit: readonly OwnerCredit[];
   /** The agency's subscription covers this space: no plan to buy, no payment, and the pay buttons are not drawn. */
   covered: boolean;
+  /** With `covered`: the name of the agency that pays (what its people read, "Covered by ..."); `null` if it did not say. */
+  coveredBy?: string | null;
   /** How many people there are and how many fit; `null` for one person (single mode) or with the seats off. */
   seats: SeatUse | null;
 }

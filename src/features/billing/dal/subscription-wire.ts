@@ -212,6 +212,8 @@ export const mySubscriptionWire = z.object({
   trial_available: z.boolean(),
   /** The subscription of the agency pays for this space (billing `parent`): there is nothing to buy or pay here. */
   covered_by_agency: z.boolean().optional(),
+  /** With `covered_by_agency`: the name of the agency that pays. */
+  agency_name: z.string().nullish(),
   seats: seatUseWire.nullish(),
   owner_credit: z.array(z.object({ currency: z.string(), amount: z.number().int() })),
 });
@@ -233,6 +235,7 @@ export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySu
     subscription: wire.subscription === null ? null : toSubscriptionView(wire.subscription),
     trialAvailable: wire.trial_available,
     covered: wire.covered_by_agency === true,
+    coveredBy: wire.covered_by_agency === true ? (wire.agency_name ?? null) : null,
     ownerCredit: wire.owner_credit
       .filter((item) => item.amount > 0)
       .map((item) => ({ currency: item.currency, amount: item.amount })),

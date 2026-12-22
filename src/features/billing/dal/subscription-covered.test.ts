@@ -37,6 +37,12 @@ describe("a space whose subscription the agency pays", () => {
     ).toBe(false);
   });
 
+  it("names the agency that pays, for the people of the space too", () => {
+    const covered = { ...base, covered_by_agency: true, agency_name: "Agencia Horizonte" };
+    expect(toMySubscription(mySubscriptionWire.parse(covered)).coveredBy).toBe("Agencia Horizonte");
+    expect(toMySubscription(mySubscriptionWire.parse(base)).coveredBy).toBeNull();
+  });
+
   it("is not covered when the field is missing, as in every company that pays for itself", () => {
     expect(toMySubscription(mySubscriptionWire.parse(base)).covered).toBe(false);
   });
