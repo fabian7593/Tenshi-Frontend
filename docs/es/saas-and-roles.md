@@ -288,12 +288,12 @@ las páginas:
 
 | Quién                                                     | Qué lee                                        |
 | --------------------------------------------------------- | ---------------------------------------------- |
-| Lucía, en su empresa                                      | Panadería Luna · Empresa                       |
-| Andrés, en su agencia                                     | Agencia Horizonte · Agencia                    |
-| Andrés, dentro del espacio de un cliente                  | Café Norte · Cliente de Agencia Horizonte      |
-| Diego, que trabaja en ese cliente                         | Café Norte · Empresa (nunca lee de la agencia) |
+| Quien es dueño, en su empresa                             | Panadería Luna · Empresa                       |
+| Alguien de la agencia, en su agencia                      | Agencia Horizonte · Agencia                    |
+| La misma persona, dentro del espacio de un cliente        | Café Norte · Cliente de Agencia Horizonte      |
+| Un miembro que trabaja en ese cliente                     | Café Norte · Empresa (nunca lee de la agencia) |
 | El super admin, o una persona del equipo de la plataforma | La plataforma · Toda la app                    |
-| Elena, que todavía no tiene empresa                       | Sin empresa · Crea una o entra a una           |
+| Alguien que todavía no tiene empresa                      | Sin empresa · Crea una o entra a una           |
 
 Es el **nombre real** de la empresa. El logo de al lado puede mostrar otro, cuando la empresa o su agencia tienen marca propia. En un
 SaaS sin empresas esta línea no existe.

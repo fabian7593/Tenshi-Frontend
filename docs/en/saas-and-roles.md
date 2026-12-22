@@ -285,14 +285,14 @@ places on every page:
 - **In the menu**, the section of the company carries its name.
 - **In the switcher** of the top bar; a long name is cut there on a phone, and the tooltip has it whole.
 
-| Who                                                 | What they read                                         |
-| --------------------------------------------------- | ------------------------------------------------------ |
-| Lucía, in her company                               | Panadería Luna · Company                               |
-| Andrés, in his agency                               | Agencia Horizonte · Agency                             |
-| Andrés, inside the space of a client                | Café Norte · Client of Agencia Horizonte               |
-| Diego, who works in that client                     | Café Norte · Company (he never reads about the agency) |
-| The super admin, or a person of the platform's team | The platform · The whole app                           |
-| Elena, who has no company yet                       | No company · Create or join one                        |
+| Who                                                 | What they read                                   |
+| --------------------------------------------------- | ------------------------------------------------ |
+| The owner, in their company                         | Panadería Luna · Company                         |
+| A person of the agency, in the agency               | Agencia Horizonte · Agency                       |
+| The same person, inside the space of a client       | Café Norte · Client of Agencia Horizonte         |
+| A member who works in that client                   | Café Norte · Company (the agency is never named) |
+| The super admin, or a person of the platform's team | The platform · The whole app                     |
+| A person who has no company yet                     | No company · Create or join one                  |
 
 It is the **real name** of the company. The logo next to it may show another one, when the company or its agency has a brand of its
 own. In a SaaS without companies this line does not exist.

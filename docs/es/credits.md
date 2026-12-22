@@ -148,8 +148,8 @@ backend, el valor de fábrica). Nadie tiene que hacer nada; las pantallas lo dic
 | **Un cliente cuando no queda ninguno** | La hoja y la página dicen que no quedan créditos y que se los pida a Agencia Horizonte. La agencia recibe el aviso y el correo                                                                           |
 | **Un cliente que paga lo suyo**        | Su propia billetera, como cualquier empresa                                                                                                                                                              |
 
-Ejemplo: Diego (Café Norte) le pregunta al chat y cuesta 4 créditos. La billetera de Agencia Horizonte pasa de 300 a 296; Andrés lee
-«Chat con la IA · Café Norte» en su historial, y Diego ve 4 en «créditos usados este mes».
+Ejemplo: un miembro de Café Norte le pregunta al chat y cuesta 4 créditos. La billetera de Agencia Horizonte pasa de 300 a 296; la
+agencia lee «Chat con la IA · Café Norte» en su historial, y el miembro ve 4 en «créditos usados este mes».
 
 La pestaña **IA** de un cliente dice que los topes y las compras se manejan en la agencia. En la consola, **Ajustar** no se ofrece en
 la página de ese cliente: dice que se le den los créditos a su agencia, con un enlace.

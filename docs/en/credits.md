@@ -148,8 +148,8 @@ backend, the default). Nobody has to do anything; the screens say it:
 | **A client with none left**        | The sheet and the page say that there are no credits left and to ask Agencia Horizonte. The agency gets the notice and the email                                                                     |
 | **A client that pays for itself**  | Its own wallet, as any company                                                                                                                                                                       |
 
-Example: Diego (Café Norte) asks the chat and it costs 4 credits. The wallet of Agencia Horizonte goes from 300 to 296; Andrés reads
-«Chat with the AI · Café Norte» in its history, and Diego sees 4 in «credits used this month».
+Example: a member of Café Norte asks the chat and it costs 4 credits. The wallet of Agencia Horizonte goes from 300 to 296; the
+agency reads «Chat with the AI · Café Norte» in its history, and the member sees 4 in «credits used this month».
 
 The tab **AI** of a client says that the agency manages the limits and the purchases. In the console, **Adjust** is not offered in
 the page of that client: it says to give the credits to its agency, with a link.
