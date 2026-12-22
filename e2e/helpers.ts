@@ -38,6 +38,19 @@ export async function submitSignIn(
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/**
+ * Opens the command palette with Ctrl+K. The shell listens for the keys once it is ready: on a slow runner the first press
+ * can come before, so it is pressed again until the palette is open.
+ */
+export async function openCommandPalette(page: Page): Promise<Locator> {
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.keyboard.press("Control+k");
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+  return dialog;
+}
+
 export async function signIn(page: Page, email: string, path = "/sign-in"): Promise<void> {
   // Signing in writes the theme of the account ("system"): a theme a test chose before (useTheme) is put back after it
   const chosen = (await page.context().cookies(E2E.webOrigin)).find(

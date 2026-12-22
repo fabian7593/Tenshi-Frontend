@@ -6,6 +6,7 @@ import {
   clickInMenu,
   inLanguage,
   openAccountMenu,
+  openCommandPalette,
   configureMock,
   mockCalls,
   resetMock,
@@ -256,9 +257,7 @@ test.describe("menu and access", () => {
     page,
   }) => {
     await signIn(page, USERS.owner);
-    await page.keyboard.press("Control+k");
-    const dialog = page.getByRole("dialog", { name: "Command palette" });
-    await expect(dialog).toBeVisible();
+    const dialog = await openCommandPalette(page);
     // Home, Subscription, Credits, Company and its tabs (Members, Invitations, Company settings), Account and its sections
     // (Security, Sessions, Companies, Notifications, Preferences, Privacy), Sign out
     await expect(dialog.getByRole("option")).toHaveCount(15);

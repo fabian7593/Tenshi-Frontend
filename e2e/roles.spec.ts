@@ -1,7 +1,17 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { E2E } from "./env";
 import { expectNoViolations } from "./axe";
-import { THEMES, USERS, inLanguage, mockCalls, open, resetMock, signIn, useTheme } from "./helpers";
+import {
+  THEMES,
+  USERS,
+  inLanguage,
+  mockCalls,
+  open,
+  openCommandPalette,
+  resetMock,
+  signIn,
+  useTheme,
+} from "./helpers";
 
 const ACCOUNTS = {
   owner: USERS.owner,
@@ -323,8 +333,7 @@ test.describe("roles of the company", () => {
 
   test("the command palette lists Roles when companies edit their roles", async ({ page }) => {
     await signIn(page, ACCOUNTS.owner);
-    await page.keyboard.press("Control+k");
-    const dialog = page.getByRole("dialog", { name: "Command palette" });
+    const dialog = await openCommandPalette(page);
     await expect(dialog.getByRole("option", { name: /Roles/ })).toBeVisible();
   });
 });
