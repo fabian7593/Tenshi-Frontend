@@ -67,15 +67,15 @@ acción vuelve a preguntar en el servidor.
    filtra por estado o por «se muestra en la página de precios».
 2. **Nuevo plan** abre una página completa, en este orden:
 
-   | Sección                     | Qué llenas                                                                                                                                                                                           |
-   | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | **Datos básicos**           | **Nombre**, **código** (minúsculas, dígitos, `-` o `_`; nunca cambia después de crear el plan), descripción, si **se muestra en la página de precios** y si es **el plan con el que todos empiezan** |
-   | **Traducciones**            | El nombre y la descripción en los otros idiomas: [más abajo](#los-textos-en-otros-idiomas)                                                                                                           |
-   | **Límites**                 | **Personas por empresa**, **Espacios de clientes** y cualquier otro límite de tu app: [más abajo](#los-límites-personas-espacios-de-clientes-y-los-tuyos)                                            |
-   | **Funciones**               | Partes de tu app que solo abren algunos planes. Escribe el nombre que consulta tu código y pulsa Enter                                                                                               |
-   | **Inteligencia artificial** | Con el módulo `ai`: los créditos de cada mes, las piezas y los niveles ([IA](ai.md#la-ia-de-un-plan-editor-de-planes)), y [si el plan puede perder plata](#este-plan-puede-perder-plata)             |
-   | **Otros créditos**          | Solo si tu app vende otra cosa por créditos: [más abajo](#créditos-de-ia-u-otros-créditos)                                                                                                           |
-   | **Primer precio**           | Opcional. Deja el monto vacío para hacer un plan gratis. Con un precio mensual, debajo están los [descuentos por pagar varios meses](#descuentos-por-pagar-varios-meses)                             |
+   | Sección                     | Qué llenas                                                                                                                                                                                                                           |
+   | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | **Datos básicos**           | **Nombre**, descripción, si **se muestra en la página de precios** y si es **el plan con el que todos empiezan**. El código sale del nombre (doblado en **Detalles técnicos**: solo lo usan los enlaces, los cupones y los reportes) |
+   | **Traducciones**            | El nombre y la descripción en los otros idiomas: [más abajo](#los-textos-en-otros-idiomas)                                                                                                                                           |
+   | **Límites**                 | Cuánto permite el plan de cada cosa, cada límite con su nombre: [más abajo](#los-límites-personas-espacios-de-clientes-y-los-tuyos)                                                                                                  |
+   | **Funciones**               | Una lista con interruptores: enciende lo que incluye el plan. Cada uno dice qué hace: [más abajo](#las-funciones-una-lista-no-un-código)                                                                                             |
+   | **Inteligencia artificial** | Con el módulo `ai`: los créditos de cada mes, las piezas y los niveles ([IA](ai.md#la-ia-de-un-plan-editor-de-planes)), y [si el plan puede perder plata](#este-plan-puede-perder-plata)                                             |
+   | **Otros créditos**          | Solo si tu app vende otra cosa por créditos: [más abajo](#créditos-de-ia-u-otros-créditos)                                                                                                                                           |
+   | **Primer precio**           | Opcional. Deja el monto vacío para hacer un plan gratis. Con un precio mensual, debajo están los [descuentos por pagar varios meses](#descuentos-por-pagar-varios-meses)                                                             |
 
 3. A la derecha, la **vista previa** es la misma tarjeta de `/pricing`, con su selector si el plan tiene varios precios: ves lo que verán los visitantes mientras
    escribes.
@@ -101,8 +101,25 @@ cambia de plan o cancela la invitación. Y Agency tiene **Espacios de clientes**
 
 - **Con un precio por persona, Personas por empresa no cuenta**: la empresa tiene las personas que paga. Mira
   [cobro por asiento](#cobro-por-asiento-por-persona).
-- **Cualquier otro límite** va con **Agregar otro límite**: un nombre que consulta tu código (`exports`), cuántos, y cuándo vuelve a empezar
-  la cuenta: cada día, semana, mes, o **En total**, que no vuelve a empezar. Escribirlo aquí no limita nada por sí solo: tu código pregunta.
+- **Los otros límites también son una lista**: cada módulo encendido dice cuáles tiene (exportaciones, conversaciones del chat del sitio web…),
+  con su (i) y qué significa el campo vacío: sin límite, no incluido, o el valor normal de la app. Los que ya tienen un valor sensato (el
+  archivo más grande, cuándo pregunta un agente antes de seguir) están doblados en **Más límites**.
+- **Un límite de tu propia app** aparece aquí con su nombre en cuanto su módulo lo declara (`planLimits`: `docs/es/modules/billing.md` del backend, sección 3.16).
+  Mientras tanto, **Agregar un límite de tu app que no está en la lista** recibe el nombre que consulta tu código, cuántos, y cuándo vuelve
+  a empezar la cuenta.
+
+## Las funciones: una lista, no un código
+
+Nadie tiene que saberse un nombre de memoria. El backend responde qué funciones existen (`GET /plan/options`) y el editor las muestra como
+interruptores, por grupo: la empresa y su marca, sus clientes y sus otras herramientas, y las **de tu app**. Las piezas de la IA tienen su
+propia sección.
+
+| Lo que ves                                                | Qué significa                                                                                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Un interruptor con su nombre y una línea                  | Una función de un módulo encendido. Enciéndela y el plan la tiene de inmediato, también para quien ya lo paga                                   |
+| «Tu app tiene esto apagado ahora»                         | El plan ya la tenía, pero la configuración no la usa: no cambia nada hasta que se encienda                                                      |
+| **De tu app**                                             | Lo que declaran tus propios módulos, los interruptores de `FEATURE_FLAGS` y cualquier código viejo que un plan todavía tenga: no se pierde nada |
+| **Agregar una función de tu app que no está en la lista** | Doblado: solo para un nombre que consulta tu código y ningún módulo declara todavía                                                             |
 
 ## ¿Créditos de IA u otros créditos?
 

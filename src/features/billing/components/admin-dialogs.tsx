@@ -27,6 +27,7 @@ import {
   type PlanChoice,
 } from "./admin-dialog-parts";
 import { GiveDialog } from "./give-dialog";
+import { useFieldHelp } from "./use-field-help";
 
 export type { AdminDialog, PlanChoice } from "./admin-dialog-parts";
 
@@ -90,6 +91,7 @@ function ChangePlanDialog({
 
 function ExtendDialog({ row, onClose }: { row: SubscriptionRow; onClose: () => void }) {
   const t = useTranslations("billing.admin");
+  const help = useFieldHelp("admin");
   const zone = useTimeZone() ?? "UTC";
   const [day, setDay] = useState(dayIn(lastDayOf(row) ?? row.currentPeriodEnd, zone));
   const { run, pending, failure } = useAdminAction(t("extendDialog.done"), onClose);
@@ -122,6 +124,7 @@ function ExtendDialog({ row, onClose }: { row: SubscriptionRow; onClose: () => v
     >
       <Field
         label={t("extendDialog.day")}
+        {...help("day", t("extendDialog.day"))}
         error={issue === null ? undefined : t(`errors.${issue}`)}
       >
         {(control) => (

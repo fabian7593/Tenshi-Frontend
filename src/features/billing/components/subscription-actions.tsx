@@ -14,6 +14,7 @@ import { CANCEL_COMMENT_MAX, cancelReasonKey } from "../cancel-rules";
 import type { PlanOver } from "../plan-fit-rules";
 import type { SubscriptionState } from "../state";
 import { PausePreviewNote } from "./pause-preview";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * Runs an action of the subscription: the toast on success and a new read of the page; the failure comes back as codes
@@ -145,6 +146,7 @@ export function CancelButton({
   pause?: { planName: string; over: readonly PlanOver[] } | null;
 }) {
   const t = useTranslations("billing.subscription");
+  const help = useFieldHelp("subscription");
   const format = useFormatter();
   const { run, pending, failure, clear } = useSubscriptionAction();
   const [open, setOpen] = useState(false);
@@ -199,7 +201,7 @@ export function CancelButton({
     >
       {pause === null ? null : <PausePreviewNote planName={pause.planName} over={pause.over} />}
       {reasons.length === 0 ? null : (
-        <Field label={t("cancel.reason")}>
+        <Field label={t("cancel.reason")} {...help("reason", t("cancel.reason"))}>
           {(control) => (
             <Select
               id={control.id}
@@ -213,6 +215,7 @@ export function CancelButton({
       )}
       <Field
         label={t("cancel.comment")}
+        {...help("comment", t("cancel.comment"))}
         hint={t("cancel.commentHint", { max: CANCEL_COMMENT_MAX })}
       >
         {(control) => (

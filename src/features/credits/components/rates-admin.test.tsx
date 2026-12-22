@@ -2,6 +2,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import type { RateOption } from "../rate-rules";
 import type { RateView } from "../rules";
 import { CREDIT_PERMISSIONS as P } from "../state";
 
@@ -19,9 +20,22 @@ const rate: RateView = {
   outputPerMillion: 1250,
   cachedInputPerMillion: null,
 };
+const OPTIONS: readonly RateOption[] = [
+  {
+    provider: "ollama",
+    configured: true,
+    models: [{ model: "qwen2.5:7b-instruct", configured: true }],
+  },
+  {
+    provider: "anthropic",
+    configured: false,
+    models: [{ model: "claude-haiku-4-5", configured: false }],
+  },
+  { provider: "openai", configured: false, models: [] },
+];
 const draw = (rates: readonly RateView[], locale?: "es") =>
   renderIntl(
-    <RatesAdmin rates={rates} permissions={Object.values(P)} />,
+    <RatesAdmin rates={rates} options={OPTIONS} permissions={Object.values(P)} />,
     locale === undefined ? {} : { locale },
   );
 
@@ -39,7 +53,7 @@ describe("the fields of a credit rate", () => {
     });
     expect(screen.queryByRole("note")).toBeNull();
     for (const [field, text] of [
-      ["Provider", "Example: anthropic"],
+      ["Provider", "Example: Anthropic"],
       ["Model", "the others use the default rate"],
       ["Input credits per million tokens", "What the AI reads"],
       ["Output credits per million tokens", "What the AI writes"],
@@ -75,6 +89,56 @@ describe("the fields of a credit rate", () => {
     const { user } = draw([], "es");
     await user.click(screen.getByTestId("rate-new"));
     await user.click(screen.getByRole("button", { name: "Sobre Proveedor" }));
-    expect(screen.getByRole("note")).toHaveTextContent("Ejemplo: anthropic");
+    expect(screen.getByRole("note")).toHaveTextContent("Ejemplo: Anthropic");
+  });
+
+  it("chooses the provider and the model from lists, «every» said in words, and writes only a model the lists lack", async () => {
+    const { user } = draw([rate]);
+    await user.click(screen.getByTestId("rate-new"));
+    const provider = await screen.findByRole("combobox", { name: "Provider" });
+    expect(provider).toHaveTextContent("Every provider");
+    await user.click(provider);
+    expect(screen.getByRole("option", { name: "Ollama (your app uses it)" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "*" })).toBeNull();
+    await user.click(screen.getByRole("option", { name: "Anthropic" }));
+    const model = screen.getByRole("combobox", { name: "Model" });
+    expect(model).toHaveTextContent("Every model of Anthropic");
+    await user.click(model);
+    // Only the models of that provider
+    expect(screen.queryByRole("option", { name: /qwen/ })).toBeNull();
+    await user.click(screen.getByRole("option", { name: "claude-haiku-4-5" }));
+    await user.type(screen.getByLabelText("Input credits per million tokens"), "300");
+    await user.type(screen.getByLabelText("Output credits per million tokens"), "1500");
+    await user.click(screen.getByTestId("rate-save"));
+    expect(save).toHaveBeenLastCalledWith(
+      null,
+      expect.objectContaining({
+        provider: "anthropic",
+        model: "claude-haiku-4-5",
+        inputPerMillion: 300,
+      }),
+    );
+    expect(screen.queryByLabelText("Name of the model")).toBeNull();
+  });
+
+  it("a model the lists do not have is written after choosing «Another model»", async () => {
+    const { user } = draw([rate]);
+    await user.click(screen.getByTestId("rate-new"));
+    await user.click(await screen.findByRole("combobox", { name: "Provider" }));
+    await user.click(screen.getByRole("option", { name: "OpenAI" }));
+    await user.click(screen.getByRole("combobox", { name: "Model" }));
+    await user.click(screen.getByRole("option", { name: "Another model…" }));
+    await user.type(screen.getByLabelText("Name of the model"), " gpt-4o-mini ");
+    await user.click(screen.getByTestId("rate-save"));
+    expect(save).toHaveBeenLastCalledWith(
+      null,
+      expect.objectContaining({ provider: "openai", model: "gpt-4o-mini" }),
+    );
+  });
+
+  it("names the providers in the table as people know them", () => {
+    draw([rate, { ...rate, id: 2, provider: "openai_compatible", model: "local-model" }]);
+    expect(screen.getByText("A server compatible with OpenAI")).toBeInTheDocument();
+    expect(screen.queryByText("openai_compatible")).toBeNull();
   });
 });

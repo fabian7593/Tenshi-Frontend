@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "Changes to {plan} on {date}.",
+        "period": "From {date} you pay {amount} for {plan}.",
         "undo": "Undo the change",
         "undone": "The change of plan was undone.",
         "paidAlready": "The next period is already paid at the price of the new plan, so this change cannot be undone."
@@ -449,6 +450,9 @@
       "upgradeTrial": "You are in your free trial, so the change is made now and nothing is charged.",
       "downgradeAtEnd": "You move down at the end of the period you already paid. Until then you keep your current plan.",
       "downgradeNow": "You move down now.",
+      "titlePeriod": "Change the billing period of {name}",
+      "periodAtEnd": "The new billing period starts when the one you already paid ends. Until then nothing changes.",
+      "periodNow": "The new billing period starts today.",
       "chargeNow": "Charged now",
       "credit": "Credit for the time you did not use",
       "applies": "Applies",
@@ -666,7 +670,11 @@
         "members": "people",
         "client_workspaces": "client workspaces",
         "exports_per_month": "exports",
-        "rag": { "documents": "files in your sources", "storage_mb": "MB of files" }
+        "rag": {
+          "documents": "files in your sources",
+          "storage_mb": "MB of files"
+        },
+        "customer_chat_conversations_per_month": "conversations in the chat of your website"
       },
       "features": {
         "branding": "Your logo and colors",
@@ -679,10 +687,19 @@
         "ai_search": "Search by meaning",
         "ai_share": "Conversations shared with your company",
         "webhooks": "Send events to your other tools (webhooks)",
-        "customer_chat": "A chat for your customers on your website"
+        "customer_chat": "A chat for your customers on your website",
+        "ai_tasks": "Tasks the AI does from a card",
+        "ai_web": "AI answers with the web",
+        "ai_reports": "Reports you ask for in your own words",
+        "ai_instructions": "Your own instructions for the AI"
       },
       "saving": "Save {percent}% · {price} a month",
-      "savingPerson": "Save {percent}% · {price} per person a month"
+      "savingPerson": "Save {percent}% · {price} per person a month",
+      "limitOf": {
+        "uploads": {
+          "max_file_mb": "Files of up to {amount} MB"
+        }
+      }
     },
     "plans": {
       "title": "Plans",
@@ -726,7 +743,7 @@
     "editor": {
       "newTitle": "New plan",
       "newBody": "Name it, set what it includes and, if you want, its first price. You see the card as visitors will.",
-      "editBody": "Code: {code}",
+      "editBody": "What you change also counts for whoever already has this plan.",
       "archivedBody": "This plan is archived: it is not sold any more and takes no new prices.",
       "readOnly": "You can look at this plan but not change it.",
       "created": "Plan created",
@@ -748,18 +765,18 @@
         "title": "Basics",
         "name": "Name",
         "code": "Code",
-        "codeHint": "Lower case letters, digits, - or _. It never changes after the plan is created.",
+        "codeHint": "It comes out of the name; you do not need to change it. After the plan is created it stays the same.",
         "codeFixed": "The code never changes: subscriptions and payments keep it.",
         "description": "Description",
         "public": "Shown on the price page",
         "publicHint": "A plan that is not shown can still be given by hand or reached by its code.",
         "default": "The plan everybody starts with",
-        "defaultHint": "People without a subscription have this plan. Only one plan is the default."
+        "defaultHint": "People without a subscription have this plan. Only one plan is the default.",
+        "technical": "Technical details"
       },
       "limits": {
         "title": "Limits",
         "body": "How much the plan allows of each thing.",
-        "empty": "No other limits.",
         "name": "What is limited",
         "amount": "Limit",
         "period": "Per",
@@ -769,28 +786,57 @@
           "month": "Month",
           "lifetime": "In total"
         },
-        "remove": "Remove limit",
-        "add": "Add another limit",
         "members": "People per company",
         "membersHint": "Empty: no maximum.",
         "clientWorkspaces": "Client workspaces",
-        "clientWorkspacesHint": "Empty: it is not a plan for agencies."
+        "clientWorkspacesHint": "Empty: it is not a plan for agencies.",
+        "named": {
+          "day": "{name} per day",
+          "week": "{name} per week",
+          "month": "{name} per month",
+          "lifetime": "{name}"
+        },
+        "whenEmpty": {
+          "unlimited": "Empty: no limit.",
+          "none": "Empty: the plan does not include it.",
+          "default": "Empty: {value}, the usual value of the app."
+        },
+        "off": "Your app has this turned off now: it changes nothing until it is turned on.",
+        "more": "More limits",
+        "own": {
+          "title": "Of your app",
+          "kept": "Limits this plan already had. Only whoever programs your app knows what each one does.",
+          "add": "Add a limit of your app that is not on the list",
+          "body": "Only if whoever programs your app asked for it: they tell you the name.",
+          "button": "Add the limit",
+          "amountMissing": "Say how many too."
+        },
+        "removeNamed": "Remove {name}"
       },
       "features": {
         "title": "Features",
-        "body": "What the plan unlocks. Each one is a name your app checks.",
-        "hint": "Type a name and press Enter, for example priority_matching.",
-        "placeholder": "Add a feature",
-        "remove": "Remove {name}"
+        "body": "What whoever pays this plan can use. Turn on what it includes.",
+        "off": "Your app has this turned off now: it changes nothing until it is turned on.",
+        "own": {
+          "title": "Of your app",
+          "unknown": "Only whoever programs your app knows what it opens.",
+          "add": "Add a feature of your app that is not on the list",
+          "body": "Only if whoever programs your app asked for it: they tell you the name.",
+          "name": "Name of the feature",
+          "button": "Add the feature",
+          "wrong": "Write it as they gave it to you: it starts with a letter, with no spaces or accents."
+        }
       },
       "credits": {
         "title": "Other credits",
         "body": "Only if your app sells something else by credits, for example SMS. The ones of the AI are in the section above.",
-        "empty": "None: most plans do not need them.",
         "type": "Kind of credit",
-        "amount": "Credits",
-        "remove": "Remove credits",
-        "add": "Add credits"
+        "noneHint": "Empty: the plan does not give them.",
+        "own": {
+          "add": "Your app sells something else by credits",
+          "body": "Whoever programs your app tells you the name of the credit.",
+          "button": "Add this kind of credit"
+        }
       },
       "ai": {
         "title": "Artificial intelligence",
@@ -813,14 +859,22 @@
           "agents": "Agents",
           "complete": "Complete with AI",
           "search": "Search by meaning",
-          "share": "Share conversations"
+          "share": "Share conversations",
+          "tasks": "Tasks with cards",
+          "web": "Answers from the web",
+          "reports": "Reports asked in words",
+          "instructions": "Its own instructions for the AI"
         },
         "pieceHint": {
           "attachments": "Attach files to a conversation so the AI reads them.",
           "agents": "Agents that work on their own and ask before anything important.",
           "complete": "The button that fills a form from a short description.",
           "search": "Ctrl+K finds what you mean, not only the exact words.",
-          "share": "Share a conversation with the company, read only."
+          "share": "Share a conversation with the company, read only.",
+          "tasks": "The person fills in a card and the AI delivers the finished work.",
+          "web": "The chat searches the internet and says where each thing comes from.",
+          "reports": "Ask about the data in your own words and get a chart or a table.",
+          "instructions": "The company and each person write how they want the AI to answer."
         },
         "risk": {
           "title": "Can this plan lose money?",
@@ -903,7 +957,7 @@
         "person": "Per person",
         "personHint": "The company chooses how many people and pays for each one.",
         "offLifetime": "Not for a price paid once: there is no next charge where people could be added.",
-        "offSeats": "Seats are off in this app. Turn them on in the backend (TENANCY.SEATS) to charge per person.",
+        "offSeats": "Charging per person is off in this app. Whoever runs the app turns it on in its settings.",
         "exampleCompany": "{people} people or 100: the company pays {price}.",
         "examplePerson": "{people} people pay {price}.",
         "agency": "Each client of the agency will also be able to have that many people. For agencies, a price per company works better.",
@@ -1004,8 +1058,8 @@
       "filters": {
         "from": "From",
         "to": "To",
-        "account": "Account",
-        "accountPlaceholder": "Account id"
+        "payer": "Who paid",
+        "payerPlaceholder": "Name, email or company"
       },
       "flows": {
         "direct": "In the app",
@@ -1128,8 +1182,17 @@
       },
       "events": {
         "title": "Provider events",
-        "none": "The provider has not sent anything for this payment."
-      }
+        "none": "The provider has not sent anything for this payment.",
+        "technical": "Technical details",
+        "status": {
+          "received": "Received, not applied yet",
+          "processed": "Applied",
+          "ignored": "Ignored: it changed nothing",
+          "failed": "Failed",
+          "other": "Other"
+        }
+      },
+      "payerGone": "Deleted account"
     },
     "platformCoupons": {
       "title": "Coupons",
@@ -1222,7 +1285,7 @@
           "percentHint": "A number from 1 to 100.",
           "amount": "Amount off",
           "currency": "Currency",
-          "currencyHint": "Three letters, like USD.",
+          "currencyHint": "The currency of the prices it works with.",
           "duration": "For how long",
           "durationHint": "On how many charges of a subscription it applies.",
           "periods": "Number of charges"
@@ -1351,7 +1414,8 @@
       "paymentRef": "Payment {reference}",
       "methodCard": "Paid with {brand} •••• {last4}",
       "methodWallet": "Paid with {brand}",
-      "refundLine": "{amount} given back on {date}"
+      "refundLine": "{amount} given back on {date}",
+      "subtitle": "The receipt of every payment, for your accounting."
     },
     "details": {
       "metaTitle": "Billing details",
@@ -1367,11 +1431,11 @@
         "city": "City",
         "state": "State or province",
         "postal_code": "Postal code",
-        "country": "Country (2 letters)",
+        "country": "Country",
         "email": "Email for receipts"
       },
       "hints": {
-        "country": "For example CR, MX or US.",
+        "country": "The country of the address on your receipts.",
         "tax_id": "Your company or personal tax number."
       },
       "problem": {
@@ -1382,7 +1446,10 @@
       "save": "Save details",
       "saved": "Billing details saved.",
       "note": "Leave a field empty to remove it.",
-      "readOnly": "Only the owner or an admin of the company can change these details."
+      "readOnly": "Only the owner or an admin of the company can change these details.",
+      "noCountry": "No country",
+      "countrySearch": "Search a country",
+      "countryNone": "No country has that name."
     },
     "methods": {
       "metaTitle": "Payment methods",
@@ -1495,7 +1562,7 @@
           "text": "When the count starts again: each day, week or month. “In total” never starts again."
         },
         "features": {
-          "text": "A part of your app that only the plans with this name open. The others see it with the offer to change plan. It is the name your code asks for.",
+          "text": "The name whoever programs your app gave to a part of it. Only the plans that have it open that part; the others see it with the offer to change plans.",
           "example": "priority_support"
         },
         "creditType": {
@@ -1548,6 +1615,19 @@
         },
         "share": {
           "text": "The rest of the company reads the conversation, with its answers. They do not write in it: to go on, each one makes a copy."
+        },
+        "tasks": {
+          "text": "Ready-made cards for jobs that repeat, such as a reply to a customer or a summary. Each one asks for a few details and shows the credits it will spend."
+        },
+        "web": {
+          "text": "The person turns it on in the chat when the question is about something recent. Each answer lists the pages it used. It spends more credits than a normal question."
+        },
+        "reports": {
+          "text": "Only over the data the person may already see. The result can be saved and opened again.",
+          "example": "“Sales by month this year”"
+        },
+        "instructions": {
+          "text": "For example the tone, the words of the business or what the AI should never promise. They count in every question."
         }
       },
       "price": {
@@ -1620,6 +1700,121 @@
         "expires": {
           "text": "The last day somebody can use it. Whoever used it before keeps the discount."
         }
+      },
+      "details": {
+        "legal_name": {
+          "text": "The name of the company or of the person, as it must appear on the receipts.",
+          "example": "Acme Studio Inc."
+        },
+        "tax_id": {
+          "text": "The tax number of the company or yours, when your country asks for it on receipts.",
+          "example": "3-101-123456"
+        },
+        "email": {
+          "text": "Where the receipts are sent. It can be another address than the one you sign in with.",
+          "example": "billing@example.com"
+        },
+        "address_line1": {
+          "text": "Street and number, as in your tax records.",
+          "example": "123 Main Street"
+        },
+        "address_line2": {
+          "text": "Building, floor or office, if there is one.",
+          "example": "Suite 4"
+        },
+        "city": {
+          "text": "The city of the address.",
+          "example": "San José"
+        },
+        "state": {
+          "text": "The state, province or region, if your country uses one.",
+          "example": "California"
+        },
+        "postal_code": {
+          "text": "The postal code of the address.",
+          "example": "10101"
+        },
+        "country": {
+          "text": "The country of the address. Search it by its name.",
+          "example": "Costa Rica"
+        }
+      },
+      "admin": {
+        "people": {
+          "text": "How many people of the company can use the plan you give. Empty: the limit of the plan.",
+          "example": "10"
+        },
+        "plan": {
+          "text": "The plan the company gets. It is given without a payment."
+        },
+        "day": {
+          "text": "The last day of the period. It must be in the future; the next charge moves to that day."
+        },
+        "target": {
+          "text": "The company that gets the plan. Type two letters of its name to find it.",
+          "example": "Acme"
+        },
+        "targetUser": {
+          "text": "The person who gets the plan. Type two letters of the name or of the email.",
+          "example": "ana@example.com"
+        },
+        "length": {
+          "text": "How long the plan you give lasts: forever, until a day, or one period."
+        },
+        "until": {
+          "text": "The last day of the plan you give. It must be in the future."
+        }
+      },
+      "payment": {
+        "approveNote": {
+          "text": "For the record of the platform, for example who checked the transfer. The customer does not see it.",
+          "example": "Checked in the bank on Monday"
+        },
+        "rejectReason": {
+          "text": "The customer reads it, so say what to fix to pay again.",
+          "example": "The amount does not match the price."
+        }
+      },
+      "refund": {
+        "mode": {
+          "text": "All that is left of the payment, or only a part. After a partial refund the payment stays valid."
+        },
+        "amount": {
+          "text": "The money that goes back to the customer, at most what is left.",
+          "example": "5.00"
+        },
+        "reason": {
+          "text": "Why the money goes back. It stays in the record and the provider may show it to the customer.",
+          "example": "Charged twice"
+        },
+        "confirm": {
+          "text": "Money given back cannot be charged again: typing the amount avoids a click by mistake."
+        },
+        "what": {
+          "text": "What the panel of the provider says about this refund. Check it there before you choose."
+        },
+        "note": {
+          "text": "For the record of the platform. The customer does not see it.",
+          "example": "Confirmed in the provider's panel"
+        }
+      },
+      "subscription": {
+        "people": {
+          "text": "How many people of your company use the app. The price is for each one, on every charge.",
+          "example": "5"
+        },
+        "reason": {
+          "text": "Optional: it helps to make the app better. It changes nothing of the cancellation."
+        },
+        "comment": {
+          "text": "Optional: anything else you want to tell."
+        }
+      },
+      "checkout": {
+        "coupon": {
+          "text": "The code you were given for a discount. Capitals do not matter.",
+          "example": "WELCOME10"
+        }
       }
     },
     "terms": {
@@ -1633,6 +1828,10 @@
       "wrong": "A whole number from 1 to 90.",
       "create": "Put the discount on sale",
       "created": "The discount is on sale."
+    },
+    "currencyPicker": {
+      "search": "Search a currency",
+      "none": "No currency has that name."
     }
   }
 }

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle, InlineAlert } from "@/components/ui";
+import Link from "@/components/ui/link";
 import { can, hasModule, type SessionContext } from "@/lib/session";
 import type { SessionData } from "@/lib/session/payload";
 import { AdjustButton } from "./components/adjust-button";
@@ -30,6 +31,7 @@ export async function CreditsAdjustSection({
     getWallet(session, ownerType, ownerId),
   ]);
   const number = new Intl.NumberFormat(locale);
+  const paidBy = wallet.ok ? wallet.value.paidBy : null;
   return (
     <Card data-testid="credits-section">
       <CardHeader>
@@ -37,6 +39,16 @@ export async function CreditsAdjustSection({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="m-0 text-sm text-muted">{t("description")}</p>
+        {paidBy === null ? null : (
+          <InlineAlert tone="info">
+            <p className="m-0" data-testid="credits-paid-by">
+              {t("paidBy", { agency: paidBy.name })}{" "}
+              <Link href={`/platform/organizations/${encodeURIComponent(paidBy.id)}`}>
+                {t("seeAgency")}
+              </Link>
+            </p>
+          </InlineAlert>
+        )}
         {wallet.ok ? (
           <dl className="m-0 grid grid-cols-3 gap-3 text-sm">
             <div>
@@ -57,7 +69,7 @@ export async function CreditsAdjustSection({
         ) : (
           <InlineAlert tone="warning">{t("loadError")}</InlineAlert>
         )}
-        {can(context, P.walletAdjust) ? (
+        {can(context, P.walletAdjust) && paidBy === null ? (
           <AdjustButton ownerType={ownerType} ownerId={ownerId} />
         ) : null}
       </CardContent>

@@ -53,6 +53,8 @@ export interface CapsView {
   wallet: { limit: number | null; used: number } | null;
   roles: readonly RoleCapView[] | null;
   people: readonly PersonCapView[] | null;
+  /** The agency that pays the credits of this space: there is nothing to cap here. `null`: the company pays its own. */
+  paidByAgency: string | null;
 }
 
 /** One cap and the scope the backend saves it with (`PUT /me/credits/caps`). */

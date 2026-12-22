@@ -1,3 +1,4 @@
+import { planOptions } from "./plan-options";
 import type { Call, Reply } from "./platform";
 import { languageOf, mergeTranslations, textsIn, type Translations } from "./texts";
 import type { MockUser } from "./users";
@@ -507,6 +508,10 @@ export function createPlansMock(
             },
           },
         );
+      }
+      if (method === "GET" && path === "/plan/options") {
+        if (!allow("plan.get_all")) return denied;
+        return ok(planOptions());
       }
       if (method === "GET" && path === "/plan/get") {
         if (!allow("plan.get_all")) return denied;

@@ -12,7 +12,8 @@
     "page": {
       "title": "AI",
       "body": "How much AI the company may use each month, and what happens when the credits run out.",
-      "capsOff": "Monthly caps are off on this platform: the company spends its credits without a cap."
+      "capsOff": "Monthly caps are off on this platform: the company spends its credits without a cap.",
+      "agencyPays": "{agency} pays the AI credits of this space. The limits and the purchases are managed by the agency."
     },
     "caps": {
       "save": "Save",

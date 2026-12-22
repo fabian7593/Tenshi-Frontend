@@ -52,8 +52,17 @@ export interface PlanView {
   /** Only in the lists of the platform. */
   activeSubscribers: number;
   trialSubscribers: number;
+  /** The names the backend knows for what the plan includes, by code: the screen uses them when it has no words of its own. */
+  names?: PlanNames;
   /** Only in the lists of the platform: the name and the description in other languages (`{}`: none), for the editor. */
   translations: Translations;
+}
+
+/** code -> name, in the language of the page (what the modules of the app declare: `GET /plan/options`). */
+export interface PlanNames {
+  features: Readonly<Record<string, string>>;
+  limits: Readonly<Record<string, string>>;
+  credits: Readonly<Record<string, string>>;
 }
 
 /** What a price looks like on the card: how often it renews, or that it is paid once. */
@@ -223,6 +232,13 @@ export function humanize(key: string): string {
   const spaced = key.replaceAll(/[._]+/g, " ").trim();
   return spaced === "" ? key : spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
+
+/**
+ * Whether a limit belongs on the card of a plan. A limit of 0 is something the plan does not have, and the pause of the agents
+ * is how the app behaves, not something anybody buys.
+ */
+export const isCardLimit = (limit: Pick<LimitView, "metric" | "limit">): boolean =>
+  limit.limit > 0 && limit.metric !== "ai_credits_pause_at_percent";
 
 /** The metric without the period it ends in (`exports_per_month` with `month`: `exports`). */
 export function metricBase(metric: string, period: LimitPeriod): string {

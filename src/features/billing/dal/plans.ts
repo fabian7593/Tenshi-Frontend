@@ -16,8 +16,9 @@ import {
 } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import type { ProviderView } from "../payment-rules";
+import type { PlanOptions } from "../plan-options";
 import type { PlanView, PriceView } from "../plan-rules";
-import { planWire, toPlanView, toPriceView } from "./wire";
+import { limitPeriodWire, planWire, toPlanView, toPriceView } from "./wire";
 
 /**
  * The calls of the plans: the public price list (`GET /plans`, API key only, no session) and the admin routes of the
@@ -115,6 +116,53 @@ function call<S extends z.ZodType>(
   options: { body?: unknown; query?: Record<string, string | number> } = {},
 ): Promise<Result<Output<S>, ApiError>> {
   return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+}
+
+const optionWire = {
+  name: z.string(),
+  description: z.string().nullable(),
+  group: z.string(),
+  declared: z.boolean(),
+  available: z.boolean(),
+};
+const optionsWire = envelope(
+  z.object({
+    groups: z.array(z.object({ key: z.string(), name: z.string() })),
+    features: z.array(z.object({ code: z.string(), ...optionWire })),
+    limits: z.array(
+      z.object({
+        metric: z.string(),
+        period: limitPeriodWire,
+        ...optionWire,
+        when_empty: z.enum(["unlimited", "none", "default"]),
+        default_value: z.number().nullable(),
+        max: z.number().nullable(),
+      }),
+    ),
+    credit_types: z.array(z.object({ type: z.string(), ...optionWire })),
+  }),
+);
+
+/** `GET /plan/options`: what a plan can include, by name, in the language of the page (the lists of the editor). */
+export async function getPlanOptions(session: SessionData): Promise<Result<PlanOptions, ApiError>> {
+  const result = await tenshi().request({
+    path: "/plan/options",
+    accessToken: session.at,
+    schema: optionsWire,
+    headers: { "accept-language": await getLocale() },
+  });
+  if (!result.ok) return result;
+  const { groups, features, limits, credit_types: credits } = result.value.data;
+  return ok({
+    groups,
+    features,
+    limits: limits.map(({ when_empty: whenEmpty, default_value: defaultValue, ...item }) => ({
+      ...item,
+      whenEmpty,
+      defaultValue,
+    })),
+    credits,
+  });
 }
 
 /** `GET /plan/get_all`: every plan (also archived and private) with its prices and how many subscriptions use it. */

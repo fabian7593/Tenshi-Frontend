@@ -9,9 +9,11 @@ import type { AdminPaymentState } from "../platform-state";
 import { Failure, type PaymentDialog, type PaymentTarget } from "./payment-dialog-parts";
 import { RefundDialog, ResolveDialog } from "./refund-dialogs";
 import { useMoneyAction } from "./use-money-action";
+import { useFieldHelp } from "./use-field-help";
 
 function ApproveDialog({ payment, onClose }: { payment: PaymentTarget; onClose: () => void }) {
   const t = useTranslations("billing.platformPayments.approve");
+  const help = useFieldHelp("payment");
   const [note, setNote] = useState("");
   const { run, pending, failure } = useMoneyAction<AdminPaymentState>(() => {
     toast({ title: t("done"), tone: "success" });
@@ -48,6 +50,7 @@ function ApproveDialog({ payment, onClose }: { payment: PaymentTarget; onClose: 
       <InlineAlert tone="info">{t("effect")}</InlineAlert>
       <Field
         label={t("note")}
+        {...help("approveNote", t("note"))}
         hint={t("noteHint")}
         error={issue === null ? undefined : t("tooLong", { max: NOTE_MAX })}
       >
@@ -70,6 +73,7 @@ function ApproveDialog({ payment, onClose }: { payment: PaymentTarget; onClose: 
 
 function RejectDialog({ payment, onClose }: { payment: PaymentTarget; onClose: () => void }) {
   const t = useTranslations("billing.platformPayments.reject");
+  const help = useFieldHelp("payment");
   const [reason, setReason] = useState("");
   const [touched, setTouched] = useState(false);
   const { run, pending, failure } = useMoneyAction<AdminPaymentState>(() => {
@@ -107,6 +111,7 @@ function RejectDialog({ payment, onClose }: { payment: PaymentTarget; onClose: (
     >
       <Field
         label={t("reason")}
+        {...help("rejectReason", t("reason"))}
         hint={t("reasonHint")}
         required
         error={

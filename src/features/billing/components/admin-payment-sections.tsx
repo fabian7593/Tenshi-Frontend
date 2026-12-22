@@ -2,7 +2,7 @@
 
 import { Download, ExternalLink } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Folded } from "@/components/ui";
 import { useFileAddress } from "@/lib/drawn-for/use-file-address";
 import { formatBytes } from "@/lib/i18n/format";
 import { formatMoney } from "../money";
@@ -207,6 +207,15 @@ export function ReceiptSection({
 }
 
 /** The webhooks the provider sent for this payment, newest information last: what happened and how it was handled. */
+/** The states of a webhook received (the backend's), each said in words. */
+const EVENT_STATES: readonly string[] = ["received", "processed", "ignored", "failed"];
+const EVENT_TONES: Record<string, "neutral" | "success" | "warning" | "danger"> = {
+  processed: "success",
+  ignored: "neutral",
+  received: "warning",
+  failed: "danger",
+};
+
 export function EventsSection({ events }: { events: readonly EventView[] }) {
   const t = useTranslations("billing.platformPayments.events");
   const format = useFormatter();
@@ -214,14 +223,31 @@ export function EventsSection({ events }: { events: readonly EventView[] }) {
     <Section title={t("title")} testId="admin-events">
       {events.length === 0 ? <p className="m-0 text-sm text-muted">{t("none")}</p> : null}
       {events.map((event) => (
-        <div key={event.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="min-w-0 truncate font-mono text-xs">{event.type}</span>
-          <span className="text-[13px] text-muted">
-            {event.status}
-            {event.receivedAt === null
-              ? ""
-              : ` · ${format.dateTime(new Date(event.receivedAt), { dateStyle: "medium", timeStyle: "short" })}`}
-          </span>
+        <div key={event.id} className="flex flex-col gap-1 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Badge tone={EVENT_TONES[event.status] ?? "neutral"}>
+              {EVENT_STATES.includes(event.status)
+                ? t(`status.${event.status}`)
+                : t("status.other")}
+            </Badge>
+            {event.receivedAt === null ? null : (
+              <span className="text-[13px] text-muted">
+                {format.dateTime(new Date(event.receivedAt), {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </span>
+            )}
+          </div>
+          {/* What the provider called it and what failed are for whoever reads the logs: folded */}
+          <Folded title={t("technical")}>
+            <span className="font-mono text-xs break-all">
+              {event.provider} · {event.type}
+            </span>
+            {event.error === null ? null : (
+              <span className="text-xs break-words text-muted">{event.error}</span>
+            )}
+          </Folded>
         </div>
       ))}
     </Section>

@@ -19,6 +19,7 @@ import {
   useAdminAction,
   type PlanChoice,
 } from "./admin-dialog-parts";
+import { useFieldHelp } from "./use-field-help";
 
 /** Who a gift goes to: type to search companies (or users, in a single-company app) and pick one of the results. */
 function TargetPicker({
@@ -31,6 +32,7 @@ function TargetPicker({
   single: boolean;
 }) {
   const t = useTranslations("billing.admin.giveDialog");
+  const help = useFieldHelp("admin");
   const [text, setText] = useState("");
   const [found, setFound] = useState<Target[]>([]);
   useEffect(() => {
@@ -49,7 +51,12 @@ function TargetPicker({
   const searching = text.trim().length >= 2;
   const shown = searching ? found : [];
   return (
-    <Field label={single ? t("targetUser") : t("target")} hint={t("targetHint")} required>
+    <Field
+      label={single ? t("targetUser") : t("target")}
+      {...help(single ? "targetUser" : "target", single ? t("targetUser") : t("target"))}
+      hint={t("targetHint")}
+      required
+    >
       {(control) => (
         <div className="flex flex-col gap-2">
           <Input
@@ -102,6 +109,7 @@ export function GiveDialog({
 }) {
   const t = useTranslations("billing.admin");
   const gift = useTranslations("billing.gift");
+  const help = useFieldHelp("admin");
   const [target, setTarget] = useState<Target | null>(fixed);
   const [plan, setPlan] = useState("");
   const [people, setPeople] = useState("");
@@ -167,7 +175,7 @@ export function GiveDialog({
         placeholder={t("giveDialog.planPlaceholder")}
       />
       {seatsOn ? <GiftSeats value={people} onChange={setPeople} /> : null}
-      <Field label={gift("length")} error={lengthError}>
+      <Field label={gift("length")} {...help("length", gift("length"))} error={lengthError}>
         {(control) => (
           <RadioGroup
             {...control}
@@ -185,7 +193,12 @@ export function GiveDialog({
         )}
       </Field>
       {until ? (
-        <Field label={t("extendDialog.day")} error={dayError} required>
+        <Field
+          label={t("extendDialog.day")}
+          {...help("until", t("extendDialog.day"))}
+          error={dayError}
+          required
+        >
           {(control) => (
             <DatePicker
               {...control}

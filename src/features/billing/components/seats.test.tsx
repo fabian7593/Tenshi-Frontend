@@ -289,7 +289,9 @@ describe("ChargeField: per company or per person", () => {
     unmount();
     renderIntl(<Host seats="off" />);
     expect(screen.getByRole("radio", { name: /Per person/ })).toBeDisabled();
-    expect(screen.getByText(/TENANCY\.SEATS/)).toBeInTheDocument();
+    // Why, in words: no key of the configuration on screen
+    expect(screen.getByText(/Charging per person is off in this app/)).toBeInTheDocument();
+    expect(screen.queryByText(/TENANCY/)).toBeNull();
   });
 
   it("warns, without blocking, that an agency gives that many people to each client", async () => {

@@ -32,6 +32,29 @@ afterEach(() => {
   document.cookie = `${NEED_COOKIE}=; path=/; max-age=0`;
 });
 
+describe("the sheet of a 402 for a limit of the plan", () => {
+  it("says which limit and how much is used, and offers to change the plan", async () => {
+    leave({ kind: "upgrade", metric: "client_workspaces", limit: 3, used: 3 });
+    draw({}, "es");
+    const dialog = await screen.findByRole("dialog", { name: "Tu plan no incluye esto" });
+    expect(dialog).toHaveTextContent(
+      "Tu plan permite 3 espacios de cliente y ya usas 3. Cambia de plan para continuar.",
+    );
+    expect(screen.getByRole("link", { name: "Cambiar de plan" })).toHaveAttribute(
+      "href",
+      "/billing/plans",
+    );
+  });
+
+  it("without the limit it says the text of always", async () => {
+    leave({ kind: "upgrade", metric: "client_workspaces" });
+    draw();
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",
+    );
+  });
+});
+
 describe("the sheet of a 402 for credits", () => {
   it("says what the action costs, what the person has, and offers to buy credits", async () => {
     leave({ kind: "credits", cost: 5, available: 2 });
@@ -43,6 +66,15 @@ describe("the sheet of a 402 for credits", () => {
     expect(screen.getByRole("link", { name: "Buy credits" })).toHaveAttribute("href", "/credits");
     // The note is read once
     expect(document.cookie).not.toContain(NEED_COOKIE);
+  });
+
+  it("a client whose agency pays is told to ask the agency, with nothing to buy", async () => {
+    leave({ kind: "credits", cost: 5, available: null, agency: "Agencia ~ Horizonte" });
+    draw({}, "es");
+    const dialog = await screen.findByRole("dialog", { name: "No quedan créditos" });
+    expect(dialog).toHaveTextContent("Esta acción cuesta 5 créditos y no tienes suficientes.");
+    expect(dialog).toHaveTextContent("los paga Agencia - Horizonte. Pídele que agregue más.");
+    expect(screen.queryByTestId("need-action")).toBeNull();
   });
 
   it("says it in the language of the person", async () => {
@@ -131,9 +163,7 @@ describe("the sheet of a cap of the AI that is used up (phase 3)", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Llegaste al tope de IA de este mes",
     });
-    expect(dialog).toHaveTextContent(
-      "Usaste 30 de 30 créditos de IA este mes. Pídele al propietario",
-    );
+    expect(dialog).toHaveTextContent("Usaste 30 de 30 créditos de IA este mes. Pídele al dueño");
     expect(screen.queryByTestId("need-action")).toBeNull();
   });
 

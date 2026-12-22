@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { inLanguage } from "@/lib/i18n/translations";
 import { useState } from "react";
 import { Badge, Button, Card, CardContent, ConfirmDialog, EmptyState } from "@/components/ui";
 import { deletePackAction } from "../actions/platform";
@@ -20,6 +21,7 @@ export function PacksAdmin({
   permissions: readonly string[];
 }) {
   const t = useTranslations("credits.platform.packs");
+  const locale = useLocale();
   const format = useFormatter();
   const [editing, setEditing] = useState<PackRow | null>(null);
   const [open, setOpen] = useState(false);
@@ -59,7 +61,9 @@ export function PacksAdmin({
               <Card data-testid={`admin-pack-${String(pack.id)}`}>
                 <CardContent className="flex flex-col gap-2 pt-5">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="m-0 font-semibold">{pack.name}</p>
+                    <p className="m-0 font-semibold">
+                      {inLanguage(pack.name, pack.translations, locale)}
+                    </p>
                     <Badge tone={pack.isActive ? "success" : "neutral"}>
                       {pack.isActive ? t("active") : t("inactive")}
                     </Badge>

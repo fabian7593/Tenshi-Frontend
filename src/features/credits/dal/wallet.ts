@@ -4,7 +4,14 @@ import { envelope, listEnvelope, ok, paginationSchema, tenshi } from "@/lib/tens
 import type { ApiError, Result } from "@/lib/tenshi";
 import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
-import type { ActionPriceView, LedgerPage, LedgerRow, PackView, WalletView } from "../rules";
+import type {
+  ActionPriceView,
+  ClientsUseView,
+  LedgerPage,
+  LedgerRow,
+  PackView,
+  WalletView,
+} from "../rules";
 
 /**
  * What the customer's credit screens read (`GET /me/credits`, `/me/credits/history`, `/me/credits/packs`,
@@ -17,21 +24,35 @@ const balanceWire = z.object({
     type: z.enum(["user", "organization"]),
     id: z.union([z.string(), z.number()]),
   }),
-  balance: z.number().int(),
-  reserved: z.number().int(),
-  available: z.number().int(),
-  total: z.number().int(),
+  balance: z.number().int().nullable(),
+  reserved: z.number().int().nullable(),
+  available: z.number().int().nullable(),
+  total: z.number().int().nullable(),
+  low: z.boolean().optional(),
   expiring_soon: z.array(z.object({ credits: z.number().int(), expires_at: z.string() })),
+  /** The space of a client whose agency pays: who pays, and the numbers above are `null`. */
+  paid_by_agency: z
+    .object({ name: z.string(), has_credits: z.boolean(), used_this_month: z.number().int() })
+    .nullish(),
 });
 type BalanceWire = z.infer<typeof balanceWire>;
 
 export const toWallet = (wire: BalanceWire): WalletView => ({
   ownerType: wire.owner.type,
   ownerId: String(wire.owner.id),
-  balance: wire.balance,
-  reserved: wire.reserved,
-  available: wire.available,
-  total: wire.total,
+  balance: wire.balance ?? 0,
+  reserved: wire.reserved ?? 0,
+  available: wire.available ?? 0,
+  total: wire.total ?? 0,
+  low: wire.low ?? false,
+  paidByAgency:
+    wire.paid_by_agency == null
+      ? null
+      : {
+          name: wire.paid_by_agency.name,
+          hasCredits: wire.paid_by_agency.has_credits,
+          usedThisMonth: wire.paid_by_agency.used_this_month,
+        },
   expiringSoon: wire.expiring_soon.map((item) => ({
     credits: item.credits,
     expiresAt: item.expires_at,
@@ -42,12 +63,12 @@ const rowWire = z.object({
   id: z.number().int(),
   type: z.string(),
   amount: z.number().int(),
-  balance_after: z.number().int(),
-  reserved_after: z.number().int(),
-  available_after: z.number().int(),
+  balance_after: z.number().int().nullable(),
+  available_after: z.number().int().nullable(),
   reason: z.string().nullish(),
   reference: z.string().nullish(),
   action: z.string().nullish(),
+  used_by: z.object({ id: z.string(), name: z.string() }).nullish(),
   created_date: z.string(),
   /** Backend 2.1x: the payment of a purchase; null for any other movement. */
   payment: z
@@ -71,11 +92,11 @@ export const toLedgerRow = (wire: z.infer<typeof rowWire>): LedgerRow => ({
   type: wire.type,
   amount: wire.amount,
   balanceAfter: wire.balance_after,
-  reservedAfter: wire.reserved_after,
   availableAfter: wire.available_after,
   reason: wire.reason ?? null,
   reference: wire.reference ?? null,
   action: wire.action ?? null,
+  usedBy: wire.used_by?.name ?? null,
   createdAt: wire.created_date,
   payment:
     wire.payment == null
@@ -153,7 +174,29 @@ export async function getMyCredits(session: SessionData): Promise<Result<WalletV
   return result.ok ? ok(toWallet(result.value.data)) : result;
 }
 
-/** `GET /me/credits/history`: one page of the ledger, the newest first, optionally of one `type`. */
+const clientsWire = z.object({
+  shared: z.boolean(),
+  total: z.number().int(),
+  own: z.number().int(),
+  clients: z.array(z.object({ id: z.string(), name: z.string(), used: z.number().int() })),
+});
+
+/** `GET /me/credits/clients` (`organization.billing`): how much of the credits of this agency each client used this month. */
+export async function getClientsUse(
+  session: SessionData,
+): Promise<Result<ClientsUseView, ApiError>> {
+  const result = await tenshi().request({
+    path: "/me/credits/clients",
+    accessToken: session.at,
+    schema: envelope(clientsWire),
+  });
+  return result.ok ? ok(result.value.data) : result;
+}
+
+/**
+ * `GET /me/credits/history`: one page of the ledger, the newest first, optionally of one `type`. Without a type it leaves out
+ * what was only kept apart while the AI worked and came back (`holds=false`): one line for each thing that was used.
+ */
 export async function getMyHistory(
   session: SessionData,
   query: { page: number; size: number; type?: string },
@@ -167,7 +210,7 @@ export async function getMyHistory(
       // By id: a purchase and the spend right after it often share the same second, and only the id keeps their order
       sort: "id",
       order: "desc",
-      ...(query.type === undefined ? {} : { type: query.type }),
+      ...(query.type === undefined ? { holds: "false" } : { type: query.type }),
     },
     schema: historyWire,
   });

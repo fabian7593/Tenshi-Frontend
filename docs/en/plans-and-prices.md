@@ -64,15 +64,15 @@ again on the server.
    by "shown on the price page".
 2. **New plan** opens a full page, in this order:
 
-   | Section                     | What you fill in                                                                                                                                                                                                     |
-   | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | **Basics**                  | **Name**, **code** (lower case letters, digits, `-` or `_`; it never changes after the plan is created), description, whether it is **shown on the price page** and whether it is **the plan everybody starts with** |
-   | **Translations**            | The name and the description in the other languages: [below](#the-texts-in-other-languages)                                                                                                                          |
-   | **Limits**                  | **People per company**, **Client workspaces**, and any other limit of your app: [below](#the-limits-people-client-workspaces-and-your-own)                                                                           |
-   | **Features**                | Parts of your app that only some plans open. Type the name your code asks for and press Enter                                                                                                                        |
-   | **Artificial intelligence** | With the module `ai`: the credits of each month, the pieces and the levels ([AI](ai.md#the-ai-of-a-plan-plan-editor)), and [whether the plan can lose money](#can-this-plan-lose-money)                              |
-   | **Other credits**           | Only if your app sells something else by credits: [below](#ai-credits-or-other-credits)                                                                                                                              |
-   | **First price**             | Optional. Leave the amount empty to make a free plan. With a monthly price, the [discounts for paying several months](#discounts-for-paying-several-months) are under it                                             |
+   | Section                     | What you fill in                                                                                                                                                                                                                               |
+   | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Basics**                  | **Name**, description, whether it is **shown on the price page** and whether it is **the plan everybody starts with**. The code comes out of the name (folded under **Technical details**: only the links, the coupons and the reports use it) |
+   | **Translations**            | The name and the description in the other languages: [below](#the-texts-in-other-languages)                                                                                                                                                    |
+   | **Limits**                  | How much of each thing the plan allows, each limit with its name: [below](#the-limits-people-client-workspaces-and-your-own)                                                                                                                   |
+   | **Features**                | A list with switches: turn on what the plan includes. Each one says what it does: [below](#the-features-a-list-not-a-code)                                                                                                                     |
+   | **Artificial intelligence** | With the module `ai`: the credits of each month, the pieces and the levels ([AI](ai.md#the-ai-of-a-plan-plan-editor)), and [whether the plan can lose money](#can-this-plan-lose-money)                                                        |
+   | **Other credits**           | Only if your app sells something else by credits: [below](#ai-credits-or-other-credits)                                                                                                                                                        |
+   | **First price**             | Optional. Leave the amount empty to make a free plan. With a monthly price, the [discounts for paying several months](#discounts-for-paying-several-months) are under it                                                                       |
 
 3. At the right, the **preview** is the same card as `/pricing`, with its selector when the plan has several prices, so you see what visitors will see while you type.
 4. **Create plan.** The plan is on the price page right away if it is public.
@@ -97,8 +97,24 @@ changes plan or cancels the invitation. And Agency has **Client workspaces** 25:
 
 - **With a price per person, People per company does not count**: the company has the people it pays for. See
   [charging per seat](#charging-per-seat-per-person).
-- **Any other limit** goes with **Add another limit**: a name that your code asks for (`exports`), how many, and when the count starts
-  again: each day, week, month, or **In total**, which never starts again. Writing it here limits nothing by itself: your code asks.
+- **The other limits are a list too**: every module that is on says which ones it has (exports, conversations in the chat of the website…), with
+  its (i) and what an empty field means: no limit, not included, or the usual value of the app. The ones that already have a sensible
+  value (the largest file, when an agent asks before going on) are folded under **More limits**.
+- **A limit of your own app** appears here with its name as soon as its module declares it (`planLimits`: `docs/en/modules/billing.md` of the backend, section 3.16).
+  Until then, **Add a limit of your app that is not on the list** takes the name your code asks for, how many, and when the count starts again.
+
+## The features: a list, not a code
+
+Nobody has to know a name by heart. The backend answers which features exist (`GET /plan/options`), and the editor shows them as switches,
+by group: the company and its brand, its customers and its other tools, and the ones **of your app**. The pieces of the AI are in their own
+section.
+
+| What you see                                          | What it means                                                                                                   |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A switch with its name and a line                     | A feature of a module that is on. Turn it on and the plan has it at once, also for who already pays it          |
+| "Your app has this turned off now"                    | The plan already had it, but the configuration does not use it: it changes nothing until it is on               |
+| **Of your app**                                       | What your own modules declare, the flags of `FEATURE_FLAGS`, and any old code a plan still has: nothing is lost |
+| **Add a feature of your app that is not on the list** | Folded: only for a name your code asks for and no module declares yet                                           |
 
 ## AI credits or other credits?
 

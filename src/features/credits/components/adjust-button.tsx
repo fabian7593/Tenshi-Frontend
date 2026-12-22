@@ -7,6 +7,7 @@ import { adjustWalletAction } from "../actions/platform";
 import type { WalletOwnerType } from "../dal/platform";
 import { ADJUST_REASON_MAX, adjustAttemptFor, parseAdjust, type AdjustAttempt } from "../rules";
 import { useCreditsAction } from "./use-credits-action";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * "Adjust credits": a signed amount and a mandatory reason. One `Idempotency-Key` per attempt: it is kept while the answer
@@ -21,6 +22,7 @@ export function AdjustButton({
   ownerId: string;
 }) {
   const t = useTranslations("credits.platform.adjust");
+  const help = useFieldHelp("adjust");
   const format = useFormatter();
   const { run, pending, failure, clear } = useCreditsAction();
   const [open, setOpen] = useState(false);
@@ -101,6 +103,7 @@ export function AdjustButton({
       >
         <Field
           label={t("amount")}
+          {...help("amount", t("amount"))}
           hint={t("amountHint")}
           error={problem === "amount" ? t("invalidAmount") : undefined}
         >
@@ -117,6 +120,7 @@ export function AdjustButton({
         </Field>
         <Field
           label={t("reason")}
+          {...help("reason", t("reason"))}
           hint={t("reasonHint")}
           error={problem === "reason" ? t("invalidReason") : undefined}
         >

@@ -32,7 +32,10 @@ export function FormSection({
         className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-5 py-3 text-start md:cursor-default [&::-webkit-details-marker]:hidden"
       >
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-[15px] font-semibold">{title}</span>
+          {/* A heading inside the summary, so the groups inside a section follow the order of the page */}
+          <span role="heading" aria-level={2} className="text-[15px] font-semibold">
+            {title}
+          </span>
           {description === undefined ? null : (
             <span className="text-[13px] text-muted">{description}</span>
           )}

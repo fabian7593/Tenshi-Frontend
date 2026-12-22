@@ -1,14 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Field, Input, Textarea } from "@/components/ui";
+import { Field, Input, Textarea, Folded } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { PLAN_DESCRIPTION_MAX, PLAN_NAME_MAX, type PlanDraft } from "../plan-draft";
+import { followName } from "../plan-options";
 import { SwitchRow } from "./switch-row";
 import { useFieldHelp } from "./use-field-help";
 
-/** Name, code, description, and the two switches of a plan (public, and the plan everybody starts with). */
+/**
+ * Name, description, and the two switches of a plan (public, and the plan everybody starts with). The code is made out of the name
+ * and stays folded: only the links, the coupons and the reports use it.
+ */
 export function PlanBasics({
   draft,
   onChange,
@@ -49,32 +53,13 @@ export function PlanBasics({
             value={draft.name}
             invalid={issueOf("name") !== undefined}
             onChange={(event) => {
-              set("name", event.target.value);
-            }}
-          />
-        )}
-      </Field>
-      <Field
-        label={t("code")}
-        {...help("code", t("code"))}
-        required={creating}
-        hint={creating ? t("codeHint") : t("codeFixed")}
-        error={errorOf("code", t("code"))}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            name="code"
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={50}
-            value={draft.code}
-            readOnly={!creating}
-            disabled={!creating}
-            invalid={issueOf("code") !== undefined}
-            onChange={(event) => {
-              set("code", event.target.value);
+              const name = event.target.value;
+              onChange({
+                ...draft,
+                name,
+                // The code follows the name until somebody writes another one (below, folded)
+                code: creating ? followName(draft.code, draft.name, name) : draft.code,
+              });
             }}
           />
         )}
@@ -115,6 +100,32 @@ export function PlanBasics({
           set("isDefault", value);
         }}
       />
+      <Folded title={t("technical")} open={issueOf("code") !== undefined}>
+        <Field
+          label={t("code")}
+          {...help("code", t("code"))}
+          hint={creating ? t("codeHint") : t("codeFixed")}
+          error={errorOf("code", t("code"))}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              name="code"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={50}
+              value={draft.code}
+              readOnly={!creating}
+              disabled={!creating}
+              invalid={issueOf("code") !== undefined}
+              onChange={(event) => {
+                set("code", event.target.value);
+              }}
+            />
+          )}
+        </Field>
+      </Folded>
     </>
   );
 }

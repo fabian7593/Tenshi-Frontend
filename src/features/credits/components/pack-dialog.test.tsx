@@ -72,6 +72,17 @@ describe("the fields of a credit pack", () => {
     });
   });
 
+  it("chooses the currency by its name, never typing three letters", async () => {
+    const { user } = draw([]);
+    await user.click(screen.getByTestId("pack-new"));
+    const currency = await screen.findByRole("combobox", { name: "Currency" });
+    expect(currency).toHaveTextContent("US Dollar (USD)");
+    await user.click(currency);
+    await user.type(screen.getByPlaceholderText("Search a currency"), "Costa Rican");
+    await user.click(screen.getByRole("option", { name: "Costa Rican Colón (CRC)" }));
+    expect(currency).toHaveTextContent("Costa Rican Colón (CRC)");
+  });
+
   it("is in the language of the person", async () => {
     const { user } = renderIntl(
       <PacksAdmin packs={[]} languages={["es"]} permissions={[P.packCreate]} />,

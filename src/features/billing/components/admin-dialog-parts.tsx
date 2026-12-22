@@ -9,6 +9,7 @@ import { useErrorText } from "@/lib/api-error/use-error-text";
 import { giftSeatsOf, type SubscriptionRow, type Target } from "../admin-rules";
 import { MAX_SEATS } from "../seat-rules";
 import type { SubscriptionState } from "../state";
+import { useFieldHelp } from "./use-field-help";
 
 export interface PlanChoice {
   code: string;
@@ -69,11 +70,13 @@ export function GiftSeats({
   onChange: (value: string) => void;
 }) {
   const t = useTranslations("billing.gift.people");
+  const help = useFieldHelp("admin");
   const format = useFormatter();
   const invalid = giftSeatsOf(value) === "invalid";
   return (
     <Field
       label={t("label")}
+      {...help("people", t("label"))}
       hint={t("hint")}
       error={invalid ? t("invalid", { max: format.number(MAX_SEATS) }) : undefined}
     >
@@ -107,8 +110,9 @@ export function PlanSelect({
   label: string;
   placeholder?: string;
 }) {
+  const help = useFieldHelp("admin");
   return (
-    <Field label={label}>
+    <Field label={label} {...help("plan", label)}>
       {(control) => (
         <Select
           id={control.id}

@@ -88,7 +88,7 @@ export function AdminPaymentDetail({
           },
           ...(payment.planCode === null
             ? []
-            : [{ label: t("detail.plan"), value: payment.planCode }]),
+            : [{ label: t("detail.plan"), value: payment.planName ?? payment.planCode }]),
           {
             label: t("columns.provider"),
             value:

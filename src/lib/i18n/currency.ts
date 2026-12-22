@@ -54,3 +54,34 @@ export function formatUsd(value: number, locale: string): string {
     maximumFractionDigits: small ? 4 : 2,
   }).format(value);
 }
+
+/**
+ * Every currency the browser knows, named in [locale] ("Dólar estadounidense (USD)"), for a list to choose from (only the
+ * names come from `Intl`, never the decimals): [first] at the top, then the rest by name. A code the browser does not name
+ * keeps its code.
+ */
+export function currencyOptions(
+  locale: string,
+  first: readonly string[] = [],
+): { value: string; label: string }[] {
+  let names: Intl.DisplayNames | null = null;
+  try {
+    names = new Intl.DisplayNames([locale], { type: "currency" });
+  } catch {
+    names = null;
+  }
+  const label = (code: string) => {
+    const name = names?.of(code);
+    if (name === undefined || name === code) return code;
+    // A list starts each name with a capital ("dólar estadounidense" is "Dólar estadounidense (USD)")
+    return `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)} (${code})`;
+  };
+  const top = [...new Set(first.filter((code) => /^[A-Z]{3}$/.test(code)))];
+  const known =
+    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : [];
+  const rest = known
+    .filter((code) => !top.includes(code))
+    .map((code) => ({ value: code, label: label(code) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  return [...top.map((code) => ({ value: code, label: label(code) })), ...rest];
+}

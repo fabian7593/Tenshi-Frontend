@@ -33,9 +33,12 @@ export function ChangeDialog({
   priceId,
   seats = null,
   planName,
+  currentPlanCode = null,
   payable,
   onClose,
 }: {
+  /** The plan the company has now: the same plan at another price is a change of the billing period. */
+  currentPlanCode?: string | null;
   /** There is a way to pay here: the dialog leads to the checkout. */
   payable: boolean;
   priceId: number;
@@ -142,8 +145,14 @@ export function ChangeDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={t("title", { name: planName })}
-      description={quote === undefined || blocked ? undefined : t(summaryOf(quote))}
+      title={
+        quote !== undefined && quote.toPlanCode === currentPlanCode
+          ? t("titlePeriod", { name: planName })
+          : t("title", { name: planName })
+      }
+      description={
+        quote === undefined || blocked ? undefined : t(summaryOf(quote, currentPlanCode))
+      }
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>

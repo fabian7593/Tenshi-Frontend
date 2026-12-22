@@ -10,6 +10,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import type { SubscriptionRow, Target } from "../admin-rules";
 import { subscriptionWire, toSubscriptionView } from "./subscription-wire";
@@ -50,14 +51,16 @@ function toRow(wire: z.infer<typeof rowWire>): SubscriptionRow {
   };
 }
 
-function call<S extends z.ZodType>(
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
   schema: S,
   options: { body?: unknown; query?: Record<string, string | number> } = {},
 ): Promise<Result<Output<S>, ApiError>> {
-  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+  // In the language of who reads: the backend names the plans in it
+  const headers = await languageHeader();
+  return tenshi().request({ method, path, accessToken: session.at, schema, headers, ...options });
 }
 
 /** `GET /subscriptions`: one page, searched and filtered by the backend (status, plan, company, text). */

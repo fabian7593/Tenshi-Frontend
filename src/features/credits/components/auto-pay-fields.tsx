@@ -13,6 +13,7 @@ import {
   type AutoPayView,
 } from "../auto-pay";
 import type { PackView } from "../rules";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * The fields of the way chosen: the pack it buys (or whose price per credit the overage pays), and then when it buys and
@@ -33,6 +34,7 @@ export function AutoPayFields({
   onChange: (draft: AutoPayDraft) => void;
 }) {
   const t = useTranslations("credits.wallet.autoPay");
+  const help = useFieldHelp("autoPay");
   const format = useFormatter();
   const locale = useLocale();
   const money = (minor: number, currency: string) =>
@@ -47,7 +49,7 @@ export function AutoPayFields({
 
   return (
     <div className="flex flex-col gap-4" data-testid={`auto-pay-${draft.mode}`}>
-      <Field label={t("pack")} error={errorOf("packId")}>
+      <Field label={t("pack")} {...help("pack", t("pack"))} error={errorOf("packId")}>
         {(control) => (
           <Select
             id={control.id}
@@ -73,7 +75,12 @@ export function AutoPayFields({
       </Field>
       {draft.mode === "top_up" ? (
         <>
-          <Field label={t("threshold")} hint={t("thresholdHint")} error={errorOf("threshold")}>
+          <Field
+            label={t("threshold")}
+            {...help("threshold", t("threshold"))}
+            hint={t("thresholdHint")}
+            error={errorOf("threshold")}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -87,7 +94,7 @@ export function AutoPayFields({
               />
             )}
           </Field>
-          <Field label={t("times")} error={errorOf("maxPerMonth")}>
+          <Field label={t("times")} {...help("times", t("times"))} error={errorOf("maxPerMonth")}>
             {(control) => (
               <QuantityField
                 {...control}
@@ -119,6 +126,7 @@ export function AutoPayFields({
         <>
           <Field
             label={t("limit")}
+            {...help("limit", t("limit"))}
             hint={t("limitHint", { max: format.number(view.overagePlanMax) })}
             error={errorOf("overageLimit")}
           >

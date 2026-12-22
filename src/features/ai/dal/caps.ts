@@ -40,6 +40,7 @@ const capsWire = z.object({
       }),
     )
     .nullable(),
+  paid_by_agency: z.string().nullish(),
 });
 
 const toCaps = (wire: z.infer<typeof capsWire>): CapsView => ({
@@ -64,6 +65,7 @@ const toCaps = (wire: z.infer<typeof capsWire>): CapsView => ({
       monthlyCredits: person.monthly_credits,
       used: person.used,
     })) ?? null,
+  paidByAgency: wire.paid_by_agency ?? null,
 });
 
 /** `GET /me/credits/caps`. */

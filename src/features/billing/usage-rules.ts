@@ -7,6 +7,8 @@ import type { LimitPeriod } from "./plan-rules";
 
 export interface UsageMetric {
   metric: string;
+  /** The name a module of the app gave it, when it did. */
+  name?: string;
   period: LimitPeriod;
   /** `null`: no limit. */
   limit: number | null;

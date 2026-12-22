@@ -13,7 +13,7 @@
     "wallet": {
       "metaTitle": "积分",
       "title": "积分",
-      "description": "你的预付积分：现在可用的、为进行中的任务预留的，以及即将过期的。",
+      "description": "你的预付积分：现在可用的、因处理中而预留的，以及即将过期的。",
       "ring": {
         "label": "积分：{free} 可自由使用，{expiring} 即将过期，{reserved} 已预留",
         "available": "可用",
@@ -123,28 +123,32 @@
             "refunded": "已退款",
             "partially_refunded": "部分退款",
             "canceled": "已取消"
-          }
-        }
+          },
+          "technical": "技术详情"
+        },
+        "usedBy": "使用者"
       },
       "types": {
-        "grant": "发放",
+        "grant": "套餐发放",
         "purchase": "购买",
         "reserve": "预留",
         "release": "释放",
         "consume": "使用",
         "expire": "过期",
         "refund": "退回",
-        "adjust": "调整"
+        "adjust": "调整",
+        "overage": "先用后付"
       },
       "typeHelp": {
-        "grant": "随套餐附带或作为礼物赠送的积分。",
+        "grant": "套餐每个周期发放的积分，或赠送给你的积分。",
         "purchase": "你通过积分包购买的积分。",
-        "reserve": "AI 调用或操作进行期间预留的积分，避免重复使用。",
-        "release": "预留后未使用并退回的积分。",
+        "reserve": "AI 工作期间预留的积分，避免重复使用。因为会退回，所以不在“全部”中显示。",
+        "release": "预留后未使用并退回的积分。不在“全部”中显示。",
         "consume": "AI 调用或操作消耗的积分。",
         "expire": "到达有效期的积分。",
         "refund": "退回的积分，例如付款退款之后。",
-        "adjust": "平台进行的手动更正，始终附有原因。"
+        "adjust": "平台进行的手动更正，始终附有原因。",
+        "overage": "付款前使用的积分：月底收费。"
       },
       "loadError": "无法加载积分。",
       "aiCost": {
@@ -153,6 +157,41 @@
         "read": "它读取的是你的问题、之前的对话和指令：对话越长，每条消息越贵。换话题时请开始新的对话。",
         "hold": "回答前会预留比可能花费稍多的积分；结束时按实际费用扣除，其余退回（历史记录中的“预留”和“释放”）。",
         "where": "在聊天的每条回答下方，你可以看到它花了多少以及原因。"
+      },
+      "what": {
+        "chat": "与 AI 聊天",
+        "web": "聊天：互联网搜索",
+        "memory": "聊天记忆",
+        "agent": "代理的工作",
+        "task": "AI 任务",
+        "form": "协助填写表单",
+        "report": "对报表提问",
+        "customerChat": "与你的客户聊天",
+        "documents": "搜索你的文档",
+        "ai": "使用 AI",
+        "notUsed": "工作未完成：积分已退回",
+        "plan": "套餐积分",
+        "pack": "积分包",
+        "overage": "现在使用，月底付款",
+        "refund": "积分包的付款已退还",
+        "expire": "已到有效期",
+        "action": "应用操作"
+      },
+      "agencyPays": {
+        "description": "你的团队使用的 AI 积分。",
+        "title": "积分由 {agency} 支付",
+        "body": "你的团队使用 AI 时，从 {agency} 的积分中扣除。你无需购买。",
+        "used": "积分（本月已用）",
+        "emptyTitle": "目前没有剩余积分",
+        "emptyBody": "在 {agency} 添加积分之前，AI 已停止。请联系他们。",
+        "history": "你的团队的使用记录"
+      },
+      "clients": {
+        "title": "本月各客户的使用量",
+        "body": "由你付费的客户使用你代理机构的积分。",
+        "own": "你的团队",
+        "credits": "{count} 积分",
+        "empty": "本月还没有人使用积分。"
       }
     },
     "platform": {
@@ -178,7 +217,7 @@
           "price": "价格",
           "priceHint": "以货币单位填写，可带小数，例如 7.00。",
           "currency": "货币",
-          "currencyHint": "三个字母，例如 CNY。",
+          "currencyHint": "收取此套餐费用所用的货币。",
           "isActive": "在售",
           "sortOrder": "顺序",
           "sortOrderHint": "数字小的排在前面。",
@@ -186,7 +225,9 @@
           "save": "保存",
           "cancel": "取消",
           "saved": "积分包已保存",
-          "deleted": "积分包已删除"
+          "deleted": "积分包已删除",
+          "currencySearch": "搜索货币",
+          "currencyNone": "没有这个名称的货币。"
         }
       },
       "prices": {
@@ -218,7 +259,9 @@
           "isActiveHint": "关闭后，使用时不消耗积分。",
           "save": "保存",
           "cancel": "取消",
-          "saved": "已保存。从下次使用起生效。"
+          "saved": "已保存。从下次使用起生效。",
+          "technical": "技术详情",
+          "code": "应用代码中的操作名称："
         }
       },
       "rates": {
@@ -246,9 +289,9 @@
           "createTitle": "新建费率",
           "editTitle": "编辑费率",
           "provider": "服务商",
-          "providerHint": "使用 * 表示任意服务商。",
+          "providerHint": "“所有提供商”适用于没有专属费率的提供商。",
           "model": "模型",
-          "modelHint": "使用 * 表示任意模型。",
+          "modelHint": "“所有模型”适用于没有专属费率的模型。",
           "input": "每百万 token 的输入积分",
           "output": "每百万 token 的输出积分",
           "cached": "每百万 token 的缓存输入积分",
@@ -257,7 +300,29 @@
           "save": "保存",
           "cancel": "取消",
           "saved": "费率已保存",
-          "deleted": "费率已删除"
+          "deleted": "费率已删除",
+          "anyProvider": "所有提供商",
+          "anyModel": "所有模型",
+          "anyModelOf": "{provider} 的所有模型",
+          "inUse": "{name}（你的应用正在使用）",
+          "otherModel": "其他模型…",
+          "otherName": "模型名称",
+          "otherHint": "按提供商的写法填写。",
+          "search": "搜索",
+          "nothing": "没有匹配项。"
+        },
+        "providers": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "gemini": "Google Gemini",
+          "ollama": "Ollama",
+          "groq": "Groq",
+          "together": "Together AI",
+          "openrouter": "OpenRouter",
+          "lmstudio": "LM Studio",
+          "vllm": "vLLM",
+          "openai_compatible": "兼容 OpenAI 的服务器",
+          "fake": "测试用 AI（没有真实 AI）"
         }
       },
       "adjust": {
@@ -279,7 +344,9 @@
         "invalidReason": "请填写原因（最多 250 个字符）。",
         "done": "调整已完成。新余额为 {balance} 积分（可用 {available}）。",
         "loadError": "无法加载积分余额。",
-        "retryNote": "如果连接失败，请再次点击“调整”：同一次尝试绝不会应用两次。"
+        "retryNote": "如果连接失败，请再次点击“调整”：同一次尝试绝不会应用两次。",
+        "paidBy": "此空间使用其代理机构 {agency} 的积分。如需发放积分，请调整代理机构的积分。",
+        "seeAgency": "打开代理机构"
       }
     },
     "help": {
@@ -326,12 +393,12 @@
       },
       "rate": {
         "provider": {
-          "text": "提供 AI 模型的公司，写法与你应用的 AI 设置一致。名称完全匹配的费率优先于使用 * 的费率。",
-          "example": "anthropic"
+          "text": "提供 AI 模型的公司。你的应用正在使用的会标明。专属费率优先于“所有提供商”。",
+          "example": "Anthropic"
         },
         "model": {
-          "text": "该服务商的模型的准确名称。成本高于其他模型的，请单独设置费率；其余模型使用默认费率。",
-          "example": "claude-opus-4-5"
+          "text": "该提供商的模型。为比其他模型更贵的模型设置专属费率；其余模型使用默认费率。",
+          "example": "claude-haiku-4-5"
         },
         "input": {
           "text": "AI 读取的内容：问题、对话和文件。token 是词的一小部分，每次调用只按实际用量计费。",
@@ -344,6 +411,37 @@
         "cached": {
           "text": "AI 刚刚读过的内容，例如长对话的开头。许多服务商对这部分收费更低，你可以在这里把优惠让给客户。",
           "example": "25"
+        },
+        "other": {
+          "text": "列表中还没有的模型，例如你即将加入 AI 设置的模型。按提供商的写法填写名称。",
+          "example": "gpt-4o-mini"
+        }
+      },
+      "adjust": {
+        "amount": {
+          "text": "要增加的积分（正数）或要扣除的积分（负数）。",
+          "example": "500"
+        },
+        "reason": {
+          "text": "调整的原因，会写入历史记录和审计日志。",
+          "example": "故障补偿"
+        }
+      },
+      "autoPay": {
+        "pack": {
+          "text": "每次积分不足时购买的套餐。"
+        },
+        "threshold": {
+          "text": "剩余积分少于这个数时，会自动购买套餐。",
+          "example": "100"
+        },
+        "times": {
+          "text": "每月最多购买的次数，避免出错时无限扣款。",
+          "example": "3"
+        },
+        "limit": {
+          "text": "每月 AI 可以超出你积分使用的上限，在月底收费。",
+          "example": "2000"
         }
       }
     }

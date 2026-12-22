@@ -20,7 +20,29 @@ export interface WalletView {
   available: number;
   /** What the available ones are part of: the credits of the period (used or not) and of the packs not used up. */
   total: number;
+  /** Most of them are used (80 % by default): the backend decides it, so the screen and the notice say the same. */
+  low: boolean;
   expiringSoon: readonly ExpiringView[];
+  /** The space of a client whose agency pays the credits: who pays, and none of its numbers. `null` for everybody else. */
+  paidByAgency: AgencyPaysView | null;
+}
+
+/** The credits a client uses are the ones of its agency: there is nothing to buy or to choose here. */
+export interface AgencyPaysView {
+  name: string;
+  /** `false`: none are left, the agency has to add more. */
+  hasCredits: boolean;
+  usedThisMonth: number;
+}
+
+/** `GET /me/credits/clients`: how much of the credits of an agency each client used this month. */
+export interface ClientsUseView {
+  /** `false`: each client has credits of its own (a setting of the platform), so there is nothing to show. */
+  shared: boolean;
+  total: number;
+  /** What the agency used itself. */
+  own: number;
+  clients: readonly { id: string; name: string; used: number }[];
 }
 
 /** One row of the ledger: a movement, with the wallet as it was right after it. */
@@ -29,13 +51,15 @@ export interface LedgerRow {
   type: string;
   /** Signed: positive adds, negative takes. */
   amount: number;
-  balanceAfter: number;
-  reservedAfter: number;
-  availableAfter: number;
+  /** `null` in the space of a client whose agency pays: they are the numbers of the agency. */
+  balanceAfter: number | null;
+  availableAfter: number | null;
   reason: string | null;
   reference: string | null;
   /** The code of the action that held or spent the credits (`product_description`); `null` for the rest (AI calls, plans, packs). */
   action: string | null;
+  /** The client of the agency that used the credits; `null`: the owner of the wallet. */
+  usedBy: string | null;
   createdAt: string;
   /** The payment of a purchase (backend 2.1x); `null` for every other movement. */
   payment: LedgerPayment | null;
@@ -81,16 +105,20 @@ export interface PackAdminView extends PackView {
   translations: Translations;
 }
 
-/** The kinds of movement of the ledger (the backend's list), each with a text in the messages. */
+/**
+ * The kinds of movement of the ledger (the backend's list), each with a text in the messages: first what a person looks for.
+ * The last two are not credits that came or went, only credits kept apart while the AI works: "all" leaves them out.
+ */
 export const LEDGER_TYPES = [
-  "adjust",
-  "reserve",
-  "release",
   "consume",
   "grant",
   "purchase",
+  "overage",
   "expire",
   "refund",
+  "adjust",
+  "reserve",
+  "release",
 ] as const;
 export type LedgerType = (typeof LEDGER_TYPES)[number];
 
@@ -141,15 +169,54 @@ export function nextExpiry(wallet: Pick<WalletView, "expiringSoon">): ExpiringVi
   return sorted[0] ?? null;
 }
 
-/**
- * "Low credits": what is available is under 10 % of the last pack the owner bought. Without a purchase there is no pack to
- * compare to, so there is no notice (a plan gives credits every period; the notice is for who buys more).
- */
-export const LOW_CREDITS_PERCENT = 10;
+/** What a movement was for, each with its words in the messages (`credits.wallet.what.*`). */
+export const LEDGER_USES = [
+  "chat",
+  "web",
+  "memory",
+  "agent",
+  "task",
+  "form",
+  "report",
+  "customerChat",
+  "documents",
+  "action",
+  "ai",
+  "notUsed",
+  "plan",
+  "pack",
+  "overage",
+  "refund",
+  "expire",
+] as const;
+export type LedgerUse = (typeof LEDGER_USES)[number];
 
-export function isLowCredits(available: number, lastPackCredits: number | null): boolean {
-  if (lastPackCredits === null || lastPackCredits <= 0) return false;
-  return available * 100 < lastPackCredits * LOW_CREDITS_PERCENT;
+/** The purposes of the AI calls, as the backend writes them ("customer_chat:search"), and what they are for a person. */
+const PURPOSES: readonly (readonly [RegExp, LedgerUse])[] = [
+  [/^chat:web/, "web"],
+  [/^chat:memory/, "memory"],
+  [/^chat/, "chat"],
+  [/^(agent|run)/, "agent"],
+  [/^(task|structured)/, "task"],
+  [/^form/, "form"],
+  [/^report/, "report"],
+  [/^customer_chat/, "customerChat"],
+  [/^(rag|embed|search)/, "documents"],
+];
+
+/**
+ * What a movement was for, in place of the reason the backend writes for its own records ("chat ollama/qwen2.5:7b", "plan:pro",
+ * "pack 3"). `null`: a correction of the platform, whose reason a person wrote and is shown as it is.
+ */
+export function ledgerUseOf(row: Pick<LedgerRow, "type" | "reason" | "action">): LedgerUse | null {
+  const reason = row.reason ?? "";
+  if (row.type === "adjust") return null;
+  if (row.action !== null) return "action";
+  if (row.type === "grant") return "plan";
+  if (row.type === "purchase") return "pack";
+  if (row.type === "overage" || row.type === "refund" || row.type === "expire") return row.type;
+  if (row.type === "release" && reason.startsWith("the call")) return "notUsed";
+  return PURPOSES.find(([pattern]) => pattern.test(reason))?.[1] ?? "ai";
 }
 
 /** A rate (`/ai_credit_rate/*`): credits per million tokens of one provider and model (`*` = any). Used from phase 3 on. */
@@ -188,13 +255,18 @@ export interface ActionPriceAdminView extends ActionPriceView {
 export const isFreeAction = (price: Pick<ActionPriceAdminView, "isActive" | "credits">): boolean =>
   !price.isActive || price.credits === 0;
 
-/** What a movement of the ledger says of its action: the name of the price list, else its code (a price that is off). */
+/**
+ * What a movement of the ledger says of its action: the name of the price list, else the name it had when it was charged (the
+ * reason of that movement; a price that is off is not in the list). `null`: only its code is known, which no person reads.
+ */
 export function actionNameOf(
-  action: string | null,
+  { action, reason }: Pick<LedgerRow, "action" | "reason">,
   prices: readonly Pick<ActionPriceView, "code" | "name">[],
 ): string | null {
   if (action === null) return null;
-  return prices.find((price) => price.code === action)?.name ?? action;
+  const known = prices.find((price) => price.code === action)?.name;
+  const then = reason === null || reason === action || reason.startsWith("action:") ? null : reason;
+  return known ?? then;
 }
 
 export const ACTION_NAME_MAX = 150;
@@ -234,7 +306,7 @@ export function parseAdjust(
   return { ok: true, amount, reason };
 }
 
-/** The address of a page of the history, filtered by `type` (`null`: all). The first page carries no `page`. */
+/** The address of a page of the history, filtered by `type` (`null`: everything but what was only kept apart). The first page carries no `page`. */
 export function historyHref(type: string | null, page: number): string {
   const params = new URLSearchParams();
   if (type !== null) params.set("type", type);

@@ -118,7 +118,9 @@ export async function ChatPage({
               }
             : null
         }
-        available={wallet?.ok === true ? wallet.value.available : null}
+        available={
+          wallet?.ok === true && wallet.value.paidByAgency === null ? wallet.value.available : null
+        }
         total={wallet?.ok === true ? wallet.value.total : null}
         feedback={options?.ok === true ? options.value : null}
         canDecide={can(context, "ai.update")}

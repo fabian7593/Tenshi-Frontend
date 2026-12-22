@@ -45,10 +45,20 @@ export const quoteAction = (quote: Pick<ChangeQuote, "chargeNow">): QuoteAction 
   quote.chargeNow > 0 ? "pay" : "confirm";
 
 /** The text key of the first sentence of the dialog: what the change does and when. */
-export type QuoteSummary = "upgradeNow" | "upgradeTrial" | "downgradeAtEnd" | "downgradeNow";
+export type QuoteSummary =
+  "upgradeNow" | "upgradeTrial" | "downgradeAtEnd" | "downgradeNow" | "periodAtEnd" | "periodNow";
 
-export function summaryOf(quote: Pick<ChangeQuote, "kind" | "applies" | "inTrial">): QuoteSummary {
+/**
+ * [currentPlanCode] is the plan the company has now: the same plan at another price (monthly to yearly) only changes the
+ * billing period, which is neither going up nor going down for the person who pays.
+ */
+export function summaryOf(
+  quote: Pick<ChangeQuote, "kind" | "applies" | "inTrial"> & { toPlanCode?: string | null },
+  currentPlanCode: string | null = null,
+): QuoteSummary {
   if (quote.inTrial) return "upgradeTrial";
+  if (currentPlanCode !== null && quote.toPlanCode === currentPlanCode)
+    return quote.applies === "period_end" ? "periodAtEnd" : "periodNow";
   if (quote.kind === "upgrade") return "upgradeNow";
   return quote.applies === "period_end" ? "downgradeAtEnd" : "downgradeNow";
 }

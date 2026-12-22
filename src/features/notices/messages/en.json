@@ -28,7 +28,7 @@
     },
     "lowCredits": {
       "title": "You are running low on credits",
-      "body": "You have less than 10% of your last pack left. Buy more so your work does not stop."
+      "body": "{left} of {total} are left. Buy more so your work does not stop."
     },
     "paymentApproved": {
       "title": "Your payment was approved",
@@ -60,7 +60,10 @@
         "title": "Your plan does not include this",
         "body": "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",
         "askOwner": "You reached a limit of your plan, or this feature is not in it. Ask the owner or an admin of the company to change the plan.",
-        "action": "Change plan"
+        "action": "Change plan",
+        "limit": "Your plan allows {limit, number} {name} and you already use {used, number}.",
+        "more": "Change plan to continue.",
+        "askOwnerLimit": "Ask the owner or an admin of the company to change the plan."
       },
       "wait": {
         "title": "You reached a limit for now",
@@ -78,7 +81,15 @@
         "askOwner": "Ask the owner or an admin of the company to raise it.",
         "action": "Change the caps",
         "bar": "AI credits used this month"
+      },
+      "agency": {
+        "title": "There are no credits left",
+        "body": "{agency} pays the credits of this space. Ask them to add more."
       }
+    },
+    "noCredits": {
+      "title": "You have no credits left",
+      "body": "The AI stops until more come in. Buy a pack to go on."
     }
   }
 }

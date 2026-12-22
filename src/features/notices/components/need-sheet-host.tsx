@@ -43,6 +43,8 @@ export function NeedSheetHost({
   seatOffer: ReactNode;
 }) {
   const t = useTranslations("notices.need");
+  // The words of the metrics of the plan, the same ones its cards and usage bars use
+  const metrics = useTranslations("billing.card.metrics");
   const format = useFormatter();
   const locale = useLocale();
   const pathname = usePathname();
@@ -93,7 +95,17 @@ export function NeedSheetHost({
   let title = "";
   let body = "";
   let action: { href: string; label: string } | null = null;
-  if (need?.kind === "credits") {
+  if (need?.kind === "credits" && need.agency !== undefined) {
+    // The agency pays the credits of this space: nobody here buys any
+    title = t("agency.title");
+    body = joinSentences(
+      [
+        need.cost === null ? null : t("action.bodyNoBalance", { cost: need.cost }),
+        t("agency.body", { agency: need.agency }),
+      ].filter((part) => part !== null),
+      locale,
+    );
+  } else if (need?.kind === "credits") {
     if (need.cost === null) {
       title = t("credits.title");
       body = canBuyCredits ? t("credits.body") : t("credits.askOwner");
@@ -111,7 +123,22 @@ export function NeedSheetHost({
     body = t("seats.body");
   } else if (need?.kind === "upgrade") {
     title = t("upgrade.title");
-    body = canChangePlan ? t("upgrade.body") : t("upgrade.askOwner");
+    const metric = need.metric;
+    if (
+      metric !== null &&
+      need.limit !== undefined &&
+      need.used !== undefined &&
+      metrics.has(metric)
+    ) {
+      // Which limit and how much: "Your plan allows 3 client workspaces and you already use 3."
+      body = joinSentences(
+        [
+          t("upgrade.limit", { name: metrics(metric), limit: need.limit, used: need.used }),
+          canChangePlan ? t("upgrade.more") : t("upgrade.askOwnerLimit"),
+        ],
+        locale,
+      );
+    } else body = canChangePlan ? t("upgrade.body") : t("upgrade.askOwner");
     action = canChangePlan ? { href: "/billing/plans", label: t("upgrade.action") } : null;
   } else if (need?.kind === "cap") {
     title = t("cap.title");

@@ -51,7 +51,7 @@ export function UsageBars({
         {metrics.map((metric) => {
           const level = levelOf(metric);
           const percent = percentOf(metric);
-          const name = metricName(metric.metric, metric.period);
+          const name = metricName(metric.metric, metric.period, metric.name);
           return (
             <li
               key={metric.metric}

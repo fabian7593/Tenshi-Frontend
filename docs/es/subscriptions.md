@@ -123,6 +123,10 @@ vuelve a cobrar, así que el checkout no dice quién lo renueva (tampoco en un [
 Una baja espera, así que se puede deshacer. Mientras espera, la pestaña Plan muestra «Cambia a Pro el 27 de diciembre de
 2026» con el botón **Deshacer el cambio**. Pasado el día en que se aplicó, ya es un cambio normal.
 
+El mismo plan a otro precio (Pro por mes a Pro por año) cambia el periodo de pago, no el plan: el diálogo se llama
+**Cambiar el periodo de pago de Pro** y dice «El periodo de pago nuevo empieza cuando termine el que ya pagaste. Hasta
+entonces no cambia nada.», y mientras espera la pestaña Plan dice «Desde el 21 de enero de 2027 pagas 70 US$ por Pro.»
+
 ### Bajar solo si cabe
 
 Un plan de pago más chico solo se puede elegir cuando lo que la empresa tiene hoy cabe en él. Antes de mostrar las

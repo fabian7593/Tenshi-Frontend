@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "Muda para {plan} em {date}.",
+        "period": "A partir de {date} você paga {amount} pelo {plan}.",
         "undo": "Desfazer a mudança",
         "undone": "A mudança de plano foi desfeita.",
         "paidAlready": "O próximo período já foi pago pelo preço do novo plano, então esta mudança não pode ser desfeita."
@@ -449,6 +450,9 @@
       "upgradeTrial": "Você está no teste grátis, então a mudança é feita agora e nada é cobrado.",
       "downgradeAtEnd": "O downgrade acontece no fim do período que você já pagou. Até lá você mantém seu plano atual.",
       "downgradeNow": "O downgrade é feito agora.",
+      "titlePeriod": "Mudar o período de cobrança do {name}",
+      "periodAtEnd": "O novo período de cobrança começa quando terminar o que você já pagou. Até lá nada muda.",
+      "periodNow": "O novo período de cobrança começa hoje.",
       "chargeNow": "Cobrado agora",
       "credit": "Crédito pelo tempo que você não usou",
       "applies": "Vale a partir de",
@@ -666,7 +670,11 @@
         "members": "pessoas",
         "client_workspaces": "espaços de clientes",
         "exports_per_month": "exportações",
-        "rag": { "documents": "arquivos nas suas fontes", "storage_mb": "MB de arquivos" }
+        "rag": {
+          "documents": "arquivos nas suas fontes",
+          "storage_mb": "MB de arquivos"
+        },
+        "customer_chat_conversations_per_month": "conversas no chat do seu site"
       },
       "features": {
         "branding": "Seu logo e suas cores",
@@ -679,10 +687,19 @@
         "ai_search": "Busca por significado",
         "ai_share": "Conversas compartilhadas com sua empresa",
         "webhooks": "Avisos automáticos para suas outras ferramentas (webhooks)",
-        "customer_chat": "Um chat para seus clientes no seu site"
+        "customer_chat": "Um chat para seus clientes no seu site",
+        "ai_tasks": "Tarefas que a IA faz a partir de um cartão",
+        "ai_web": "Respostas da IA com a web",
+        "ai_reports": "Relatórios que você pede com suas palavras",
+        "ai_instructions": "Suas próprias instruções para a IA"
       },
       "saving": "Economize {percent}% · {price} por mês",
-      "savingPerson": "Economize {percent}% · {price} por pessoa por mês"
+      "savingPerson": "Economize {percent}% · {price} por pessoa por mês",
+      "limitOf": {
+        "uploads": {
+          "max_file_mb": "Arquivos de até {amount} MB"
+        }
+      }
     },
     "plans": {
       "title": "Planos",
@@ -726,7 +743,7 @@
     "editor": {
       "newTitle": "Novo plano",
       "newBody": "Dê um nome, defina o que ele inclui e, se quiser, o primeiro preço. Você vê o cartão como os visitantes verão.",
-      "editBody": "Código: {code}",
+      "editBody": "O que você mudar também vale para quem já tem este plano.",
       "archivedBody": "Este plano está arquivado: não é mais vendido e não aceita novos preços.",
       "readOnly": "Você pode ver este plano, mas não alterá-lo.",
       "created": "Plano criado",
@@ -748,18 +765,18 @@
         "title": "Informações básicas",
         "name": "Nome",
         "code": "Código",
-        "codeHint": "Letras minúsculas, dígitos, - ou _. Nunca muda depois que o plano é criado.",
+        "codeHint": "Sai do nome; não precisa mudar. Depois de criar o plano, não muda mais.",
         "codeFixed": "O código nunca muda: assinaturas e pagamentos o guardam.",
         "description": "Descrição",
         "public": "Aparece na página de preços",
         "publicHint": "Um plano que não aparece ainda pode ser dado manualmente ou acessado pelo código.",
         "default": "O plano com que todos começam",
-        "defaultHint": "Quem não tem assinatura usa este plano. Só um plano é o padrão."
+        "defaultHint": "Quem não tem assinatura usa este plano. Só um plano é o padrão.",
+        "technical": "Detalhes técnicos"
       },
       "limits": {
         "title": "Limites",
         "body": "Quanto o plano permite de cada coisa.",
-        "empty": "Sem outros limites.",
         "name": "O que é limitado",
         "amount": "Limite",
         "period": "Por",
@@ -769,28 +786,57 @@
           "month": "Mês",
           "lifetime": "No total"
         },
-        "remove": "Remover limite",
-        "add": "Adicionar outro limite",
         "members": "Pessoas por empresa",
         "membersHint": "Vazio: sem máximo.",
         "clientWorkspaces": "Espaços de clientes",
-        "clientWorkspacesHint": "Vazio: não é um plano para agências."
+        "clientWorkspacesHint": "Vazio: não é um plano para agências.",
+        "named": {
+          "day": "{name} por dia",
+          "week": "{name} por semana",
+          "month": "{name} por mês",
+          "lifetime": "{name}"
+        },
+        "whenEmpty": {
+          "unlimited": "Vazio: sem limite.",
+          "none": "Vazio: o plano não inclui.",
+          "default": "Vazio: {value}, o valor normal do app."
+        },
+        "off": "Seu app está com isso desligado agora: não muda nada até ser ligado.",
+        "more": "Mais limites",
+        "own": {
+          "title": "Do seu app",
+          "kept": "Limites que este plano já tinha. Só quem programa seu app sabe o que cada um faz.",
+          "add": "Adicionar um limite do seu app que não está na lista",
+          "body": "Só se quem programa seu app pediu: essa pessoa informa o nome.",
+          "button": "Adicionar o limite",
+          "amountMissing": "Diga também quantos."
+        },
+        "removeNamed": "Remover {name}"
       },
       "features": {
         "title": "Recursos",
-        "body": "O que o plano libera. Cada um é um nome que seu app verifica.",
-        "hint": "Digite um nome e pressione Enter, por exemplo priority_matching.",
-        "placeholder": "Adicionar um recurso",
-        "remove": "Remover {name}"
+        "body": "O que quem paga este plano pode usar. Ligue o que ele inclui.",
+        "off": "Seu app está com isso desligado agora: não muda nada até ser ligado.",
+        "own": {
+          "title": "Do seu app",
+          "unknown": "Só quem programa seu app sabe o que ela libera.",
+          "add": "Adicionar uma função do seu app que não está na lista",
+          "body": "Só se quem programa seu app pediu: essa pessoa informa o nome.",
+          "name": "Nome da função",
+          "button": "Adicionar a função",
+          "wrong": "Escreva como informaram: começa com uma letra, sem espaços nem acentos."
+        }
       },
       "credits": {
         "title": "Outros créditos",
         "body": "Só se seu app vende outra coisa por créditos, por exemplo SMS. Os da IA estão na seção acima.",
-        "empty": "Nenhum: quase nenhum plano precisa.",
         "type": "Tipo de crédito",
-        "amount": "Créditos",
-        "remove": "Remover créditos",
-        "add": "Adicionar créditos"
+        "noneHint": "Vazio: o plano não os dá.",
+        "own": {
+          "add": "Seu app vende outra coisa por créditos",
+          "body": "Quem programa seu app informa o nome do crédito.",
+          "button": "Adicionar este tipo de crédito"
+        }
       },
       "ai": {
         "title": "Inteligência artificial",
@@ -813,14 +859,22 @@
           "agents": "Agentes",
           "complete": "Completar com IA",
           "search": "Busca por significado",
-          "share": "Compartilhar conversas"
+          "share": "Compartilhar conversas",
+          "tasks": "Tarefas com cartões",
+          "web": "Respostas com a web",
+          "reports": "Relatórios pedidos com palavras",
+          "instructions": "Suas próprias instruções para a IA"
         },
         "pieceHint": {
           "attachments": "Anexar arquivos a uma conversa para que a IA os leia.",
           "agents": "Agentes que trabalham sozinhos e pedem permissão para o que é importante.",
           "complete": "O botão que preenche um formulário a partir de uma descrição curta.",
           "search": "Ctrl+K encontra o que você quer dizer, não só as palavras exatas.",
-          "share": "Compartilhar uma conversa com a empresa, somente leitura."
+          "share": "Compartilhar uma conversa com a empresa, somente leitura.",
+          "tasks": "A pessoa preenche um cartão e a IA entrega o trabalho pronto.",
+          "web": "O chat pesquisa na internet e diz de onde vem cada coisa.",
+          "reports": "Perguntar sobre os dados com suas palavras e receber um gráfico ou uma tabela.",
+          "instructions": "A empresa e cada pessoa escrevem como querem que a IA responda."
         },
         "risk": {
           "title": "Este plano pode dar prejuízo?",
@@ -903,7 +957,7 @@
         "person": "Por pessoa",
         "personHint": "A empresa escolhe quantas pessoas e paga por cada uma.",
         "offLifetime": "Não com um pagamento único: não há outra cobrança em que somar pessoas.",
-        "offSeats": "Os assentos estão desligados neste app. Ligue-os no backend (TENANCY.SEATS) para cobrar por pessoa.",
+        "offSeats": "Cobrar por pessoa está desligado neste app. Quem administra o app liga isso nas configurações dele.",
         "exampleCompany": "Com {people} pessoas ou com 100, a empresa paga {price}.",
         "examplePerson": "{people} pessoas pagam {price}.",
         "agency": "Cada cliente da agência também poderá ter essa quantidade de pessoas. Para agências, convém um preço por empresa.",
@@ -1004,8 +1058,8 @@
       "filters": {
         "from": "De",
         "to": "Até",
-        "account": "Conta",
-        "accountPlaceholder": "Id da conta"
+        "payer": "Quem pagou",
+        "payerPlaceholder": "Nome, e-mail ou empresa"
       },
       "flows": {
         "direct": "No app",
@@ -1128,8 +1182,17 @@
       },
       "events": {
         "title": "Eventos do provedor",
-        "none": "O provedor não enviou nada sobre este pagamento."
-      }
+        "none": "O provedor não enviou nada sobre este pagamento.",
+        "technical": "Detalhes técnicos",
+        "status": {
+          "received": "Recebido, ainda não aplicado",
+          "processed": "Aplicado",
+          "ignored": "Ignorado: não mudava nada",
+          "failed": "Falhou",
+          "other": "Outro"
+        }
+      },
+      "payerGone": "Conta excluída"
     },
     "platformCoupons": {
       "title": "Cupons",
@@ -1222,7 +1285,7 @@
           "percentHint": "Um número de 1 a 100.",
           "amount": "Valor do desconto",
           "currency": "Moeda",
-          "currencyHint": "Três letras, como BRL.",
+          "currencyHint": "A moeda dos preços com os quais ele funciona.",
           "duration": "Por quanto tempo",
           "durationHint": "Em quantas cobranças de uma assinatura ele se aplica.",
           "periods": "Número de cobranças"
@@ -1351,7 +1414,8 @@
       "paymentRef": "Pagamento {reference}",
       "methodCard": "Pago com {brand} •••• {last4}",
       "methodWallet": "Pago com {brand}",
-      "refundLine": "{amount} reembolsados em {date}"
+      "refundLine": "{amount} reembolsados em {date}",
+      "subtitle": "O recibo de cada pagamento, para a sua contabilidade."
     },
     "details": {
       "metaTitle": "Dados de cobrança",
@@ -1367,11 +1431,11 @@
         "city": "Cidade",
         "state": "Estado",
         "postal_code": "CEP",
-        "country": "País (2 letras)",
+        "country": "País",
         "email": "E-mail para os recibos"
       },
       "hints": {
-        "country": "Por exemplo BR, PT ou US.",
+        "country": "O país do endereço dos seus recibos.",
         "tax_id": "O CNPJ da empresa ou o seu CPF."
       },
       "problem": {
@@ -1382,7 +1446,10 @@
       "save": "Salvar dados",
       "saved": "Dados de cobrança salvos.",
       "note": "Deixe um campo vazio para removê-lo.",
-      "readOnly": "Só o proprietário ou um administrador da empresa pode mudar estes dados."
+      "readOnly": "Só o proprietário ou um administrador da empresa pode mudar estes dados.",
+      "noCountry": "Sem país",
+      "countrySearch": "Busque um país",
+      "countryNone": "Nenhum país tem esse nome."
     },
     "methods": {
       "metaTitle": "Formas de pagamento",
@@ -1495,7 +1562,7 @@
           "text": "Quando a contagem recomeça: a cada dia, semana ou mês. “No total” não recomeça."
         },
         "features": {
-          "text": "Uma parte do seu app que só os planos com este nome abrem. Os outros a veem com a oferta de mudar de plano. É o nome que seu código consulta.",
+          "text": "O nome que quem programa seu app deu a uma parte dele. Só os planos que o têm abrem essa parte; os outros a veem com a oferta de mudar de plano.",
           "example": "priority_support"
         },
         "creditType": {
@@ -1548,6 +1615,19 @@
         },
         "share": {
           "text": "O resto da empresa lê a conversa, com as respostas. Não escreve nela: para continuar, cada um faz uma cópia."
+        },
+        "tasks": {
+          "text": "Cartões prontos para trabalhos que se repetem, como responder a um cliente ou fazer um resumo. Cada um pede poucos dados e mostra os créditos que vai gastar."
+        },
+        "web": {
+          "text": "A pessoa liga no chat quando pergunta sobre algo recente. Cada resposta lista as páginas usadas. Gasta mais créditos que uma pergunta normal."
+        },
+        "reports": {
+          "text": "Só sobre os dados que a pessoa já pode ver. O resultado pode ser salvo e aberto de novo.",
+          "example": "“Vendas por mês deste ano”"
+        },
+        "instructions": {
+          "text": "Por exemplo o tom, as palavras do negócio ou o que a IA nunca deve prometer. Valem em cada pergunta."
         }
       },
       "price": {
@@ -1620,6 +1700,121 @@
         "expires": {
           "text": "O último dia em que alguém pode usar. Quem já usou mantém o desconto."
         }
+      },
+      "details": {
+        "legal_name": {
+          "text": "O nome da empresa ou da pessoa, como deve aparecer nos recibos.",
+          "example": "Estúdio Acme Ltda."
+        },
+        "tax_id": {
+          "text": "O número fiscal da empresa ou o seu, se o seu país exigir nos recibos.",
+          "example": "12.345.678/0001-90"
+        },
+        "email": {
+          "text": "Para onde os recibos são enviados. Pode ser outro e-mail além do da sua conta.",
+          "example": "faturas@exemplo.com"
+        },
+        "address_line1": {
+          "text": "Rua e número, como nos seus registros fiscais.",
+          "example": "Avenida Central, 123"
+        },
+        "address_line2": {
+          "text": "Prédio, andar ou sala, se houver.",
+          "example": "Sala 4"
+        },
+        "city": {
+          "text": "A cidade do endereço.",
+          "example": "São Paulo"
+        },
+        "state": {
+          "text": "O estado, a província ou a região, se o seu país usar.",
+          "example": "São Paulo"
+        },
+        "postal_code": {
+          "text": "O código postal do endereço.",
+          "example": "01001-000"
+        },
+        "country": {
+          "text": "O país do endereço. Busque pelo nome.",
+          "example": "Brasil"
+        }
+      },
+      "admin": {
+        "people": {
+          "text": "Quantas pessoas da empresa podem usar o plano que você dá. Vazio: o limite do plano.",
+          "example": "10"
+        },
+        "plan": {
+          "text": "O plano que a empresa recebe. É dado sem pagamento."
+        },
+        "day": {
+          "text": "O último dia do período. Precisa ser no futuro; a próxima cobrança passa para esse dia."
+        },
+        "target": {
+          "text": "A empresa que recebe o plano. Digite duas letras do nome para encontrá-la.",
+          "example": "Acme"
+        },
+        "targetUser": {
+          "text": "A pessoa que recebe o plano. Digite duas letras do nome ou do e-mail.",
+          "example": "ana@exemplo.com"
+        },
+        "length": {
+          "text": "Quanto tempo dura o plano que você dá: para sempre, até um dia ou um período."
+        },
+        "until": {
+          "text": "O último dia do plano que você dá. Precisa ser no futuro."
+        }
+      },
+      "payment": {
+        "approveNote": {
+          "text": "Para o registro da plataforma, por exemplo quem conferiu a transferência. O cliente não vê.",
+          "example": "Conferido no banco na segunda-feira"
+        },
+        "rejectReason": {
+          "text": "O cliente lê isso: diga o que corrigir para pagar de novo.",
+          "example": "O valor não corresponde ao preço."
+        }
+      },
+      "refund": {
+        "mode": {
+          "text": "Tudo o que resta do pagamento ou só uma parte. Com um reembolso parcial o pagamento continua valendo."
+        },
+        "amount": {
+          "text": "O dinheiro que volta para o cliente, no máximo o que resta.",
+          "example": "5,00"
+        },
+        "reason": {
+          "text": "Por que o dinheiro é devolvido. Fica no registro e o provedor pode mostrar ao cliente.",
+          "example": "Cobrado duas vezes"
+        },
+        "confirm": {
+          "text": "O dinheiro devolvido não pode ser cobrado de novo: digitar o valor evita um clique por engano."
+        },
+        "what": {
+          "text": "O que o painel do provedor diz sobre este reembolso. Confira lá antes de escolher."
+        },
+        "note": {
+          "text": "Para o registro da plataforma. O cliente não vê.",
+          "example": "Confirmado no painel do provedor"
+        }
+      },
+      "subscription": {
+        "people": {
+          "text": "Quantas pessoas da sua empresa usam o app. O preço é por pessoa, em cada cobrança.",
+          "example": "5"
+        },
+        "reason": {
+          "text": "Opcional: ajuda a melhorar o app. Não muda nada do cancelamento."
+        },
+        "comment": {
+          "text": "Opcional: qualquer outra coisa que você queira contar."
+        }
+      },
+      "checkout": {
+        "coupon": {
+          "text": "O código que você recebeu para um desconto. Maiúsculas não importam.",
+          "example": "BEMVINDO10"
+        }
       }
     },
     "terms": {
@@ -1633,6 +1828,10 @@
       "wrong": "Um número inteiro de 1 a 90.",
       "create": "Colocar o desconto à venda",
       "created": "O desconto está à venda."
+    },
+    "currencyPicker": {
+      "search": "Busque uma moeda",
+      "none": "Nenhuma moeda tem esse nome."
     }
   }
 }

@@ -298,7 +298,7 @@ nothing and the addresses answer 404):
 | ------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Payments**        | `/billing/payments`, `/billing/payments/:id` | Every payment with its state; search by reference and filter by state. The detail has the lines, the failure reason, **Continue to the payment page** or **Cancel** while it waits, and the transfer panel |
 | **Receipts**        | `/billing/receipts`, `/billing/receipts/:id` | The newest 100 receipts (the backend does not filter them); the detail has the lines, the discount and the credit, and **Download PDF** (streamed by the web, no key in the browser)                       |
-| **Billing details** | `/billing/details`                           | Legal name, tax ID and address that go on the **next** receipts. A receipt already issued never changes. Only the owner or an admin edits; the others read                                                 |
+| **Billing details** | `/billing/details`                           | Legal name, tax ID and address that go on the **next** receipts (the country is chosen by its name). A receipt already issued never changes. Only the owner or an admin edits; the others read             |
 
 The state of a payment is always the backend's: a payment is **Paid** only when it says `succeeded`.
 

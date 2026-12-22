@@ -7,15 +7,16 @@ import { DatePicker, Input } from "@/components/ui";
 import { buildTableHref, withChange, type TableSpec, type TableState } from "@/lib/table";
 
 /**
- * The filters of the list of payments that are not a short list of choices: the first and the last day, and the account
- * that paid (its id, as the backend knows it). They only write the address, like the rest of the table; the backend
- * filters. The days are whole days: the first one from its start, the last one to its end.
+ * The filters of the list of payments that are not a short list of choices: the first and the last day, and who paid (a
+ * part of the name or the email of the person, or of the name of the company: nobody types an id). They only write the
+ * address, like the rest of the table; the backend filters. The days are whole days: the first one from its start, the
+ * last one to its end.
  */
 export function AdminPaymentsFilters({ state, spec }: { state: TableState; spec: TableSpec }) {
   const t = useTranslations("billing.platformPayments.filters");
   const router = useRouter();
   const pathname = usePathname();
-  const [account, setAccount] = useState(state.filters.user_id ?? "");
+  const [payer, setPayer] = useState(state.filters.payer ?? "");
 
   const apply = (name: string, value: string) => {
     const kept = Object.entries(state.filters).filter(([key]) => key !== name);
@@ -44,21 +45,22 @@ export function AdminPaymentsFilters({ state, spec }: { state: TableState; spec:
         className="h-10 w-[150px]"
       />
       <Input
-        aria-label={t("account")}
-        placeholder={t("accountPlaceholder")}
-        value={account}
+        type="search"
+        aria-label={t("payer")}
+        placeholder={t("payerPlaceholder")}
+        value={payer}
         maxLength={100}
         autoComplete="off"
         spellCheck={false}
-        className="h-10 w-[200px]"
+        className="h-10 w-[220px]"
         onChange={(event) => {
-          setAccount(event.target.value);
+          setPayer(event.target.value);
         }}
         onBlur={() => {
-          if (account.trim() !== (state.filters.user_id ?? "")) apply("user_id", account);
+          if (payer.trim() !== (state.filters.payer ?? "")) apply("payer", payer);
         }}
         onKeyDown={(event) => {
-          if (event.key === "Enter") apply("user_id", account);
+          if (event.key === "Enter") apply("payer", payer);
         }}
       />
     </div>

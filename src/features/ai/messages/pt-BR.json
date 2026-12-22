@@ -12,7 +12,8 @@
     "page": {
       "title": "IA",
       "body": "Quanta IA a empresa pode usar por mês e o que acontece quando os créditos acabam.",
-      "capsOff": "Os tetos mensais estão desligados nesta plataforma: a empresa gasta seus créditos sem teto."
+      "capsOff": "Os tetos mensais estão desligados nesta plataforma: a empresa gasta seus créditos sem teto.",
+      "agencyPays": "{agency} paga os créditos de IA deste espaço. Os limites e as compras são gerenciados na agência."
     },
     "caps": {
       "save": "Salvar",

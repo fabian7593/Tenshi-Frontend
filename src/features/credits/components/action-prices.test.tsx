@@ -53,7 +53,8 @@ describe("the prices of the actions in the platform", () => {
     );
     const paid = screen.getByTestId("price-row-product_description");
     expect(paid).toHaveTextContent("Write a product description");
-    expect(paid).toHaveTextContent("product_description");
+    // The code of the app is not on the list: it is folded in the dialog, for whoever writes that code
+    expect(paid).not.toHaveTextContent("product_description");
     expect(within(paid).getByText("5")).toBeInTheDocument();
     expect(within(paid).getByText("Charges")).toBeInTheDocument();
     expect(within(screen.getByTestId("price-row-share_link")).getByText("Free")).toBeVisible();
@@ -200,17 +201,17 @@ describe("what the person sees of the prices", () => {
     expect(screen.getByTestId("action-price-product_description")).toHaveTextContent("5クレジット");
   });
 
-  it("the history names the action, or says its code when it has no price today", () => {
+  it("the history says in words what each movement was for, never a code", () => {
     const row = (patch: Partial<LedgerRow>): LedgerRow => ({
       id: 1,
       type: "consume",
       amount: -5,
       balanceAfter: 10,
-      reservedAfter: 0,
       availableAfter: 10,
       reason: null,
       reference: null,
       action: null,
+      usedBy: null,
       createdAt: "2026-12-09T10:00:00Z",
       payment: null,
       ...patch,
@@ -227,21 +228,58 @@ describe("what the person sees of the prices", () => {
         page={{
           rows: [
             row({ id: 1, action: "product_description", reason: "product_description" }),
-            row({ id: 2, action: "old_report" }),
-            row({ id: 3, reason: "Starter pack" }),
-            row({ id: 4 }),
+            row({ id: 2, action: "old_report", reason: "Weekly report" }),
+            row({ id: 3, action: "old_report", reason: "action:old_report" }),
+            row({ id: 4, reason: "chat ollama/qwen2.5:7b-instruct", usedBy: "Café Norte" }),
+            row({ id: 5, type: "grant", amount: 100, reason: "plan pro (month 2)" }),
+            row({ id: 6, type: "purchase", amount: 100, reason: "pack 3" }),
+            row({ id: 7, type: "adjust", amount: 20, reason: "Sorry for the wait" }),
           ],
-          total: 4,
+          total: 6,
           page: 1,
           size: 10,
         }}
       />,
     );
-    const [named, coded, plain] = screen.getAllByTestId("history-row");
-    expect(named).toHaveTextContent("Write a product description");
-    expect(named).not.toHaveTextContent("product_description");
-    expect(coded).toHaveTextContent("old_report");
-    expect(plain).toHaveTextContent("Starter pack");
+    expect(screen.getAllByTestId("history-use").map((cell) => cell.textContent)).toEqual([
+      "Write a product description",
+      "Weekly report",
+      "Action of the app",
+      "Chat with the AI · Café Norte",
+      "Credits of the plan",
+      "Pack of credits",
+      "Sorry for the wait",
+    ]);
+  });
+
+  it("a client whose agency pays sees what it used, without what was paid nor what is left", () => {
+    const used: LedgerRow = {
+      id: 1,
+      type: "consume",
+      amount: -5,
+      balanceAfter: null,
+      availableAfter: null,
+      reason: "chat ollama/qwen2.5:7b-instruct",
+      reference: null,
+      action: null,
+      usedBy: null,
+      createdAt: "2026-12-09T10:00:00Z",
+      payment: null,
+    };
+    renderIntl(
+      <HistoryList type={null} clientUse page={{ rows: [used], total: 1, page: 1, size: 10 }} />,
+    );
+    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
+      "Date",
+      "Type",
+      "Credits",
+      "Detail",
+    ]);
+    expect(screen.queryByTestId("history-chip-all")).toBeNull();
+    fireEvent.click(screen.getByTestId("history-row"));
+    const detail = screen.getByTestId("history-detail");
+    expect(detail).toHaveTextContent("Chat with the AI");
+    expect(detail).not.toHaveTextContent("Balance after");
   });
 
   it("a purchase says what it cost, and its detail opens with the receipt to download", () => {
@@ -250,11 +288,11 @@ describe("what the person sees of the prices", () => {
       type: "purchase",
       amount: 500,
       balanceAfter: 500,
-      reservedAfter: 0,
       availableAfter: 500,
       reason: "Starter pack",
       reference: "payment:31",
       action: null,
+      usedBy: null,
       createdAt: "2026-12-09T10:00:00Z",
       payment: {
         id: 31,

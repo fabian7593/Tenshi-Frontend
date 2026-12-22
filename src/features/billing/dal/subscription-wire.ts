@@ -246,6 +246,7 @@ export const usageWire = z.object({
   metrics: z.array(
     z.object({
       metric: z.string(),
+      name: z.string().nullish(),
       period: limitPeriodWire,
       limit: z.number().nullable(),
       used: z.number(),
@@ -258,6 +259,7 @@ export const usageWire = z.object({
 export function toUsage(wire: z.infer<typeof usageWire>): UsageMetric[] {
   return wire.metrics.map((item) => ({
     metric: item.metric,
+    ...(item.name === null || item.name === undefined ? {} : { name: item.name }),
     period: item.period,
     limit: item.limit,
     used: item.used,

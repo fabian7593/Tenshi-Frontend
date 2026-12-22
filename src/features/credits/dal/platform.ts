@@ -5,6 +5,7 @@ import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, HttpMethod, Output, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import type { ActionPriceAdminView, PackAdminView, RateView, WalletView } from "../rules";
+import type { RateOption } from "../rate-rules";
 import { packWire, priceWire, toPack, toPrice, toWallet } from "./wallet";
 
 /**
@@ -95,6 +96,24 @@ export async function listRates(session: SessionData): Promise<Result<RateView[]
   return result.ok ? ok(result.value.data.map(toRate)) : result;
 }
 
+const rateOptionsWire = z.object({
+  providers: z.array(
+    z.object({
+      provider: z.string(),
+      configured: z.boolean(),
+      models: z.array(z.object({ model: z.string(), configured: z.boolean() })),
+    }),
+  ),
+});
+
+/** `GET /ai_credit_rate/options`: the providers and models the editor of the rates offers (nobody types a code). */
+export async function listRateOptions(
+  session: SessionData,
+): Promise<Result<RateOption[], ApiError>> {
+  const result = await call(session, "GET", "/ai_credit_rate/options", envelope(rateOptionsWire));
+  return result.ok ? ok(result.value.data.providers) : result;
+}
+
 /** `POST /ai_credit_rate/add` (provider, model and the rates) or `PUT /ai_credit_rate/edit?id=` (the rates only). */
 export async function saveRate(
   session: SessionData,
@@ -171,6 +190,11 @@ export async function saveActionPrice(
 
 export type WalletOwnerType = "user" | "organization";
 
+/** The wallet of an owner in the console; `paidBy`: the agency whose credits this client space uses. */
+export interface AdminWalletView extends WalletView {
+  paidBy: { id: string; name: string } | null;
+}
+
 const walletWire = z.object({
   owner: z.object({
     type: z.enum(["user", "organization"]),
@@ -181,6 +205,7 @@ const walletWire = z.object({
   available: z.number().int(),
   total: z.number().int(),
   expiring_soon: z.array(z.object({ credits: z.number().int(), expires_at: z.string() })),
+  paid_by: z.object({ id: z.string(), name: z.string() }).nullish(),
 });
 
 /** `GET /credits/wallets/{type}/{id}` (`credits.read`): the wallet of any owner. */
@@ -188,14 +213,16 @@ export async function getWallet(
   session: SessionData,
   ownerType: WalletOwnerType,
   ownerId: string,
-): Promise<Result<WalletView, ApiError>> {
+): Promise<Result<AdminWalletView, ApiError>> {
   const result = await call(
     session,
     "GET",
     `/credits/wallets/${ownerType}/${encodeURIComponent(ownerId)}`,
     envelope(walletWire),
   );
-  return result.ok ? ok(toWallet(result.value.data)) : result;
+  return result.ok
+    ? ok({ ...toWallet(result.value.data), paidBy: result.value.data.paid_by ?? null })
+    : result;
 }
 
 const adjustWire = z.object({ credits: walletWire });

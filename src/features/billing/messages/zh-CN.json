@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "将于 {date} 更换为 {plan}。",
+        "period": "从{date}起，{plan}的费用为{amount}。",
         "undo": "撤销更改",
         "undone": "套餐更改已撤销。",
         "paidAlready": "下一个周期已按新套餐的价格付款，因此无法撤销此更改。"
@@ -449,6 +450,9 @@
       "upgradeTrial": "你正在免费试用，因此更改立即生效，不会扣款。",
       "downgradeAtEnd": "降级将在你已付费的周期结束时生效。在此之前，你将保留当前套餐。",
       "downgradeNow": "立即降级。",
+      "titlePeriod": "更改{name}的付费周期",
+      "periodAtEnd": "新的付费周期在你已付费的周期结束后开始。在此之前不会有任何变化。",
+      "periodNow": "新的付费周期从今天开始。",
       "chargeNow": "立即扣款",
       "credit": "未使用时间的抵扣",
       "applies": "生效时间",
@@ -666,7 +670,11 @@
         "members": "人员",
         "client_workspaces": "客户空间",
         "exports_per_month": "导出",
-        "rag": { "documents": "资料来源文件", "storage_mb": "MB 文件空间" }
+        "rag": {
+          "documents": "资料来源文件",
+          "storage_mb": "MB 文件空间"
+        },
+        "customer_chat_conversations_per_month": "次网站聊天对话"
       },
       "features": {
         "branding": "你的 Logo 和颜色",
@@ -679,10 +687,19 @@
         "ai_search": "按含义搜索",
         "ai_share": "与公司分享对话",
         "webhooks": "向你的其他工具发送事件（Webhook）",
-        "customer_chat": "在你的网站上为客户提供聊天"
+        "customer_chat": "在你的网站上为客户提供聊天",
+        "ai_tasks": "AI 根据卡片完成任务",
+        "ai_web": "AI 结合网络回答",
+        "ai_reports": "用自己的话请求报表",
+        "ai_instructions": "你自己的 AI 指示"
       },
       "saving": "节省 {percent}% · 每月 {price}",
-      "savingPerson": "节省 {percent}% · 每人每月 {price}"
+      "savingPerson": "节省 {percent}% · 每人每月 {price}",
+      "limitOf": {
+        "uploads": {
+          "max_file_mb": "单个文件最大 {amount} MB"
+        }
+      }
     },
     "plans": {
       "title": "套餐",
@@ -726,7 +743,7 @@
     "editor": {
       "newTitle": "新建套餐",
       "newBody": "为它命名，设置包含的内容，如有需要再设置第一个价格。你会看到与访客相同的卡片。",
-      "editBody": "代码：{code}",
+      "editBody": "你的更改也会对已使用此套餐的人生效。",
       "archivedBody": "此套餐已归档：不再销售，也不能添加新价格。",
       "readOnly": "你可以查看此套餐，但不能更改。",
       "created": "套餐已创建",
@@ -748,18 +765,18 @@
         "title": "基本信息",
         "name": "名称",
         "code": "代码",
-        "codeHint": "小写字母、数字、- 或 _。套餐创建后无法更改。",
+        "codeHint": "根据名称自动生成，无需修改。创建套餐后不再改变。",
         "codeFixed": "代码永远不会改变：订阅和付款会保留它。",
         "description": "描述",
         "public": "在价格页面显示",
         "publicHint": "未显示的套餐仍可手动授予，或通过代码访问。",
         "default": "所有人起始使用的套餐",
-        "defaultHint": "没有订阅的人使用此套餐。只能有一个默认套餐。"
+        "defaultHint": "没有订阅的人使用此套餐。只能有一个默认套餐。",
+        "technical": "技术细节"
       },
       "limits": {
         "title": "限额",
         "body": "套餐对每一项的允许数量。",
-        "empty": "没有其他限制。",
         "name": "限制对象",
         "amount": "限额",
         "period": "每",
@@ -769,28 +786,57 @@
           "month": "月",
           "lifetime": "总计"
         },
-        "remove": "移除限额",
-        "add": "添加其他限制",
         "members": "每家公司的人数",
         "membersHint": "留空：无上限。",
         "clientWorkspaces": "客户工作区",
-        "clientWorkspacesHint": "留空：不是代理商套餐。"
+        "clientWorkspacesHint": "留空：不是代理商套餐。",
+        "named": {
+          "day": "{name}（每天）",
+          "week": "{name}（每周）",
+          "month": "{name}（每月）",
+          "lifetime": "{name}"
+        },
+        "whenEmpty": {
+          "unlimited": "留空：无限制。",
+          "none": "留空：套餐不包含此项。",
+          "default": "留空：{value}，应用的常规值。"
+        },
+        "off": "你的应用目前已关闭此功能：开启之前不会有任何变化。",
+        "more": "更多限制",
+        "own": {
+          "title": "你的应用",
+          "kept": "此套餐原有的限制。只有开发你应用的人知道每一项的作用。",
+          "add": "添加列表中没有的应用限制",
+          "body": "仅在开发你应用的人要求时使用：由对方告诉你名称。",
+          "button": "添加限制",
+          "amountMissing": "请同时填写数量。"
+        },
+        "removeNamed": "移除{name}"
       },
       "features": {
         "title": "功能",
-        "body": "套餐解锁的功能。每一项都是你的应用会检查的名称。",
-        "hint": "输入名称并按 Enter，例如 priority_matching。",
-        "placeholder": "添加功能",
-        "remove": "移除 {name}"
+        "body": "付费使用此套餐的人可以使用的功能。开启套餐包含的项目。",
+        "off": "你的应用目前已关闭此功能：开启之前不会有任何变化。",
+        "own": {
+          "title": "你的应用",
+          "unknown": "只有开发你应用的人知道它会开启什么。",
+          "add": "添加列表中没有的应用功能",
+          "body": "仅在开发你应用的人要求时使用：由对方告诉你名称。",
+          "name": "功能名称",
+          "button": "添加功能",
+          "wrong": "请按对方提供的填写：以字母开头，不含空格。"
+        }
       },
       "credits": {
         "title": "其他积分",
         "body": "仅当应用按积分出售其他内容（如短信）时使用。AI 积分在上方部分。",
-        "empty": "无：大多数套餐不需要。",
         "type": "积分类型",
-        "amount": "积分",
-        "remove": "移除积分",
-        "add": "添加积分"
+        "noneHint": "留空：套餐不提供。",
+        "own": {
+          "add": "你的应用用积分出售其他内容",
+          "body": "积分名称由开发你应用的人提供。",
+          "button": "添加此类积分"
+        }
       },
       "ai": {
         "title": "人工智能",
@@ -813,14 +859,22 @@
           "agents": "智能体",
           "complete": "用 AI 填写",
           "search": "按含义搜索",
-          "share": "分享对话"
+          "share": "分享对话",
+          "tasks": "任务卡片",
+          "web": "来自网络的回答",
+          "reports": "用文字请求的报表",
+          "instructions": "自己的 AI 指示"
         },
         "pieceHint": {
           "attachments": "在对话中附加文件，让 AI 读取。",
           "agents": "自主工作、重要事项先征求同意的智能体。",
           "complete": "根据简短描述填写表单的按钮。",
           "search": "Ctrl+K 按你的意思查找，而不只是匹配原词。",
-          "share": "以只读方式与公司分享对话。"
+          "share": "以只读方式与公司分享对话。",
+          "tasks": "用户填写卡片，AI 交付完成的工作。",
+          "web": "聊天会搜索互联网并注明出处。",
+          "reports": "用自己的话询问数据，得到图表或表格。",
+          "instructions": "公司和每个人写下希望 AI 如何回答。"
         },
         "risk": {
           "title": "这个套餐会亏钱吗？",
@@ -903,7 +957,7 @@
         "person": "按人",
         "personHint": "公司选择人数，并为每个人付费。",
         "offLifetime": "一次付清的价格不能按人收费：之后没有新的扣款，无法再加人。",
-        "offSeats": "此应用已关闭席位。要按人收费，请在后端开启（TENANCY.SEATS）。",
+        "offSeats": "此应用已关闭按人收费。由应用的管理员在设置中开启。",
         "exampleCompany": "无论是 {people} 人还是 100 人，公司都支付 {price}。",
         "examplePerson": "{people} 人共支付 {price}。",
         "agency": "代理机构的每个客户也可以拥有同样多的人。对代理机构来说，按公司收费更合适。",
@@ -1004,8 +1058,8 @@
       "filters": {
         "from": "从",
         "to": "到",
-        "account": "账户",
-        "accountPlaceholder": "账户 ID"
+        "payer": "付款人",
+        "payerPlaceholder": "姓名、邮箱或公司"
       },
       "flows": {
         "direct": "应用内",
@@ -1128,8 +1182,17 @@
       },
       "events": {
         "title": "服务商事件",
-        "none": "服务商没有发送与此付款相关的任何内容。"
-      }
+        "none": "服务商没有发送与此付款相关的任何内容。",
+        "technical": "技术详情",
+        "status": {
+          "received": "已接收，尚未处理",
+          "processed": "已处理",
+          "ignored": "已忽略：没有改变任何内容",
+          "failed": "失败",
+          "other": "其他"
+        }
+      },
+      "payerGone": "已删除的账户"
     },
     "platformCoupons": {
       "title": "优惠券",
@@ -1222,7 +1285,7 @@
           "percentHint": "1 到 100 之间的数字。",
           "amount": "减免金额",
           "currency": "货币",
-          "currencyHint": "三个字母，例如 CNY。",
+          "currencyHint": "可使用此优惠券的价格所用的货币。",
           "duration": "适用时长",
           "durationHint": "适用于订阅的多少次扣款。",
           "periods": "扣款次数"
@@ -1351,7 +1414,8 @@
       "paymentRef": "付款 {reference}",
       "methodCard": "使用 {brand} •••• {last4} 支付",
       "methodWallet": "使用 {brand} 支付",
-      "refundLine": "已于 {date} 退款 {amount}"
+      "refundLine": "已于 {date} 退款 {amount}",
+      "subtitle": "每笔付款的收据，供你记账使用。"
     },
     "details": {
       "metaTitle": "账单信息",
@@ -1367,11 +1431,11 @@
         "city": "城市",
         "state": "省/州",
         "postal_code": "邮政编码",
-        "country": "国家或地区（2 个字母）",
+        "country": "国家",
         "email": "接收收据的邮箱"
       },
       "hints": {
-        "country": "例如 CN、SG 或 US。",
+        "country": "收据地址所在的国家。",
         "tax_id": "公司或个人的纳税识别号。"
       },
       "problem": {
@@ -1382,7 +1446,10 @@
       "save": "保存信息",
       "saved": "账单信息已保存。",
       "note": "留空即可移除该项。",
-      "readOnly": "只有公司的所有者或管理员可以更改这些信息。"
+      "readOnly": "只有公司的所有者或管理员可以更改这些信息。",
+      "noCountry": "未填写国家",
+      "countrySearch": "搜索国家",
+      "countryNone": "没有这个名称的国家。"
     },
     "methods": {
       "metaTitle": "支付方式",
@@ -1495,7 +1562,7 @@
           "text": "何时重新计数：每天、每周或每月。“总计”不会重新计数。"
         },
         "features": {
-          "text": "只有包含此名称的套餐才能使用的应用功能。其他套餐会看到更换套餐的提示。这是代码查询的名称。",
+          "text": "开发你应用的人为应用某一部分起的名称。只有包含它的套餐才能打开该部分；其他套餐会看到更换套餐的提示。",
           "example": "priority_support"
         },
         "creditType": {
@@ -1548,6 +1615,19 @@
         },
         "share": {
           "text": "公司其他成员可以阅读对话及其回答，但不能在其中写入。要继续，每个人需自己创建副本。"
+        },
+        "tasks": {
+          "text": "用于重复工作的现成卡片，例如回复客户或撰写摘要。每张卡片只需少量信息，并显示将消耗的积分。"
+        },
+        "web": {
+          "text": "当问题涉及近期内容时，用户可在聊天中开启。每个回答都会列出所用网页。比普通问题消耗更多积分。"
+        },
+        "reports": {
+          "text": "仅限用户已有权限查看的数据。结果可以保存并再次打开。",
+          "example": "“今年每月的销售额”"
+        },
+        "instructions": {
+          "text": "例如语气、业务用语，或 AI 绝不能承诺的内容。对每个问题都有效。"
         }
       },
       "price": {
@@ -1620,6 +1700,121 @@
         "expires": {
           "text": "可使用的最后一天。此前已使用的人保留折扣。"
         }
+      },
+      "details": {
+        "legal_name": {
+          "text": "收据上显示的公司或个人名称。",
+          "example": "示例工作室有限公司"
+        },
+        "tax_id": {
+          "text": "公司或你个人的税号（如果你所在国家要求在收据上注明）。",
+          "example": "91110000123456789X"
+        },
+        "email": {
+          "text": "收据发送到的邮箱，可以与登录邮箱不同。",
+          "example": "billing@example.com"
+        },
+        "address_line1": {
+          "text": "街道和门牌号，与税务登记一致。",
+          "example": "中山路 123 号"
+        },
+        "address_line2": {
+          "text": "楼宇、楼层或办公室（如有）。",
+          "example": "4 层"
+        },
+        "city": {
+          "text": "地址所在的城市。",
+          "example": "上海"
+        },
+        "state": {
+          "text": "州、省或地区（如果你所在国家使用）。",
+          "example": "上海市"
+        },
+        "postal_code": {
+          "text": "地址的邮政编码。",
+          "example": "200000"
+        },
+        "country": {
+          "text": "地址所在的国家，可按名称搜索。",
+          "example": "中国"
+        }
+      },
+      "admin": {
+        "people": {
+          "text": "公司中可以使用你赠送的方案的人数。留空则使用方案的上限。",
+          "example": "10"
+        },
+        "plan": {
+          "text": "公司获得的方案，无需付款。"
+        },
+        "day": {
+          "text": "本周期的最后一天，必须是将来的日期；下次扣款会移到那一天。"
+        },
+        "target": {
+          "text": "获得方案的公司。输入名称中的两个字来查找。",
+          "example": "Acme"
+        },
+        "targetUser": {
+          "text": "获得方案的人。输入姓名或邮箱中的两个字来查找。",
+          "example": "ana@example.com"
+        },
+        "length": {
+          "text": "赠送方案的期限：永久、到某一天或一个周期。"
+        },
+        "until": {
+          "text": "赠送方案的最后一天，必须是将来的日期。"
+        }
+      },
+      "payment": {
+        "approveNote": {
+          "text": "供平台记录，例如由谁核对了转账。客户看不到。",
+          "example": "周一已在银行核对"
+        },
+        "rejectReason": {
+          "text": "客户会看到这段文字，请说明需要修正什么才能重新付款。",
+          "example": "金额与价格不符。"
+        }
+      },
+      "refund": {
+        "mode": {
+          "text": "退还付款剩余的全部金额，或只退一部分。部分退款后该付款仍然有效。"
+        },
+        "amount": {
+          "text": "退还给客户的金额，最多为剩余金额。",
+          "example": "5.00"
+        },
+        "reason": {
+          "text": "退款的原因。会保留在记录中，提供商可能会向客户显示。",
+          "example": "重复扣款"
+        },
+        "confirm": {
+          "text": "已退还的钱不能再次收取：输入金额可以避免误点。"
+        },
+        "what": {
+          "text": "提供商后台关于这笔退款的显示内容。请先在那里核对再选择。"
+        },
+        "note": {
+          "text": "供平台记录。客户看不到。",
+          "example": "已在提供商后台确认"
+        }
+      },
+      "subscription": {
+        "people": {
+          "text": "你的公司中使用此应用的人数。价格按每人计算，每次扣款都会收取。",
+          "example": "5"
+        },
+        "reason": {
+          "text": "可选：有助于改进应用，不会改变取消的结果。"
+        },
+        "comment": {
+          "text": "可选：你还想告诉我们的任何内容。"
+        }
+      },
+      "checkout": {
+        "coupon": {
+          "text": "你获得的折扣码，大小写都可以。",
+          "example": "WELCOME10"
+        }
       }
     },
     "terms": {
@@ -1633,6 +1828,10 @@
       "wrong": "请输入 1 到 90 的整数。",
       "create": "上架折扣",
       "created": "折扣已上架。"
+    },
+    "currencyPicker": {
+      "search": "搜索货币",
+      "none": "没有这个名称的货币。"
     }
   }
 }

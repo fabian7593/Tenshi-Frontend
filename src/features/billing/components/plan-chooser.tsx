@@ -254,6 +254,7 @@ export function PlanChooser({
           priceId={changing.priceId}
           seats={changing.seats}
           planName={changing.name}
+          currentPlanCode={mine.plan?.code ?? null}
           onClose={() => {
             setChanging(null);
           }}

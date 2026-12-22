@@ -218,7 +218,10 @@ test.describe("my payments, receipts and billing details", () => {
     await signIn(page, USERS.client);
     await open(page, "/billing/details");
     await page.getByTestId("details-legal_name").fill("Acme Studio SA");
-    await page.getByTestId("details-country").fill("CR");
+    // The country is chosen by its name, never typed as a code
+    await page.getByRole("combobox", { name: "Country" }).click();
+    await page.getByPlaceholder("Search a country").fill("Costa");
+    await page.getByRole("option", { name: "Costa Rica" }).click();
     await page.getByTestId("details-save").click();
     await expect(page.getByText("Billing details saved.").first()).toBeVisible();
     await page.reload();

@@ -9,11 +9,22 @@ export interface FieldHelp {
 }
 
 /**
- * The (i) of the fields of the plans, the prices and the coupons: what it is, in one or two sentences, and an example
+ * The (i) of the fields of the plans, the prices, the coupons, the billing details, the payments and the dialogs of the
+ * platform: what it is, in one or two sentences, and an example
  * when it helps. The texts are `billing.help.<area>.<field>` of the messages.
  */
 export function useFieldHelp(
-  area: "plan" | "ai" | "price" | "coupon",
+  area:
+    | "plan"
+    | "ai"
+    | "price"
+    | "coupon"
+    | "details"
+    | "admin"
+    | "payment"
+    | "refund"
+    | "subscription"
+    | "checkout",
 ): (field: string, label: string) => FieldHelp {
   const t = useTranslations("billing.help");
   return (field, label) => {

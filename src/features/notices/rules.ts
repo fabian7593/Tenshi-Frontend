@@ -36,8 +36,8 @@ export interface NoticeInput {
   subscription: NoticeSubscription | null;
   /** `billing.renewal_notice_days` of the capabilities: how many days before the end the notice goes. */
   renewalNoticeDays: number;
-  /** The wallet (module credits on): what is available and the credits of the last pack bought (`null`: none). */
-  credits: { available: number; lastPackCredits: number | null } | null;
+  /** The wallet (module credits on): what is left, and whether it is little (the backend decides: 80 % used by default). */
+  credits: { available: number; total: number; low: boolean } | null;
   /** The latest payments of the person, newest first. */
   payments: readonly NoticePayment[];
   /** The company the person is in: the payment of another one is told there, not here. */
@@ -49,6 +49,7 @@ export const NOTICE_KINDS = [
   "payDue",
   "ending",
   "trialEnding",
+  "noCredits",
   "lowCredits",
   "paymentRejected",
   "paymentApproved",
@@ -66,6 +67,8 @@ export interface AppNotice {
   toPay?: true;
   /** The date the text says (ISO): the end of the grace days, of the period or of the trial. */
   date: string | null;
+  /** The credits that are left, for the notices of the credits. */
+  left?: { available: number; total: number };
 }
 
 /** Days before the end of a free trial when its notice goes. */
@@ -155,16 +158,17 @@ export function appNoticesOf(input: NoticeInput): AppNotice[] {
         date: subscription.trialEndsAt,
       });
   }
-  if (credits !== null && credits.lastPackCredits !== null && credits.lastPackCredits > 0) {
-    // Under 10 % of the last pack bought (an owner who never bought a pack has nothing to compare to)
-    if (credits.available * 100 < credits.lastPackCredits * 10)
-      notices.push({
-        id: "lowCredits",
-        kind: "lowCredits",
-        tone: "warning",
-        dismissible: true,
-        date: null,
-      });
+  // Who never had credits is not told that they ran out: the page of the credits says how to start
+  if (credits !== null && credits.low) {
+    const kind = credits.available <= 0 ? "noCredits" : "lowCredits";
+    notices.push({
+      id: kind,
+      kind,
+      tone: kind === "noCredits" ? "danger" : "warning",
+      dismissible: true,
+      date: null,
+      left: { available: credits.available, total: credits.total },
+    });
   }
   const decided = input.payments.find(
     (payment) =>
@@ -199,7 +203,7 @@ export function visibleNotice(
 /** The pages that already say it in full: the banner of that kind is not repeated there. */
 export function hiddenOn(kind: NoticeKind, pathname: string): boolean {
   const on = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  if (kind === "lowCredits") return on("/credits");
+  if (kind === "lowCredits" || kind === "noCredits") return on("/credits");
   if (kind === "paymentApproved" || kind === "paymentRejected") return on("/billing/payments");
   return on("/billing");
 }

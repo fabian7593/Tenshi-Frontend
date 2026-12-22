@@ -2,134 +2,24 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Badge, Button, ConfirmDialog, Dialog, EmptyState, Field, Input } from "@/components/ui";
-import { deleteRateAction, saveRateAction } from "../actions/platform";
+import { Badge, Button, ConfirmDialog, EmptyState } from "@/components/ui";
+import { deleteRateAction } from "../actions/platform";
 import { CREDIT_PERMISSIONS as P } from "../state";
+import type { RateOption } from "../rate-rules";
 import { isDefaultRate, type RateView } from "../rules";
+import { RateDialog } from "./rate-dialog";
 import { useCreditsAction } from "./use-credits-action";
-import { useFieldHelp } from "./use-field-help";
-import { useFirstField } from "./use-first-field";
-
-interface Draft {
-  provider: string;
-  model: string;
-  input: string;
-  output: string;
-  cached: string;
-}
-
-const blank: Draft = { provider: "", model: "", input: "", output: "", cached: "" };
-const draftOf = (rate: RateView): Draft => ({
-  provider: rate.provider,
-  model: rate.model,
-  input: String(rate.inputPerMillion),
-  output: String(rate.outputPerMillion),
-  cached: rate.cachedInputPerMillion === null ? "" : String(rate.cachedInputPerMillion),
-});
-
-function RateDialog({
-  rate,
-  onOpenChange,
-}: {
-  rate: RateView | null;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const t = useTranslations("credits.platform.rates.form");
-  const { run, pending, failure } = useCreditsAction();
-  const [draft, setDraft] = useState<Draft>(rate === null ? blank : draftOf(rate));
-  const editing = rate !== null;
-  const help = useFieldHelp("rate");
-  // The provider and the model of a rate that exists are fixed: the first field that can change is the input
-  const first = useFirstField();
-  const opensOn: keyof Draft = editing ? "input" : "provider";
-  const set = (patch: Partial<Draft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
-  const text = (
-    key: keyof Draft,
-    label: string,
-    hint?: string,
-    mode?: "numeric",
-    locked = false,
-  ) => (
-    <Field label={label} {...help(key, label)} hint={hint}>
-      {(control) => (
-        <Input
-          {...control}
-          ref={key === opensOn ? first : undefined}
-          value={draft[key]}
-          disabled={locked}
-          {...(mode === undefined ? {} : { inputMode: mode })}
-          onChange={(event) => {
-            set({ [key]: event.target.value });
-          }}
-        />
-      )}
-    </Field>
-  );
-  return (
-    <Dialog
-      open
-      onOpenChange={onOpenChange}
-      title={editing ? t("editTitle") : t("createTitle")}
-      description={editing ? t("fixed") : undefined}
-      footer={
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              onOpenChange(false);
-            }}
-          >
-            {t("cancel")}
-          </Button>
-          <Button
-            variant="primary"
-            loading={pending}
-            data-testid="rate-save"
-            onClick={() => {
-              run(
-                () =>
-                  saveRateAction(rate?.id ?? null, {
-                    provider: draft.provider,
-                    model: draft.model,
-                    inputPerMillion: Number(draft.input) || 0,
-                    outputPerMillion: Number(draft.output) || 0,
-                    cachedInputPerMillion:
-                      draft.cached.trim() === "" ? null : Number(draft.cached) || 0,
-                  }),
-                t("saved"),
-                () => {
-                  onOpenChange(false);
-                },
-              );
-            }}
-          >
-            {t("save")}
-          </Button>
-        </>
-      }
-    >
-      {text("provider", t("provider"), t("providerHint"), undefined, editing)}
-      {text("model", t("model"), t("modelHint"), undefined, editing)}
-      {text("input", t("input"), undefined, "numeric")}
-      {text("output", t("output"), undefined, "numeric")}
-      {text("cached", t("cached"), t("cachedHint"), "numeric")}
-      {failure === undefined ? null : (
-        <p role="alert" className="m-0 text-[13px] font-medium text-danger">
-          {failure}
-        </p>
-      )}
-    </Dialog>
-  );
-}
+import { useProviderName } from "./use-provider-name";
 
 /** The rates of the platform (credits per million tokens). Used from phase 3 on; the screen says so. */
 export function RatesAdmin({
   rates,
+  options = [],
   permissions,
 }: {
   rates: readonly RateView[];
+  /** What the dialog offers (`GET /ai_credit_rate/options`); without it, the providers and models of the rates. */
+  options?: readonly RateOption[];
   permissions: readonly string[];
 }) {
   const t = useTranslations("credits.platform.rates");
@@ -140,7 +30,20 @@ export function RatesAdmin({
   const canCreate = permissions.includes(P.rateCreate);
   const canEdit = permissions.includes(P.rateUpdate);
   const canDelete = permissions.includes(P.rateDelete);
+  const providerName = useProviderName();
   const name = (value: string) => (value === "*" ? t("any") : value);
+  const choices: readonly RateOption[] =
+    options.length > 0
+      ? options
+      : [...new Set(rates.map((item) => item.provider).filter((item) => item !== "*"))].map(
+          (provider) => ({
+            provider,
+            configured: false,
+            models: rates
+              .filter((item) => item.provider === provider && item.model !== "*")
+              .map((item) => ({ model: item.model, configured: false })),
+          }),
+        );
   return (
     <div className="flex flex-col gap-4">
       {canCreate ? (
@@ -191,7 +94,9 @@ export function RatesAdmin({
                   className="border-b border-border last:border-b-0"
                   data-testid="rate-row"
                 >
-                  <td className="px-3 py-2">{name(rate.provider)}</td>
+                  <td className="px-3 py-2">
+                    {rate.provider === "*" ? t("any") : providerName(rate.provider)}
+                  </td>
                   <td className="px-3 py-2">
                     {name(rate.model)}{" "}
                     {isDefaultRate(rate) ? <Badge tone="neutral">{t("default")}</Badge> : null}
@@ -243,6 +148,7 @@ export function RatesAdmin({
         <RateDialog
           key={dialog.rate?.id ?? "new"}
           rate={dialog.rate}
+          options={choices}
           onOpenChange={(next) => {
             if (!next) setDialog(null);
           }}

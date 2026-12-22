@@ -145,7 +145,7 @@ export async function ReceiptsPage() {
   const t = await getTranslations("billing.receipts");
   const list = await listReceipts(opened.access.session, { size: 100 });
   return (
-    <MoneyFrame title={t("title")} description={t("description")} crumb={t("crumb")}>
+    <MoneyFrame title={t("title")} description={t("subtitle")} crumb={t("crumb")}>
       {list.ok ? <ReceiptsList rows={list.value.rows} /> : <LoadError />}
     </MoneyFrame>
   );

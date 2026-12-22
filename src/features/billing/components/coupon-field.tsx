@@ -9,6 +9,7 @@ import { quoteCouponAction, redeemCouponAction } from "../actions/coupons";
 import { cleanCouponCode, type AppliedCoupon, type CouponProblem } from "../coupon-rules";
 import { formatMoney } from "../money";
 import type { CouponState } from "../state";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * "Have a coupon?" at the checkout. The backend says whether the code is good, and then the PAGE is asked again, so the
@@ -36,6 +37,7 @@ export function CouponField({
   disabled: boolean;
 }) {
   const t = useTranslations("billing.checkout.coupon");
+  const help = useFieldHelp("checkout");
   const locale = useLocale();
   const router = useRouter();
   const address = useSearchParams();
@@ -145,6 +147,7 @@ export function CouponField({
     <div className="flex flex-col gap-2" data-testid="coupon-form">
       <Field
         label={t("label")}
+        {...help("coupon", t("label"))}
         hint={redeems ? t("redeemNote") : undefined}
         error={problem === null ? undefined : t(`problem.${problem}`)}
       >

@@ -5,12 +5,13 @@ import { Badge, cn } from "@/components/ui";
 import { formatMoney } from "../money";
 import {
   humanize,
-  metricBase,
+  isCardLimit,
   savingOf,
   type PlanView,
   type PriceView,
   type TrialNote,
 } from "../plan-rules";
+import { useMetricName } from "./use-metric-name";
 import { usePeriodText } from "./use-period-text";
 
 /**
@@ -40,17 +41,13 @@ export function PriceCard({
   const format = useFormatter();
   const period = usePeriodText();
   // In a price per person the seats bought say how many people fit: the limit written in the plan does not count
-  const limits =
-    price?.perSeat === true
-      ? plan.limits.filter((limit) => limit.metric !== "members")
-      : plan.limits;
+  const limits = plan.limits.filter(
+    (limit) => isCardLimit(limit) && !(price?.perSeat === true && limit.metric === "members"),
+  );
   const saving = savingOf(plan, price);
   const amount = price === null ? "" : formatMoney(price.amount, price.currency, locale);
 
-  const metricName = (metric: string, period: PlanView["limits"][number]["period"]): string => {
-    const key = `metrics.${metric}`;
-    return t.has(key) ? t(key) : humanize(metricBase(metric, period)).toLowerCase();
-  };
+  const metricName = useMetricName();
 
   return (
     <article
@@ -106,10 +103,12 @@ export function PriceCard({
           <li key={limit.metric} className="flex items-start gap-2">
             <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
             <span>
-              {t(`limit.${limit.period}`, {
-                amount: format.number(limit.limit),
-                name: metricName(limit.metric, limit.period),
-              })}
+              {t.has(`limitOf.${limit.metric}`)
+                ? t(`limitOf.${limit.metric}`, { amount: format.number(limit.limit) })
+                : t(`limit.${limit.period}`, {
+                    amount: format.number(limit.limit),
+                    name: metricName(limit.metric, limit.period, plan.names?.limits[limit.metric]),
+                  })}
             </span>
           </li>
         ))}
@@ -121,7 +120,7 @@ export function PriceCard({
                 amount: format.number(credit.credits),
                 type: t.has(`creditTypes.${credit.type}`)
                   ? t(`creditTypes.${credit.type}`)
-                  : humanize(credit.type),
+                  : (plan.names?.credits[credit.type] ?? humanize(credit.type)),
               })}
             </span>
           </li>
@@ -130,7 +129,9 @@ export function PriceCard({
           <li key={feature} className="flex items-start gap-2">
             <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
             <span>
-              {t.has(`features.${feature}`) ? t(`features.${feature}`) : humanize(feature)}
+              {t.has(`features.${feature}`)
+                ? t(`features.${feature}`)
+                : (plan.names?.features[feature] ?? humanize(feature))}
             </span>
           </li>
         ))}

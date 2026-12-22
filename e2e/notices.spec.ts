@@ -94,10 +94,15 @@ test.describe("the banner of the app", () => {
 
     await credits(request, { owner: SINGLE, balance: 50 });
     await open(page, "/documents");
-    await expect(banner(page, "lowCredits")).toContainText("less than 10%");
+    await expect(banner(page, "lowCredits")).toContainText("50 of 1,000 are left");
     await page.getByTestId("notice-action").click();
     await expect(page).toHaveURL(/\/credits/);
     await expect(banner(page, "lowCredits")).toHaveCount(0);
+
+    // Nothing left is said as such
+    await credits(request, { owner: SINGLE, balance: 0 });
+    await open(page, "/documents");
+    await expect(banner(page, "noCredits")).toContainText("no credits left");
   });
 
   test("a transfer that was approved is news", async ({ page, request }) => {

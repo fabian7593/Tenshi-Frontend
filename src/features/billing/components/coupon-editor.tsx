@@ -245,7 +245,6 @@ export function CouponEditor({
             <Checkbox
               key={plan.code}
               label={plan.name}
-              hint={plan.code}
               checked={draft.plans.includes(plan.code)}
               disabled={readOnly}
               onChange={(event) => {

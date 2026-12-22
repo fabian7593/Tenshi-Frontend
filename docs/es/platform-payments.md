@@ -23,8 +23,8 @@ botón es una cortesía, no la protección.
 
 ## La lista de pagos
 
-Una tabla como las demás de la plataforma: búsqueda por referencia (`PAY-...`), filtros (estado, proveedor, flujo, cuenta o
-usuario, fechas), orden, paginación y un menú para **mostrar u ocultar columnas**. Cada filtro, y las columnas ocultas, van en
+Una tabla como las demás de la plataforma: búsqueda por referencia (`PAY-...`), filtros (estado, proveedor, flujo, fechas y
+**Quién pagó**: una parte del nombre o del correo de la persona, o del nombre de la empresa; nadie escribe un id), orden, paginación y un menú para **mostrar u ocultar columnas**. Cada filtro, y las columnas ocultas, van en
 la dirección, así que una lista filtrada se comparte como enlace.
 
 ## Un pago
@@ -39,7 +39,9 @@ la dirección, así que una lista filtrada se comparte como enlace.
    **El navegador nunca ve la llave ni un token.**
 4. El **recibo** del pago y su PDF, si tiene.
 5. Los **reembolsos**, cada uno con su estado y su explicación.
-6. El **historial**: lo que el proveedor le avisó al backend (webhooks), con su resultado.
+6. El **historial**: lo que el proveedor le avisó al backend (webhooks), con su resultado en palabras (aplicado, ignorado, falló,
+   recibido y aún sin aplicar). El nombre que el proveedor le dio al evento y su error van plegados en **Detalles técnicos**. El pago de
+   una cuenta borrada dice **Cuenta borrada**, nunca un id; el plan se nombra en el idioma de quien lee.
 
 ## Aprobar o rechazar una transferencia
 
