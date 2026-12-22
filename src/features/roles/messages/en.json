@@ -109,7 +109,7 @@
         "prompts": "Instructions of the AI",
         "queue": "Background tasks",
         "rag": "Sources of the AI",
-        "reports": "Dashboards",
+        "reports": "Reports",
         "roles": "Roles",
         "schedules": "Scheduled tasks",
         "semantic": "Notes",

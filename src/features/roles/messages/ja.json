@@ -109,7 +109,7 @@
         "prompts": "AIの指示",
         "queue": "バックグラウンド処理",
         "rag": "AIの情報源",
-        "reports": "ダッシュボード",
+        "reports": "レポート",
         "roles": "ロール",
         "schedules": "予定タスク",
         "semantic": "メモ",
