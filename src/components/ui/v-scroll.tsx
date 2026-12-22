@@ -20,14 +20,17 @@ const FADE = 28;
  */
 export function VScroll({ children, label, className }: VScrollProps) {
   const node = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
+  // How much is hidden at each end, up to the height of the fade: a list that is a few pixels too long fades only
+  // those pixels, so its last entry never looks greyed out
+  const [edges, setEdges] = useState({ start: 0, end: 0 });
 
   const measure = useCallback(() => {
     const element = node.current;
     if (element === null) return;
     const max = element.scrollHeight - element.clientHeight;
     const position = element.scrollTop;
-    const next = { start: position > 1, end: max - position > 1 };
+    const hidden = (pixels: number) => (pixels > 1 ? Math.min(FADE, Math.round(pixels)) : 0);
+    const next = { start: hidden(position), end: hidden(max - position) };
     setEdges((previous) =>
       previous.start === next.start && previous.end === next.end ? previous : next,
     );
@@ -56,10 +59,10 @@ export function VScroll({ children, label, className }: VScrollProps) {
     };
   }, [measure]);
 
-  const scrollable = edges.start || edges.end;
+  const scrollable = edges.start > 0 || edges.end > 0;
   const stops = [
-    edges.start ? `transparent 0, #000 ${FADE}px` : "#000 0",
-    edges.end ? `#000 calc(100% - ${FADE}px), transparent 100%` : "#000 100%",
+    edges.start > 0 ? `transparent 0, #000 ${edges.start}px` : "#000 0",
+    edges.end > 0 ? `#000 calc(100% - ${edges.end}px), transparent 100%` : "#000 100%",
   ].join(", ");
   const mask = scrollable ? `linear-gradient(to bottom, ${stops})` : undefined;
 
