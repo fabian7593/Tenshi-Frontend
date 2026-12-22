@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "@/components/ui/link";
 import { useState, useTransition } from "react";
 import {
   Button,
@@ -83,7 +84,7 @@ export function DangerZone({
       {canLeave ? (
         <Card className="max-w-[560px]">
           <CardHeader>
-            <CardTitle>{t("leave.title")}</CardTitle>
+            <CardTitle>{t("leave.title", { name: companyName })}</CardTitle>
             <p className="text-sm text-muted">{t("leave.body")}</p>
           </CardHeader>
           <CardContent>
@@ -97,6 +98,20 @@ export function DangerZone({
               }}
             >
               {t("leave.button")}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+      {canClose && !canLeave && blockedReason === null ? (
+        // The owner looks for the way out here: it is handing the company over first
+        <Card className="max-w-[560px]" data-testid="owner-leave">
+          <CardHeader>
+            <CardTitle>{t("leave.title", { name: companyName })}</CardTitle>
+            <p className="text-sm text-muted">{t("leave.ownerBody", { name: companyName })}</p>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="secondary">
+              <Link href="/org/members">{t("leave.ownerButton")}</Link>
             </Button>
           </CardContent>
         </Card>

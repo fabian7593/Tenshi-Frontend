@@ -104,6 +104,7 @@
       "workspace_paused": "This client space is paused. Nobody can enter it until the agency resumes it.",
       "workspace_not_paused": "That client space is not paused.",
       "already_member": "That person is already in the company.",
+      "already_invited": "That person already has an invitation from this company. Look for it in the list and send it again.",
       "creation_not_allowed": "This app does not let you create a company. Ask to be invited to one.",
       "organization_limit": "You already own the most companies this app allows.",
       "organization_closed": "That company is closed.",

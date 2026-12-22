@@ -12,7 +12,7 @@ import { CloseClientCard } from "./components/close-client-card";
 import { EnterButton } from "./components/enter-button";
 import { PauseButton, PausedBadge } from "./components/pause-client";
 import { TransferCard } from "./components/transfer-card";
-import { listAssignments } from "./dal/clients";
+import { listAssignments, listPossibleOwners } from "./dal/clients";
 import { findClient, listTeam, listTeamRoles } from "./dal/team";
 import { assignable, isAgency, isMissing, readWorkspaceId } from "./rules";
 
@@ -41,9 +41,15 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
   const row = client.value;
   const manage = can(context, "organization.client_manage");
   const paused = row.paused && row.status === "active" && !row.transferred;
-  const [assigned, team, roles] = row.transferred
-    ? [null, null, null]
-    : await Promise.all([listAssignments(session, id), listTeam(session), listTeamRoles(session)]);
+  const handsOver = can(context, "organization.client_transfer") && !row.transferred;
+  const [assigned, team, roles, owners] = row.transferred
+    ? [null, null, null, null]
+    : await Promise.all([
+        listAssignments(session, id),
+        listTeam(session),
+        listTeamRoles(session),
+        handsOver ? listPossibleOwners(session, id) : null,
+      ]);
   const candidates =
     assigned?.ok === true && team?.ok === true && roles?.ok === true
       ? assignable(team.value, assigned.value, roles.value, context.role)
@@ -88,12 +94,18 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
         <>
           <AssignmentsCard
             clientId={row.id}
+            clientName={row.name}
             assigned={assigned.value}
             candidates={candidates.map((item) => ({ userId: item.userId, name: item.name }))}
             canManage={manage}
           />
-          {can(context, "organization.client_transfer") ? (
-            <TransferCard clientId={row.id} clientName={row.name} paused={paused} />
+          {handsOver ? (
+            <TransferCard
+              clientId={row.id}
+              clientName={row.name}
+              people={owners?.ok === true ? owners.value : []}
+              paused={paused}
+            />
           ) : null}
           {paused && can(context, "organization.close") ? (
             <CloseClientCard clientId={row.id} clientName={row.name} />

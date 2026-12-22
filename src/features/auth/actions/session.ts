@@ -6,7 +6,12 @@ import { createSessionData, type SessionData, type Tokens } from "@/lib/session/
 import { hasModule, landingPath, needsCompany, type SessionContext } from "@/lib/session/context";
 import { landingAt, type CompanySite } from "@/lib/site";
 import { settlePlanIntent } from "../plan-landing";
-import { writeLocaleCookie, writeSessionCookie, writeThemeCookie } from "@/lib/session/write";
+import {
+  readInvitationToken,
+  writeLocaleCookie,
+  writeSessionCookie,
+  writeThemeCookie,
+} from "@/lib/session/write";
 import { resolveLocale } from "@/lib/i18n/locale";
 import { loadSessionContext } from "../dal/site-access";
 import { logout } from "../dal/sign-out";
@@ -50,7 +55,15 @@ export async function startSession(
       ? await settlePlanIntent(session, context.value)
       : null;
   const chose = context.ok && intent !== null && !needsCompany(context.value);
-  const landing = context.ok ? (chose ? "/billing/plans" : landingPath(context.value)) : "/app";
+  // Who came from the link of an invitation goes on to it, also when they already work in another company
+  const landing =
+    (await readInvitationToken()) !== null
+      ? "/welcome"
+      : context.ok
+        ? chose
+          ? "/billing/plans"
+          : landingPath(context.value)
+        : "/app";
   return redirect(safeReturnTo(returnTo, landing, [...RETURN_TO_PREFIXES, ...extraPaths]));
 }
 
@@ -87,6 +100,7 @@ async function startSessionAt(
   const context = await loadSessionContext(session);
   if (context.ok) await keepPreferences(session, context.value);
   await writeSessionCookie(session);
-  const home = landingAt(context.ok ? landingPath(context.value) : "/app");
+  const invited = (await readInvitationToken()) !== null;
+  const home = invited ? "/welcome" : landingAt(context.ok ? landingPath(context.value) : "/app");
   return redirect(landingAt(safeReturnTo(returnTo, home, [...RETURN_TO_PREFIXES, ...extraPaths])));
 }

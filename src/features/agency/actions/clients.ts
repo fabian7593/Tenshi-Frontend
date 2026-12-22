@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { enterCompany, requireContext } from "@/features/auth/server";
@@ -114,29 +113,26 @@ export async function closeClientAction(clientId: string, typedName: string): Pr
   return redirect("/org/clients");
 }
 
-const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
-
 /**
- * Hands the space over to a person who is already a member of it (invited first), by email. The typed name is checked
+ * Hands the space over to a person of the client who already joined it (chosen in a list). The typed name is checked
  * here against the real name of the space (the dialog is a comfort); the backend checks the owner, the permission and
  * that the person is a member of the space and not of the agency (`not_a_member`, `agency_member`).
  */
 export async function transferClientAction(
   clientId: string,
-  email: string,
+  userId: string,
   typedName: string,
 ): Promise<AgencyState> {
   const { session, context } = await requireContext();
   if (!can(context, "organization.client_transfer")) return { view: NO_PERMISSION };
   const id = readWorkspaceId(clientId);
   if (id === null) return { view: { kind: "notFound" } };
-  const parsed = emailSchema.safeParse(email);
-  if (!parsed.success) return refuse("email", "invalid");
+  if (userId.trim() === "") return refuse("user_id", "required");
   const client = await findClient(session, id);
   if (!client.ok) return failed(client.error);
   if (client.value === null) return { view: { kind: "notFound" } };
   if (!confirmsName(typedName, client.value.name)) return refuse("confirm", "invalid");
-  const result = await transferClient(session, id, parsed.data, client.value.name);
+  const result = await transferClient(session, id, userId, client.value.name);
   if (!result.ok) return failed(result.error);
   revalidatePath("/org/clients", "layout");
   return { ok: true };
@@ -144,9 +140,12 @@ export async function transferClientAction(
 
 /**
  * Enters a client space (`POST /me/organization`). A person who is no longer assigned gets `403 not_member`, which this
- * says as "you are not assigned to this client".
+ * says as "you are not assigned to this client". `to` opens the space where the next step is: inviting its people.
  */
-export async function enterClientAction(clientId: string): Promise<AgencyState> {
+export async function enterClientAction(
+  clientId: string,
+  to: "home" | "invitations" = "home",
+): Promise<AgencyState> {
   const { session } = await requireContext();
   const id = readWorkspaceId(clientId);
   if (id === null) return { view: { kind: "notFound" } };
@@ -155,7 +154,7 @@ export async function enterClientAction(clientId: string): Promise<AgencyState> 
     const view = errorViewOf(result.error);
     return { view: view.kind === "forbidden" ? { ...view, reason: "not_assigned" } : view };
   }
-  return redirect("/app");
+  return redirect(to === "invitations" ? "/org/invitations#invite" : "/app");
 }
 
 /** "Back to the agency": enters the agency the person came from. */

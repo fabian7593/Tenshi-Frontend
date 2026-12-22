@@ -90,7 +90,7 @@ test.describe("the address of a company", () => {
 
     // A form (a Server Action) and a file (a route of the web): both check where the request comes from
     await open(page, `${ACME.origin}/org/brand`);
-    await page.getByLabel("Display name").fill("Studio Norte Plus");
+    await page.getByLabel("Display name", { exact: true }).fill("Studio Norte Plus");
     await page.getByRole("button", { name: "Save brand" }).click();
     await expect(page.getByText("Brand saved.").first()).toBeVisible();
     const sent = page.waitForResponse((answer) => answer.url().endsWith("/org/brand/logo"));

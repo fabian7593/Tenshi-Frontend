@@ -93,7 +93,7 @@ test.describe("the console of the companies", () => {
 
     await page.getByRole("button", { name: "Rename" }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Company name").fill("Hooli Labs");
+    await dialog.getByLabel("Company name", { exact: true }).fill("Hooli Labs");
     await dialog.getByRole("button", { name: "Save name" }).click();
     await expect(page.getByRole("heading", { name: "Hooli Labs", level: 1 })).toBeVisible();
     const edits = (await mockCalls(request)).filter(
@@ -256,7 +256,7 @@ test.describe("closing from the console", () => {
     await open(page, "/platform/organizations/org-5");
     const section = page.getByTestId("danger-section");
     await expect(section.getByTestId("close-effects")).toBeVisible();
-    await section.getByLabel("Type Hooli to confirm").fill("Hooli");
+    await section.getByLabel("Type Hooli to confirm", { exact: true }).fill("Hooli");
     await section.getByRole("button", { name: /^Schedule closing for/ }).click();
     await expect(section.getByTestId("close-scheduled")).toBeVisible();
     await expect(page.getByText(/Closing on/)).toBeVisible();

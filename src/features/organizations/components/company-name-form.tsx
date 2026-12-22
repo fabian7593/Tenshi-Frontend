@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
 import { Button, Field, InlineAlert, Input, submitKeeping } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import { COMPANY_NAME_MAX, type CompanyState } from "../schemas";
 
 /**
@@ -28,6 +29,7 @@ export function CompanyNameForm({
 }) {
   const t = useTranslations("organizations.fields");
   const errors = useErrorText();
+  const help = useFieldHelp("organizations.help");
   const [state, formAction, pending] = useActionState<CompanyState, FormData>(action, {});
   useEffect(() => {
     if (state.ok === true) onSaved?.();
@@ -42,7 +44,7 @@ export function CompanyNameForm({
       {state.ok === true && successLabel !== undefined ? (
         <InlineAlert tone="success">{successLabel}</InlineAlert>
       ) : null}
-      <Field label={t("name")} error={fieldError} required>
+      <Field label={t("name")} error={fieldError} required {...help("companyName", t("name"))}>
         {(control) => (
           <Input
             {...control}

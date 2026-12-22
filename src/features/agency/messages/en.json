@@ -1,6 +1,9 @@
 {
   "agency": {
-    "nav": { "clients": "Clients", "teamAccess": "Team access" },
+    "nav": {
+      "clients": "Clients",
+      "teamAccess": "Team access"
+    },
     "clients": {
       "title": "Clients",
       "description": "The spaces you run for your clients.",
@@ -14,7 +17,11 @@
         "members": "People",
         "billing": "Billing"
       },
-      "status": { "active": "Active", "suspended": "Suspended", "closed": "Closed" },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "closed": "Closed"
+      },
       "filters": {
         "status": "Status",
         "transferred": "Handed over",
@@ -30,7 +37,7 @@
       "open": "Open {name}",
       "empty": {
         "title": "No clients yet",
-        "body": "Create a space for your first client. It has its own people, plan and data."
+        "body": "Do you work for other companies? Make a space for each client: it has its own people and data, and your team enters it with the account they already have."
       }
     },
     "overview": {
@@ -44,12 +51,13 @@
       "noPlan": "No plan"
     },
     "create": {
-      "title": "New client",
+      "title": "New client of {agency}",
       "body": "Only a name is needed. You can invite people and assign your team afterwards.",
       "name": "Client name",
       "submit": "Create client",
       "cancel": "Cancel",
-      "done": "Client created."
+      "done": "{name} is ready.",
+      "doneNext": "Open it in the list to invite its people or assign your team."
     },
     "detail": {
       "title": "Client",
@@ -68,23 +76,25 @@
         "pickPlaceholder": "Choose a person",
         "none": "Everyone in your team is already assigned.",
         "remove": "Remove {name}",
+        "removeTitle": "Remove {name} from {client}?",
         "removeBody": "Their access to this client ends at once and their open sessions in it close.",
-        "added": "Person assigned.",
-        "removed": "Assignment removed.",
+        "added": "{name} can enter {client}.",
+        "removed": "{name} is no longer assigned to {client}.",
         "assignedBy": "Assigned by {name}"
       }
     },
     "transfer": {
-      "title": "Hand over to the client",
+      "title": "Hand {name} over to the client",
       "body": "The client becomes the owner of this space and your agency stops having access to it. Only the owner of the agency can do it.",
-      "steps": "First enter this space and invite the person from Invitations, then wait until they accept. Only then type their email here.",
-      "stepsPaused": "Is the person already a member of this space? Type their email here: handing it over also resumes it. If not, resume the space first and invite them.",
-      "email": "Email of the new owner",
-      "emailHint": "They must already be a member of the space and not work in your agency.",
+      "nobody": "Nobody of {name} has joined this space yet. Invite the person who will be its owner; once they accept, you choose them here.",
+      "nobodyPaused": "Nobody of the client has joined this space yet. Resume it first, invite the person who will be its owner, and once they accept you choose them here.",
+      "invite": "Invite someone of {name}",
+      "person": "New owner",
+      "personHint": "Only the people of the client who already joined appear.",
+      "personPlaceholder": "Choose a person",
       "open": "Hand over…",
-      "dialogTitle": "Hand over {name}",
+      "dialogTitle": "Hand {name} over to {person}?",
       "explain": "You will lose access to {name} and its people, data and billing. This cannot be undone from the agency; the client may keep you as a collaborator.",
-      "typeName": "Type the name of the space to confirm: {name}",
       "confirm": "Hand over",
       "cancel": "Cancel",
       "done": "{name} was handed over."
@@ -156,7 +166,6 @@
       "removeBody": "The agency and its people lose access for good. This cannot be undone.",
       "remove": "Remove agency…",
       "removeDialog": "Remove {agency}",
-      "typeName": "Type the name of the agency to confirm: {agency}",
       "confirm": "Remove agency",
       "cancel": "Cancel",
       "removed": "The agency was removed."
@@ -172,6 +181,31 @@
       "tipLabel": "More about who to invite where",
       "team": "Your team: invite them to the agency. They reach the clients by the rules in Team access.",
       "clients": "Your client's people: invite them inside their space (enter the client, then go to Members)."
+    },
+    "help": {
+      "label": "About {field}",
+      "example": "Example",
+      "clientName": {
+        "text": "The name of the client's space. Your team and the client's people see it, and it is on the invitations.",
+        "example": "North Coffee"
+      },
+      "assignPerson": {
+        "text": "A person of your agency who will work with this client. It only matters for the roles whose access says “Only the assigned ones”."
+      },
+      "newOwner": {
+        "text": "The person of the client who becomes the owner. They decide what your agency can do in the space from then on."
+      },
+      "agencyRole": {
+        "text": "The most the people of the agency can do in your company. Each one gets this role or a lower one, never a higher one.",
+        "example": "Member, so they work without managing your people."
+      },
+      "ruleRole": {
+        "text": "What the people with this role of the agency can do once they are inside a client.",
+        "example": "“No access”: that role enters no client."
+      },
+      "ruleScope": {
+        "text": "Which clients they enter: every one, or only the ones each person is assigned to in the page of the client."
+      }
     }
   }
 }

@@ -5,54 +5,113 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
 import { Button, InlineAlert, initialsOf, submitKeeping } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { linkCase, type LinkInvitation } from "../link-invitation-rules";
 import type { CompanyState } from "../schemas";
 
 const CARD = "flex flex-col gap-3 rounded-lg border border-border bg-surface p-4";
 
 /**
- * The invitation the person opened from the email link (its token waits in a cookie): join it, or leave it for later.
- * The company's name is not shown because the backend only tells it to someone who already belongs.
+ * The invitation the person opened from the email link (its token waits in a cookie): it names the company, and joins it
+ * or leaves it for later. When it cannot be joined (another account, or a link that no longer works) it says so first,
+ * with what to do.
  */
 export function InvitationCard({
+  invitation,
+  email,
   join,
   dismiss,
+  signOut,
 }: {
+  invitation: LinkInvitation;
+  /** The email of the account that is signed in. */
+  email: string;
   join: (previous: CompanyState, formData: FormData) => Promise<CompanyState>;
   dismiss: () => Promise<void>;
+  signOut: () => Promise<void>;
 }) {
   const t = useTranslations("organizations.invitation");
+  const link = useTranslations("organizations.linkInvitation");
+  const format = useFormatter();
   const errors = useErrorText();
   const [state, action, pending] = useActionState<CompanyState, FormData>(join, {});
   const [leaving, startTransition] = useTransition();
+  const now = linkCase(invitation, email);
+  const found = invitation.kind === "found" ? invitation : null;
+  const company = found?.company ?? "";
+  const details =
+    found === null || now !== "open"
+      ? []
+      : [
+          found.agency === null ? null : link("agency", { agency: found.agency, company }),
+          found.role === null ? null : link("role", { role: found.role }),
+          found.expiresAt === null
+            ? null
+            : t("expires", {
+                date: format.dateTime(new Date(found.expiresAt), { dateStyle: "medium" }),
+              }),
+        ].filter((line) => line !== null);
+  const body =
+    now === "unknown"
+      ? t("body")
+      : now === "open"
+        ? null
+        : link(`${now}.body`, { company, hint: found?.emailHint ?? "", email });
+  const later = (
+    <Button
+      type="button"
+      variant={now === "open" || now === "unknown" || now === "other" ? "ghost" : "secondary"}
+      loading={leaving}
+      onClick={() => {
+        startTransition(() => dismiss());
+      }}
+    >
+      {now === "open" || now === "unknown" || now === "other" ? t("dismiss") : link("close")}
+    </Button>
+  );
   return (
-    <section aria-labelledby="invitation-title" className={`${CARD} border-accent bg-accent-soft`}>
+    <section
+      aria-labelledby="invitation-title"
+      className={`${CARD} border-accent bg-accent-soft`}
+      data-testid="link-invitation"
+    >
       <div className="flex items-start gap-3">
         <MailOpen className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="invitation-title" className="font-display text-base font-semibold">
-            {t("title")}
+          <h2 id="invitation-title" className="font-display text-base font-semibold break-words">
+            {now === "unknown"
+              ? t("title")
+              : now === "open" || now === "other"
+                ? link("title", { company })
+                : link(`${now}.title`, { company })}
           </h2>
-          <p className="text-sm text-muted">{t("body")}</p>
+          {body === null ? null : <p className="text-sm break-words text-muted">{body}</p>}
+          {details.map((line) => (
+            <p key={line} className="text-sm break-words text-muted">
+              {line}
+            </p>
+          ))}
         </div>
       </div>
       {state.view === undefined ? null : (
         <InlineAlert tone="danger">{errors.text(state.view)}</InlineAlert>
       )}
-      <form onSubmit={submitKeeping(action)} className="flex flex-wrap gap-2">
-        <Button type="submit" variant="primary" loading={pending}>
-          {t("join")}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          loading={leaving}
-          onClick={() => {
-            startTransition(() => dismiss());
-          }}
-        >
-          {t("dismiss")}
-        </Button>
-      </form>
+      {now === "other" ? (
+        <form action={signOut} className="flex flex-wrap gap-2">
+          <Button type="submit" variant="primary">
+            {link("useOther")}
+          </Button>
+          {later}
+        </form>
+      ) : (
+        <form onSubmit={submitKeeping(action)} className="flex flex-wrap gap-2">
+          {now === "open" || now === "unknown" ? (
+            <Button type="submit" variant="primary" loading={pending}>
+              {found === null ? t("join") : t("joinCompany", { name: company })}
+            </Button>
+          ) : null}
+          {later}
+        </form>
+      )}
     </section>
   );
 }

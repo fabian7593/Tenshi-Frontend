@@ -68,16 +68,39 @@ describe("pausing a client space", () => {
   });
 });
 
-describe("handing over a paused space", () => {
-  it("says to resume it first when the person still has to be invited (nobody enters a paused space)", () => {
-    const { unmount } = renderIntl(
-      <TransferCard clientId="ws-1" clientName="Bella Bakery" paused />,
+describe("handing a space over", () => {
+  const people = [
+    { userId: "u-1", name: "Berta Baker", email: "berta@example.com" },
+    { userId: "u-2", name: "", email: "noname@example.com" },
+  ];
+
+  it("with nobody of the client inside, says what is missing and opens its invitations", () => {
+    renderIntl(<TransferCard clientId="ws-1" clientName="Bella Bakery" people={[]} />);
+    expect(screen.getByTestId("transfer-card")).toHaveTextContent(
+      "Nobody of Bella Bakery has joined this space yet",
     );
-    expect(screen.getByTestId("transfer-card")).toHaveTextContent("resume the space first");
-    expect(screen.getByTestId("transfer-card")).not.toHaveTextContent("First enter this space");
-    unmount();
-    renderIntl(<TransferCard clientId="ws-1" clientName="Bella Bakery" />);
-    expect(screen.getByTestId("transfer-card")).toHaveTextContent("First enter this space");
+    expect(
+      screen.getByRole("button", { name: "Invite someone of Bella Bakery" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Hand over…" })).toBeNull();
+  });
+
+  it("in a paused space it says to resume it first (nobody enters it to invite)", () => {
+    renderIntl(<TransferCard clientId="ws-1" clientName="Bella Bakery" people={[]} paused />);
+    expect(screen.getByTestId("transfer-card")).toHaveTextContent("Resume it first");
+    expect(screen.queryByRole("button", { name: /Invite someone/ })).toBeNull();
+  });
+
+  it("the new owner is chosen by name, and the confirmation says who and which space", async () => {
+    const { user } = renderIntl(
+      <TransferCard clientId="ws-1" clientName="Bella Bakery" people={people} />,
+    );
+    expect(screen.getByRole("button", { name: "Hand over…" })).toBeDisabled();
+    await user.click(screen.getByRole("combobox", { name: "New owner" }));
+    expect(screen.getByRole("option", { name: "noname@example.com" })).toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "Berta Baker (berta@example.com)" }));
+    await user.click(screen.getByRole("button", { name: "Hand over…" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Hand Bella Bakery over to Berta Baker?");
   });
 });
 

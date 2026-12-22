@@ -225,7 +225,7 @@ test.describe("the closed door", () => {
     request,
   }) => {
     await behind(page, "/org/settings");
-    await page.getByLabel("Type Acme Inc. to confirm").fill("Acme Inc.");
+    await page.getByLabel("Type Acme Inc. to confirm", { exact: true }).fill("Acme Inc.");
     await page.getByRole("button", { name: /^Schedule closing for/ }).click();
     await refused(page);
     expect(await writes(request)).toEqual([]);

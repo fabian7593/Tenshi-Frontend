@@ -18,15 +18,16 @@ import {
   changeRoleAction,
   reactivateMemberAction,
   removeMemberAction,
+  suspendMemberAction,
   transferOwnershipAction,
 } from "../actions/members";
 import { MEMBERS_TABLE, type RoleOption } from "../members-rules";
 import type { MemberState } from "../schemas";
 import {
   ChangeRoleDialog,
-  ReactivateMemberDialog,
-  RemoveMemberDialog,
+  MemberConfirm,
   TransferDialog,
+  type MemberQuestion,
 } from "./member-dialogs";
 import { useSupportBlock } from "./support-mode";
 
@@ -47,7 +48,15 @@ export interface MemberView {
   canTransfer: boolean;
 }
 
-type Open = { kind: "role" | "remove" | "transfer" | "reactivate"; row: MemberView } | null;
+type Open = { kind: "role" | "transfer" | MemberQuestion; row: MemberView } | null;
+
+/** What each question does when it is answered with yes. */
+const ACTIONS = {
+  remove: removeMemberAction,
+  suspend: suspendMemberAction,
+  reactivate: reactivateMemberAction,
+} as const satisfies Record<MemberQuestion, (id: string) => Promise<MemberState>>;
+const QUESTIONS = ["remove", "suspend", "reactivate"] as const;
 
 /**
  * The members of the company: the standard table (cards on a phone) with the role as a chip and a menu per row. The
@@ -72,6 +81,7 @@ export function MembersTable({
   error?: boolean;
 }) {
   const t = useTranslations("organizations.members");
+  const transfer = useTranslations("organizations.transfer");
   const format = useFormatter();
   const errors = useErrorText();
   const [open, setOpen] = useState<Open>(null);
@@ -189,15 +199,15 @@ export function MembersTable({
                         {t("actions.changeRole")}
                       </DropdownMenuItem>
                     ) : null}
-                    {row.canManage && row.suspended ? (
+                    {row.canManage ? (
                       <DropdownMenuItem
                         disabled={manageBlock !== null}
                         title={manageBlock ?? undefined}
                         onSelect={() => {
-                          setOpen({ kind: "reactivate", row });
+                          setOpen({ kind: row.suspended ? "reactivate" : "suspend", row });
                         }}
                       >
-                        {t("actions.reactivate")}
+                        {t(row.suspended ? "actions.reactivate" : "actions.suspend")}
                       </DropdownMenuItem>
                     ) : null}
                     {row.canTransfer ? (
@@ -234,41 +244,45 @@ export function MembersTable({
           if (!next) close();
         }}
         memberName={open?.row.name ?? ""}
+        companyName={companyName}
         currentRole={open?.row.roleCode ?? ""}
         roles={offered}
         pending={pending}
         error={failure}
         onSave={(roleCode) => {
           if (open !== null)
-            run(() => changeRoleAction(open.row.id, roleCode), t("changeRole.done"));
+            run(
+              () => changeRoleAction(open.row.id, roleCode),
+              t("changeRole.done", {
+                name: open.row.name,
+                role: offered.find((role) => role.code === roleCode)?.name ?? "",
+                company: companyName,
+              }),
+            );
         }}
       />
-      <RemoveMemberDialog
-        open={open?.kind === "remove"}
-        onOpenChange={(next) => {
-          if (!next) close();
-        }}
-        memberName={open?.row.name ?? ""}
-        companyName={companyName}
-        pending={pending}
-        error={failure}
-        onConfirm={() => {
-          if (open !== null) run(() => removeMemberAction(open.row.id), t("remove.done"));
-        }}
-      />
-      <ReactivateMemberDialog
-        open={open?.kind === "reactivate"}
-        onOpenChange={(next) => {
-          if (!next) close();
-        }}
-        memberName={open?.row.name ?? ""}
-        pausedByPlan={open?.row.pausedByPlan ?? false}
-        pending={pending}
-        error={failure}
-        onConfirm={() => {
-          if (open !== null) run(() => reactivateMemberAction(open.row.id), t("reactivate.done"));
-        }}
-      />
+      {QUESTIONS.map((kind) => (
+        <MemberConfirm
+          key={kind}
+          kind={kind}
+          open={open?.kind === kind}
+          onOpenChange={(next) => {
+            if (!next) close();
+          }}
+          memberName={open?.row.name ?? ""}
+          companyName={companyName}
+          pausedByPlan={open?.row.pausedByPlan ?? false}
+          pending={pending}
+          error={failure}
+          onConfirm={() => {
+            if (open !== null)
+              run(
+                () => ACTIONS[kind](open.row.id),
+                t(`${kind}.done`, { name: open.row.name, company: companyName }),
+              );
+          }}
+        />
+      ))}
       <TransferDialog
         open={open?.kind === "transfer"}
         onOpenChange={(next) => {
@@ -283,7 +297,7 @@ export function MembersTable({
           if (open !== null)
             run(
               () => transferOwnershipAction(open.row.id, previousRole, typed),
-              t("transfer.done"),
+              transfer("done", { name: open.row.name, company: companyName }),
             );
         }}
       />

@@ -67,7 +67,12 @@ export function BrandPreview({
               className="size-6 shrink-0 object-contain"
             />
           )}
-          <span className="truncate font-semibold">{name}</span>
+          <span
+            className="line-clamp-2 min-w-0 font-semibold [overflow-wrap:anywhere]"
+            title={name}
+          >
+            {name}
+          </span>
         </div>
         <div
           className="rounded-md px-2 py-1.5 font-medium"

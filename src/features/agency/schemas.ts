@@ -130,6 +130,20 @@ export interface Assignment {
   assignedBy: string | null;
 }
 
+/** `GET /organization/clients/{id}/possible_owners`: a person of the client who can receive the space. */
+export const possibleOwnerWire = z.object({
+  user_id: z.string(),
+  first_name: z.string().nullable(),
+  last_name: z.string().nullable(),
+  email: z.string(),
+});
+
+export interface PossibleOwner {
+  userId: string;
+  name: string;
+  email: string;
+}
+
 export interface AgencyRule {
   agencyRole: string;
   clientRole: string;

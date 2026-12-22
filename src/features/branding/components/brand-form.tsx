@@ -4,8 +4,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { Button, Checkbox, Field, InlineAlert, Input, submitKeeping } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
-import { BRAND_BACKGROUNDS, checkAccent, normalizeAccent } from "@/lib/design/brand";
+import { checkAccent, normalizeAccent } from "@/lib/design/brand";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import type { BrandState, BrandingView } from "../schemas";
+import { AccentField } from "./accent-field";
 import { BrandPreview, type BrandPreviewLabels } from "./brand-preview";
 import { ColorChecks } from "./color-checks";
 import { LogoField } from "./logo-field";
@@ -35,6 +37,7 @@ export function BrandForm({
   const t = useTranslations("branding");
   const format = useFormatter();
   const errors = useErrorText();
+  const help = useFieldHelp("branding.help");
   const [state, formAction, pending] = useActionState<BrandState, FormData>(action, {});
   const [name, setName] = useState(view.displayName);
   const [accent, setAccent] = useState(view.accent ?? "");
@@ -43,7 +46,6 @@ export function BrandForm({
   const whiteLabel = view.level === "white_label";
   const editable = canEdit && view.level !== "none";
   const valid = accent.trim() === "" ? null : normalizeAccent(accent);
-  const typed = accent.trim() !== "";
   const shownName = name.trim() === "" ? companyName : name.trim();
   const issue = (field: string) => state.view?.issues?.find((item) => item.field === field);
   // These answers belong to one field, and their own text (with the date or the advice) says more than "not valid"
@@ -99,12 +101,13 @@ export function BrandForm({
         </section>
         <section className="flex flex-col gap-4" aria-labelledby="brand-color">
           <h2 id="brand-color" className="m-0 font-display text-lg font-semibold">
-            {t("color.title")}
+            {t("identity")}
           </h2>
           <Field
             label={t("name.label")}
             hint={t("name.hint", { name: companyName })}
             error={fieldText("display_name")}
+            {...help("displayName", t("name.label"))}
           >
             {(control) => (
               <Input
@@ -119,53 +122,13 @@ export function BrandForm({
               />
             )}
           </Field>
-          <Field
-            label={t("color.label")}
-            hint={t("color.hint")}
-            error={
-              fieldText("accent_color") ??
-              (typed && valid === null ? t("color.invalid") : undefined)
-            }
-          >
-            {(control) => (
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  aria-label={t("color.picker")}
-                  value={valid ?? BRAND_BACKGROUNDS.dark}
-                  disabled={!editable}
-                  onChange={(event) => {
-                    setAccent(event.target.value);
-                  }}
-                  className="h-10 w-14 shrink-0 cursor-pointer rounded-md border border-border bg-surface p-1 disabled:cursor-not-allowed disabled:opacity-50"
-                />
-                <Input
-                  {...control}
-                  name="accent_color"
-                  value={accent}
-                  placeholder="#1a73e8"
-                  maxLength={9}
-                  readOnly={!editable}
-                  autoComplete="off"
-                  spellCheck={false}
-                  onChange={(event) => {
-                    setAccent(event.target.value);
-                  }}
-                />
-                {editable && typed ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setAccent("");
-                    }}
-                  >
-                    {t("color.reset")}
-                  </Button>
-                ) : null}
-              </div>
-            )}
-          </Field>
+          <AccentField
+            accent={accent}
+            valid={valid}
+            editable={editable}
+            error={fieldText("accent_color")}
+            onChange={setAccent}
+          />
           {valid === null ? null : (
             <ColorChecks
               check={checkAccent(valid)}
@@ -186,6 +149,7 @@ export function BrandForm({
                     min: format.number(required),
                   }),
                 rule: t("color.rule"),
+                details: t("color.details"),
               }}
             />
           )}
@@ -203,6 +167,7 @@ export function BrandForm({
                 max: view.limits.slugMax,
               })}
               error={fieldText("slug")}
+              {...help("address", t("address.label"))}
             >
               {(control) => (
                 <Input

@@ -1,6 +1,8 @@
 {
   "branding": {
-    "nav": { "title": "Brand" },
+    "nav": {
+      "title": "Brand"
+    },
     "page": {
       "title": "Brand",
       "description": "How {name} looks to its people and on its own sign-in page."
@@ -34,23 +36,37 @@
       "failed": "The logo could not be uploaded. Try again.",
       "uploadsOff": "Uploading a logo is not available right now."
     },
+    "identity": "Name and color",
     "color": {
-      "title": "Color",
-      "label": "Accent color",
-      "hint": "Buttons, links and the active item of the menu. Leave it empty to use the color of the app.",
-      "picker": "Pick a color",
+      "label": "Brand color",
+      "hint": "It paints the buttons, the links and the active item of the menu.",
+      "picker": "Pick another color",
+      "other": "Another color",
+      "write": "Write the code of the color",
+      "code": "Color code",
       "reset": "Use the color of the app",
       "checksTitle": "Is it readable?",
       "light": "On the light theme",
       "dark": "On the dark theme",
       "text": "Text on the color",
-      "ratio": "{name}: {ratio} of {min}.",
-      "ok": "Passes",
-      "fails": "Too low",
+      "ratio": "{name}: contrast {ratio}, at least {min}.",
+      "ok": "reads well",
+      "fails": "hard to read",
       "tooLight": "too light for this theme",
       "tooDark": "too dark for this theme",
       "rule": "The color needs a contrast of 3 to 1 on each theme, and its text 4.5 to 1 (WCAG AA).",
-      "invalid": "Write a color like #1a73e8."
+      "details": "Contrast details",
+      "invalid": "Write a color like #1a73e8.",
+      "names": {
+        "blue": "Blue",
+        "sky": "Sky blue",
+        "teal": "Teal",
+        "green": "Green",
+        "purple": "Purple",
+        "pink": "Pink",
+        "red": "Red",
+        "orange": "Orange"
+      }
     },
     "preview": {
       "title": "Preview",
@@ -159,6 +175,28 @@
     },
     "save": "Save brand",
     "saved": "Brand saved.",
-    "signIn": { "welcome": "Sign in to {name}" }
+    "signIn": {
+      "welcome": "Sign in to {name}"
+    },
+    "help": {
+      "label": "About {field}",
+      "example": "Example",
+      "displayName": {
+        "text": "The name your people read beside the logo, in the emails and on your sign-in page. Empty: the name of the company.",
+        "example": "Moon Bakery"
+      },
+      "color": {
+        "text": "Choose the one closest to your logo. Without a color, the app keeps its own.",
+        "example": "Orange for a bakery with an orange logo."
+      },
+      "address": {
+        "text": "The end of the address where your people sign in and see your logo and your color. Share it with them.",
+        "example": "moon-bakery"
+      },
+      "domain": {
+        "text": "An address of your own domain where the app will open with your brand. You need to be able to change the settings of the domain where you bought it.",
+        "example": "app.moonbakery.com"
+      }
+    }
   }
 }

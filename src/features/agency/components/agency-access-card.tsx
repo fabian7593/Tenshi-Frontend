@@ -16,6 +16,7 @@ import {
   toast,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import { keepAgencyAction, removeAgencyAction } from "../actions/access";
 import type { AgencyAccess } from "../schemas";
 
@@ -32,6 +33,7 @@ export function AgencyAccessCard({
 }) {
   const t = useTranslations("agency.decision");
   const errors = useErrorText();
+  const help = useFieldHelp("agency.help");
   const router = useRouter();
   const [role, setRole] = useState(access.collaboratorRole ?? roles[0]?.code ?? "");
   const [open, setOpen] = useState(false);
@@ -67,7 +69,7 @@ export function AgencyAccessCard({
   return (
     <Card data-testid="agency-access" className="max-w-[560px]">
       <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
+        <CardTitle>{access.agencyName}</CardTitle>
         <p className="m-0 text-sm text-muted">
           {access.state === "pending"
             ? t("pending", { agency: access.agencyName })
@@ -81,7 +83,7 @@ export function AgencyAccessCard({
             {t("keepTitle")}
           </h3>
           <p className="m-0 text-sm text-muted">{t("keepBody")}</p>
-          <Field label={t("role")}>
+          <Field label={t("role")} {...help("agencyRole", t("role"))}>
             {(control) => (
               <Select
                 id={control.id}

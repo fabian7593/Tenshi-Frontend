@@ -133,7 +133,7 @@ test("a visitor chooses the plan, signs up with the terms, confirms, and pays on
   guard.watch(second.context());
   await signIn(second, email, TEST_PASSWORD);
   await expect(second).toHaveURL(/\/welcome$/);
-  await second.getByLabel("Company name").fill("Visitor Studio");
+  await second.getByLabel("Company name", { exact: true }).fill("Visitor Studio");
   await second.getByRole("button", { name: "Create company" }).click();
   await expect(second).toHaveURL(/\/billing\/plans/);
   await expect(second.getByTestId("chosen-plan")).toContainText(`You chose ${plan.name}`);

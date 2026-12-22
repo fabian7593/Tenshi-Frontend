@@ -55,7 +55,10 @@
       "orStart": "ou crie a sua",
       "suspendedTitle": "{name} está suspensa",
       "suspendedBody": "Ninguém pode entrar até a plataforma reativá-la.",
-      "suspendedReason": "Motivo: {reason}"
+      "suspendedReason": "Motivo: {reason}",
+      "goOn": "Continuar em {company}",
+      "goHome": "Ir para a página inicial",
+      "yours": "Suas empresas"
     },
     "invitation": {
       "title": "Você tem um convite",
@@ -75,6 +78,7 @@
       "mineTitle": "Suas empresas",
       "search": "Buscar empresa",
       "noMatch": "Nenhuma empresa encontrada",
+      "noneYet": "Você ainda não está em nenhuma empresa. Quando alguém convidar você, o convite aparece abaixo.",
       "current": "Atual",
       "enter": "Entrar",
       "enterCompany": "Entrar em {name}",
@@ -86,7 +90,11 @@
       "pausedHelpAgency": "{agency} pausou este espaço do cliente. Ninguém pode entrar até {agency} reativá-lo. Nada foi apagado.",
       "pausedNotice": "Esse espaço do cliente foi pausado pela agência, então você não pode entrar agora. Nada foi apagado: peça à agência para reativá-lo.",
       "pendingTitle": "Convites pendentes",
-      "none": "Você não tem convites pendentes."
+      "none": "Você não tem convites pendentes.",
+      "onHold": "Acesso suspenso",
+      "onHoldAbout": "Por que você não pode entrar em {name}",
+      "onHoldHelp": "Alguém que administra {name} suspendeu o seu acesso. Seu trabalho lá foi mantido. Peça para reativá-lo.",
+      "refusedNotice": "Agora você não pode entrar nessa empresa: seu acesso mudou ou a empresa foi encerrada. Estas são as suas empresas hoje."
     },
     "settings": {
       "title": "Configurações da empresa",
@@ -101,8 +109,10 @@
     "danger": {
       "cancel": "Cancelar",
       "leave": {
-        "title": "Sair desta empresa",
+        "title": "Sair de {name}",
         "body": "Você perde o acesso a ela. Sua conta e suas outras empresas continuam como estão.",
+        "ownerBody": "{name} é sua, e uma empresa sempre tem um proprietário. Para sair, primeiro transfira-a para alguém da equipe: em Membros, abra o menu da pessoa e escolha “Transferir a empresa”.",
+        "ownerButton": "Ir para Membros",
         "button": "Sair da empresa",
         "confirmTitle": "Sair de {name}?",
         "confirmBody": "Sua sessão será encerrada e você só poderá voltar se alguém convidar você de novo.",
@@ -113,9 +123,9 @@
         "previewFailed": "Não foi possível verificar o que o encerramento faria. Tente de novo em instantes.",
         "undo": "Desfazer o encerramento",
         "effect": {
-          "later": "Ela encerra em {date}, o último dia que você pagou.",
+          "later": "Ela encerra em {date}, o último dia já pago.",
           "now": "Ela encerra agora.",
-          "charges": "As cobranças param hoje. Você não será cobrado de novo.",
+          "charges": "As cobranças param hoje: não haverá outras.",
           "membersLater": "{count, plural, one {# pessoa perde o acesso em {date}.} other {# pessoas perdem o acesso em {date}.}}",
           "membersNow": "{count, plural, one {# pessoa perde o acesso agora.} other {# pessoas perdem o acesso agora.}}",
           "credits": "{count, plural, one {# crédito é perdido.} other {# créditos são perdidos.}}",
@@ -147,7 +157,7 @@
       "title": "Membros",
       "search": "Buscar membros",
       "you": "Você",
-      "suspended": "Suspenso",
+      "suspended": "Acesso suspenso",
       "pausedByPlan": "Pausado pelo plano",
       "pausedByPlanAbout": "Sobre pausado pelo plano",
       "pausedByPlanHelp": "O plano da empresa diminuiu, então esta pessoa foi pausada. Ela não ocupa assento e nada dela é apagado. Ela volta sozinha quando o plano crescer, ou reative-a se houver um assento livre.",
@@ -170,36 +180,43 @@
       },
       "actions": {
         "changeRole": "Mudar função",
+        "suspend": "Suspender",
         "reactivate": "Reativar",
         "transfer": "Transferir a empresa",
         "remove": "Remover da empresa"
       },
       "reactivate": {
-        "title": "Reativar {name}?",
+        "title": "Reativar {name} em {company}?",
         "body": "A pessoa pode entrar na empresa de novo e ocupa um assento do plano.",
         "bodyPlan": "A pessoa foi pausada quando o plano diminuiu. Reativá-la ocupa um assento livre do plano; se não houver, mude de plano primeiro.",
         "confirm": "Reativar",
-        "done": "Membro reativado."
+        "done": "{name} pode entrar de novo em {company}."
       },
       "changeRole": {
-        "title": "Mudar a função de {name}",
-        "body": "Você só pode dar funções abaixo da sua. A mudança vale na hora e {name} entra de novo.",
+        "title": "Mudar a função de {name} em {company}",
+        "body": "Você só pode dar funções abaixo da sua. A mudança vale na hora e {name} precisa entrar de novo.",
         "role": "Função",
         "pick": "Escolha uma função",
         "save": "Salvar função",
         "noRoles": "Esta empresa não tem nenhuma função que você possa dar.",
-        "done": "Função alterada."
+        "done": "{name} agora é {role} em {company}."
       },
       "remove": {
-        "title": "Remover {name}?",
+        "title": "Remover {name} de {company}?",
         "body": "{name} perde o acesso a {company} na hora. A conta continua como está e a pessoa pode ser convidada de novo.",
         "confirm": "Remover",
-        "done": "Membro removido."
+        "done": "{name} não está mais em {company}."
+      },
+      "suspend": {
+        "title": "Suspender {name} em {company}?",
+        "body": "{name} não poderá entrar em {company} até você reativar o acesso. A função e o trabalho continuam, e o assento fica livre para outra pessoa.",
+        "confirm": "Suspender",
+        "done": "O acesso de {name} a {company} foi suspenso."
       }
     },
     "transfer": {
       "title": "Transferir {company} para {name}",
-      "body": "{name} passa a ser o proprietário de {company}",
+      "body": "{company} passa a ser de {name}.",
       "effectOwner": "{name} pode encerrar a empresa, gerenciar a cobrança e transferi-la de novo.",
       "effectYou": "Você continua na empresa com a função que escolher abaixo. Você não pode recuperar a propriedade, a menos que {name} a transfira.",
       "effectSignIn": "Sua sessão nesta empresa termina: você entra de novo com sua nova função.",
@@ -207,7 +224,7 @@
       "roleHint": "Se você deixar o sistema escolher, vira administrador quando a empresa tem essa função, e membro quando não tem.",
       "roleDefault": "Deixar o sistema escolher",
       "confirm": "Transferir",
-      "done": "Empresa transferida."
+      "done": "{company} agora é de {name}."
     },
     "seats": {
       "invite": "Convidar",
@@ -224,7 +241,7 @@
       "title": "Convites",
       "search": "Buscar por e-mail",
       "otherRole": "Outra função",
-      "inviteTitle": "Convidar alguém",
+      "inviteTitle": "Convidar alguém para {company}",
       "columns": {
         "email": "E-mail",
         "status": "Status",
@@ -244,18 +261,19 @@
         "revoke": "Cancelar convite"
       },
       "revoke": {
-        "title": "Cancelar o convite para {email}?",
+        "title": "Cancelar o convite de {email} para {company}?",
         "body": "O link deixa de funcionar e o assento fica livre de novo.",
         "confirm": "Cancelar convite",
-        "cancel": "Manter"
+        "cancel": "Manter",
+        "done": "O convite de {email} foi cancelado."
       },
       "empty": {
         "title": "Ainda não há convites",
         "body": "As pessoas que você convidar aparecem aqui com o status delas."
       },
       "delivery": {
-        "sent": "Convite enviado para {email}.",
-        "created": "O link para {email} está pronto.",
+        "sent": "Convite para {company} enviado para {email}.",
+        "created": "O link para {email} entrar em {company} está pronto.",
         "linkHint": "Compartilhe você mesmo. Por segurança, ele só aparece agora; se você o perder, crie um novo na lista.",
         "preferLink": "Prefere copiar o link?",
         "copy": "Copiar link",
@@ -281,17 +299,18 @@
       "tableLabel": "Funções da empresa",
       "summaryLine": "{roles, plural, one {# função} other {# funções}} · {people, plural, one {# pessoa} other {# pessoas}}",
       "new": "Nova função",
-      "hint": "As funções novas ficam entre os níveis {min} e {max}. Crie só as que sua empresa precisa.",
+      "hint": "De cima para baixo: cada pessoa só vê e gerencia as funções abaixo da sua. Crie só as que sua empresa precisa.",
       "you": "Você",
       "yourRole": "Sua função",
       "fixed": "Fixa",
       "edit": "Editar",
       "editRole": "Editar a função {name}",
       "people": "{count, plural, one {# pessoa} other {# pessoas}}",
-      "summary": "Nível {level} · {people, plural, one {# pessoa} other {# pessoas}} · {permissions, plural, one {# permissão} other {# permissões}}",
+      "summary": "{people, plural, one {# pessoa} other {# pessoas}} · {permissions, plural, one {# permissão} other {# permissões}}",
+      "overNobody": "Nenhuma função",
       "columns": {
         "role": "Função",
-        "level": "Nível",
+        "over": "Acima de",
         "type": "Tipo",
         "people": "Pessoas",
         "permissions": "Permissões",
@@ -338,18 +357,24 @@
       },
       "editor": {
         "newTitle": "Nova função",
-        "newBody": "Escolha um nome, um nível e o que esta função pode fazer.",
+        "newBody": "Escolha um nome, o lugar e o que esta função pode fazer em {company}.",
         "kind": {
-          "template": "Modelo da plataforma",
-          "customized": "Personalizada para sua empresa",
-          "own": "Função própria"
+          "template": "Modelo da plataforma, em uso em {company}",
+          "customized": "Personalizada para {company}",
+          "own": "Função própria de {company}"
         },
         "templateNotice": "Ao salvar, criamos uma cópia desta função só para sua empresa. O modelo da plataforma não muda e, a partir daí, sua empresa usa a cópia.",
         "name": "Nome",
         "description": "Descrição",
-        "level": "Nível",
-        "levelHint": "De {min} a {max}: sempre abaixo do seu próprio nível. Um nível maior é mais sênior, e as pessoas só veem e gerenciam as funções abaixo da delas.",
-        "levelFixed": "Nível {level}, como o modelo. Uma cópia mantém o nível do modelo.",
+        "level": "Lugar entre as funções",
+        "levelAbove": "Acima de {role}",
+        "levelSame": "No mesmo nível de {role}",
+        "levelLowest": "A mais baixa",
+        "levelOver": "Pode gerenciar quem é: {roles}.",
+        "levelNobody": "Não gerencia ninguém.",
+        "levelExact": "Ajustar o lugar exato",
+        "levelExactHint": "Um número maior fica mais acima. Só é preciso para deixar espaço entre duas funções.",
+        "levelFixed": "Mantém o lugar do modelo.",
         "basedOn": "Baseada no modelo {name}. {count, plural, one {# pessoa a tem.} other {# pessoas a têm.}}",
         "reset": "Voltar para o modelo",
         "nobodyHasIt": "Ninguém tem esta função.",
@@ -359,17 +384,17 @@
         "cancel": "Cancelar",
         "create": "Criar função",
         "save": "Salvar alterações",
-        "created": "Função criada.",
-        "saved": "Função salva.",
-        "resetDone": "A função voltou para o modelo.",
-        "deleteDone": "Função excluída.",
+        "created": "Função {name} criada.",
+        "saved": "Função {name} salva.",
+        "resetDone": "{name} voltou ao modelo.",
+        "deleteDone": "Função {name} excluída.",
         "catalogFailedTitle": "Não foi possível carregar as permissões",
         "catalogFailedBody": "Tente de novo em instantes."
       }
     },
     "console": {
       "title": "Empresas",
-      "description": "Todas as empresas da plataforma. Abra uma para vê-la, renomeá-la, suspendê-la ou entrar como suporte.",
+      "description": "Todas as empresas da plataforma. Abra uma para ver o estado e o que você pode fazer com ela.",
       "search": "Buscar por nome da empresa ou e-mail do proprietário",
       "noPlan": "Sem plano",
       "covered": "Coberto por {agency}",
@@ -414,7 +439,7 @@
         },
         "status": {
           "active": "Ativo",
-          "suspended": "Suspenso",
+          "suspended": "Acesso suspenso",
           "removed": "Removido"
         },
         "empty": {
@@ -455,7 +480,7 @@
         "cancel": "Cancelar"
       },
       "rename": {
-        "title": "Renomear empresa",
+        "title": "Renomear {name}",
         "body": "O novo nome aparece para todos os membros da empresa.",
         "save": "Salvar nome"
       },
@@ -549,6 +574,80 @@
       "enterOther": "Entrar nessa empresa e abrir",
       "stay": "Ficar onde estou",
       "notYours": "Você não está nessa empresa, ou não pode entrar agora."
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Exemplo",
+      "companyName": {
+        "text": "O nome que aparece para sua equipe, nos convites e nos recibos. Você pode mudá-lo depois.",
+        "example": "Padaria Lua"
+      },
+      "inviteEmail": {
+        "text": "O e-mail da pessoa que vai entrar em {company}. Ela precisa entrar com esse mesmo e-mail, e ocupa um assento do plano desde o convite.",
+        "example": "carla@example.com"
+      },
+      "inviteRole": {
+        "text": "O que a pessoa poderá fazer em {company}. Você só vê as funções abaixo da sua e pode mudá-la depois em Membros.",
+        "example": "Membro: usa o aplicativo, sem administrar a empresa."
+      },
+      "memberRole": {
+        "text": "O que a pessoa poderá fazer nesta empresa a partir de agora. Nas outras empresas nada muda.",
+        "example": "Administrador: gerencia as pessoas, as funções e o plano."
+      },
+      "transferRole": {
+        "text": "A função que você mantém na empresa quando deixa de ser o proprietário.",
+        "example": "Administrador, para continuar gerenciando a equipe."
+      },
+      "roleName": {
+        "text": "Como sua equipe reconhece esta função ao dá-la a uma pessoa.",
+        "example": "Atendimento ao cliente"
+      },
+      "roleDescription": {
+        "text": "Uma frase sobre para que serve a função. Aparece na lista de funções.",
+        "example": "Responde ao chat do site e vê a equipe."
+      },
+      "roleLevel": {
+        "text": "Quem está acima de quem. Uma pessoa só vê e gerencia quem tem uma função abaixo da sua, e nunca dá uma função do seu nível ou acima.",
+        "example": "Um supervisor fica acima das pessoas que supervisiona."
+      },
+      "closeConfirm": {
+        "text": "É uma verificação para ninguém fechar a empresa por engano. Digite o nome exatamente como aparece."
+      },
+      "suspendReason": {
+        "text": "Por que a empresa é suspensa. O proprietário recebe por e-mail, então escreva para essa pessoa.",
+        "example": "Os dois últimos pagamentos falharam. Escreva para nós para resolver."
+      },
+      "supportReason": {
+        "text": "Por que você entra nesta empresa. O proprietário vê isso nas configurações da empresa.",
+        "example": "Perguntaram por que o relatório sai vazio."
+      }
+    },
+    "linkInvitation": {
+      "title": "Você foi convidado para {company}",
+      "role": "Você entrará com a função {role}.",
+      "agency": "{agency} administra {company}.",
+      "signedOut": "Entre, ou crie uma conta, com {hint}. Depois você entra em {company}.",
+      "useOther": "Entrar com outra conta",
+      "close": "Entendi",
+      "other": {
+        "body": "O convite é para {hint} e você entrou como {email}. Entre com essa conta para participar de {company}."
+      },
+      "gone": {
+        "title": "Este link de convite não funciona mais",
+        "body": "Talvez tenham enviado um mais novo: abra o último e-mail. Se também não funcionar, peça a quem convidou que envie de novo."
+      },
+      "accepted": {
+        "title": "O convite para {company} já foi usado",
+        "body": "Se você já entrou, {company} está na sua lista de empresas. Se não, peça um novo a quem convidou."
+      },
+      "expired": {
+        "title": "O convite para {company} expirou",
+        "body": "Peça a quem convidou que envie de novo: é só um clique."
+      },
+      "canceled": {
+        "title": "O convite para {company} foi cancelado",
+        "body": "Se você acha que é um engano, fale com quem convidou."
+      }
     }
   }
 }

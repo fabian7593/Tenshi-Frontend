@@ -7,11 +7,13 @@ import { MEMBERS_TABLE } from "../members-rules";
 import { MembersTable, type MemberView } from "./members-table";
 
 const reactivate = vi.hoisted(() => vi.fn());
+const suspend = vi.hoisted(() => vi.fn());
 vi.mock("../actions/members", () => ({
   changeRoleAction: vi.fn(),
   removeMemberAction: vi.fn(),
   transferOwnershipAction: vi.fn(),
   reactivateMemberAction: reactivate,
+  suspendMemberAction: suspend,
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }),
@@ -56,8 +58,9 @@ const show = () =>
           suspended: true,
           canManage: true,
         }),
+        row({ id: "4", name: "Ada Active", isSelf: false, canManage: true }),
       ]}
-      total={3}
+      total={4}
       state={parseTableState({}, MEMBERS_TABLE)}
       offered={[{ code: "member", name: "Member", level: 10, assignable: true }]}
       roleFilter={[]}
@@ -92,7 +95,7 @@ describe("a member paused by the plan", () => {
       screen.getAllByRole("button", { name: "Actions for Mia Member" })[0] as HTMLElement,
     );
     await user.click(screen.getByRole("menuitem", { name: "Reactivate" }));
-    const dialog = screen.getByRole("dialog", { name: "Reactivate Mia Member?" });
+    const dialog = screen.getByRole("dialog", { name: "Reactivate Mia Member in Acme Inc.?" });
     expect(dialog).toHaveTextContent("They were paused when the plan got smaller.");
     await user.click(within(dialog).getByRole("button", { name: "Reactivate" }));
     expect(reactivate).toHaveBeenCalledWith("2");
@@ -121,5 +124,24 @@ describe("a member paused by the plan", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent(
       "They can enter the company again and take a seat of the plan.",
     );
+  });
+});
+
+describe("suspending a member", () => {
+  it("is offered to who works in the company, names the person and the company, and says it is done", async () => {
+    suspend.mockResolvedValueOnce({ ok: true });
+    const { user } = show();
+    await user.click(
+      screen.getAllByRole("button", { name: "Actions for Ada Active" })[0] as HTMLElement,
+    );
+    expect(screen.queryByRole("menuitem", { name: "Reactivate" })).toBeNull();
+    await user.click(screen.getByRole("menuitem", { name: "Suspend" }));
+    const dialog = screen.getByRole("dialog", { name: "Suspend Ada Active in Acme Inc.?" });
+    expect(dialog).toHaveTextContent("Their role and their work stay");
+    await user.click(within(dialog).getByRole("button", { name: "Suspend" }));
+    expect(suspend).toHaveBeenCalledWith("4");
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 });

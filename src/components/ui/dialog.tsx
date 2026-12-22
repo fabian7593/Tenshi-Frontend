@@ -23,6 +23,9 @@ export interface DialogProps {
   mustChoose?: boolean;
 }
 
+const FIRST_FIELD =
+  "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [role=combobox]:not([disabled])";
+
 /** A centered window over the page. Focus is trapped, Escape closes it and focus returns to the trigger. */
 export function Dialog({
   open,
@@ -38,6 +41,7 @@ export function Dialog({
   const t = useTranslations("ui");
   // A dialog opened by state, without a trigger, gives the focus back to what had it before (a trigger does it by itself)
   const opener = useRef<HTMLElement | null>(null);
+  const content = useRef<HTMLDivElement>(null);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       {trigger === undefined ? null : (
@@ -48,9 +52,16 @@ export function Dialog({
         <DialogPrimitive.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
           {...(mustChoose ? { role: "alertdialog" } : {})}
-          onOpenAutoFocus={() => {
+          ref={content}
+          onOpenAutoFocus={(event) => {
             opener.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            // The first field gets the focus, not the (i) next to its label: the person types at once,
+            // and Escape closes the window instead of a note that opened by itself
+            const field = content.current?.querySelector<HTMLElement>(FIRST_FIELD);
+            if (field === null || field === undefined) return;
+            event.preventDefault();
+            field.focus();
           }}
           onCloseAutoFocus={(event) => {
             if (trigger !== undefined || opener.current === null || !opener.current.isConnected)

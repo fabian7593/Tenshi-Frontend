@@ -15,7 +15,7 @@ import {
 import { CompanyNameForm } from "./components/company-name-form";
 import { DangerZone } from "./components/danger-zone";
 import { SupportVisits } from "./components/support-visits";
-import { blockedBySupport, clockNow, daysUntil } from "./console-rules";
+import { blockedBySupport, clockNow, daysUntil, mayLeave } from "./console-rules";
 import { previewClose } from "./dal/company";
 import { listSupportVisits } from "./dal/console";
 
@@ -48,8 +48,7 @@ export async function CompanySettingsPage({ agency }: { agency?: ReactNode } = {
   const canEdit = can(context, "organization.update");
   const editBlocked = reasonOf("organization.update");
   const canClose = can(context, "organization.close");
-  // The owner does not leave: it hands the company over or closes it
-  const canLeave = context.role.systemKey !== "owner";
+  const canLeave = mayLeave(context);
   const preview = canClose ? await previewClose(session, organization.id) : null;
   const closesAt = preview !== null && preview.ok ? preview.value.closesAt : null;
   const visits =

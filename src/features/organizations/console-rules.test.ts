@@ -7,9 +7,11 @@ import {
   daysUntil,
   isCompanyStatus,
   isVisitOver,
+  mayLeave,
   visitEndTime,
   visitMinutes,
 } from "./console-rules";
+import { makeContext } from "../../../test/helpers";
 import { readReason } from "./schemas";
 
 const everything = () => true;
@@ -178,6 +180,22 @@ describe("what goes into a path", () => {
     expect(COMPANY_ID.test("../etc")).toBe(false);
     expect(COMPANY_ID.test("a b")).toBe(false);
     expect(COMPANY_ID.test("a?b=c")).toBe(false);
+  });
+
+  it("offers leaving only to a member who is not the owner", () => {
+    expect(mayLeave(makeContext())).toBe(true);
+    const owner = { code: "o", name: "Owner", level: 70, systemKey: "owner" as const };
+    expect(mayLeave(makeContext({ role: owner }))).toBe(false);
+    // Caro works in the client through her agency: she is no member of it, so there is nothing to leave
+    const agencyAccess = { agencyId: "1", agencyName: "Agency", agencyRole: "member" };
+    expect(mayLeave(makeContext({ agencyAccess }))).toBe(false);
+    const support = {
+      mode: "read",
+      until: "2030-01-01T00:00:00Z",
+      reason: "A question",
+      organizationId: "1",
+    } as const;
+    expect(mayLeave(makeContext({ support }))).toBe(false);
   });
 
   it("knows the statuses of a company", () => {

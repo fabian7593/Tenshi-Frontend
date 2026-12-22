@@ -29,7 +29,7 @@ function viewOf(wire: z.output<typeof brandingWire>): BrandingView {
   return {
     mode: wire.mode,
     level: wire.level,
-    plan: wire.plan ?? null,
+    plan: wire.plan_name?.trim() || null,
     hasFeature: wire.features.branding,
     hasWhiteLabel: wire.features.white_label,
     displayName: wire.display_name ?? "",

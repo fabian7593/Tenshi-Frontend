@@ -131,6 +131,21 @@ export async function reactivateMember(
   return result.ok ? { ok: true, value: true } : result;
 }
 
+/**
+ * `PUT /organization_member/edit?id=` with `status: suspended`: the member cannot enter the company until somebody gives
+ * the access back. Their sessions in it end and their seat is free; their role and their work stay.
+ */
+export async function suspendMember(
+  session: SessionData,
+  memberId: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "PUT", "/organization_member/edit", anyData, {
+    query: { id: memberId },
+    body: { status: "suspended" },
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}
+
 /** `DELETE /organization_member/delete?id=`: the member is removed (the row stays as `removed`). */
 export async function removeMember(
   session: SessionData,

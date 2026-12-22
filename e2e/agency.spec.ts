@@ -74,13 +74,13 @@ test.describe("the clients of an agency", () => {
 
     // The third client fits the plan of three
     await page.getByTestId("new-client").click();
-    await page.getByLabel("Client name").fill("Dot Dairy");
+    await page.getByLabel("Client name", { exact: true }).fill("Dot Dairy");
     await page.getByRole("button", { name: "Create client" }).click();
     await expect(page.getByRole("link", { name: "Dot Dairy" }).first()).toBeVisible();
 
     // The fourth does not: the sheet to change the plan opens by itself
     await page.getByTestId("new-client").click();
-    await page.getByLabel("Client name").fill("Eve Eatery");
+    await page.getByLabel("Client name", { exact: true }).fill("Eve Eatery");
     await page.getByRole("button", { name: "Create client" }).click();
     await expect(
       page
@@ -101,12 +101,12 @@ test.describe("the clients of an agency", () => {
     await expect(page.getByText("Covered by Acme Inc.")).toHaveCount(0);
     await expect(page.getByText("Pays for itself").first()).toBeVisible();
     await page.getByTestId("new-client").click();
-    await page.getByLabel("Client name").fill("Free Fruit");
+    await page.getByLabel("Client name", { exact: true }).fill("Free Fruit");
     await page.getByRole("button", { name: "Create client" }).click();
     await expect(page.getByRole("link", { name: "Free Fruit" }).first()).toBeVisible();
     // A space that pays for itself is still one more space of the agency: the fourth is refused like with "parent"
     await page.getByTestId("new-client").click();
-    await page.getByLabel("Client name").fill("Gold Grill");
+    await page.getByLabel("Client name", { exact: true }).fill("Gold Grill");
     await page.getByRole("button", { name: "Create client" }).click();
     await expect(
       page
@@ -187,7 +187,7 @@ test.describe("entering a client", () => {
     const assignments = page.getByTestId("assignments");
     await assignments.getByRole("combobox", { name: "Person to assign" }).click();
     await page.getByRole("option", { name: /Mara/ }).click();
-    await assignments.getByRole("button", { name: "Assign" }).click();
+    await assignments.getByRole("button", { name: "Assign", exact: true }).click();
     await expect(assignments).toContainText("mara.manager@example.com");
 
     const other = await browser.newContext();
@@ -283,7 +283,7 @@ test.describe("entering a client", () => {
     const assignments = page.getByTestId("assignments");
     await assignments.getByRole("combobox", { name: "Person to assign" }).click();
     await page.getByRole("option", { name: /Mara/ }).click();
-    await assignments.getByRole("button", { name: "Assign" }).click();
+    await assignments.getByRole("button", { name: "Assign", exact: true }).click();
     await expect(assignments).toContainText("mara.manager@example.com");
 
     const other = await browser.newContext();
@@ -330,28 +330,27 @@ async function addToClient(
 }
 
 test.describe("handing a client over", () => {
-  test("invite first, then type the email and the name; the client decides about the agency", async ({
+  test("invite first, then choose the person and type the name; the client decides about the agency", async ({
     page,
     request,
     browser,
   }) => {
     await agencyOn(request);
     await signIn(page, USERS.owner);
+    // With nobody of the client inside there is nobody to choose: the card says it and takes the person to invite them
+    await open(page, "/org/clients");
+    await page.getByRole("link", { name: "Bella Bakery" }).first().click();
+    const card = page.getByTestId("transfer-card");
+    await expect(card).toContainText("Nobody of Bella Bakery has joined this space yet");
+    await expect(
+      card.getByRole("button", { name: "Invite someone of Bella Bakery" }),
+    ).toBeVisible();
     await addToClient(page, request, "Bella Bakery");
 
     await page.getByRole("link", { name: "Bella Bakery" }).first().click();
-    const card = page.getByTestId("transfer-card");
-    await expect(card).toContainText("First enter this space and invite the person");
     const typedName = () => page.getByRole("dialog").getByLabel(/^Type .* to confirm$/);
-    // A person who is not in the space is refused on the field
-    await card.getByLabel("Email of the new owner").fill("nobody@example.com");
-    await card.getByRole("button", { name: "Hand over…" }).click();
-    await typedName().fill("Bella Bakery");
-    await page.getByRole("dialog").getByRole("button", { name: "Hand over" }).click();
-    await expect(card).toContainText(/member of the space|not a member|member/i);
-    await page.keyboard.press("Escape");
-
-    await card.getByLabel("Email of the new owner").fill(NEWCOMER);
+    await card.getByRole("combobox", { name: "New owner" }).click();
+    await page.getByRole("option", { name: new RegExp(NEWCOMER) }).click();
     await card.getByRole("button", { name: "Hand over…" }).click();
     const confirm = page.getByRole("dialog").getByRole("button", { name: "Hand over" });
     // The name has to be typed in full
@@ -461,9 +460,9 @@ test.describe("the agency on every screen", () => {
     await open(page, "/org/clients");
     await page.getByTestId("new-client").focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByLabel("Client name")).toBeFocused();
+    await expect(page.getByLabel("Client name", { exact: true })).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(page.getByLabel("Client name")).toHaveCount(0);
+    await expect(page.getByLabel("Client name", { exact: true })).toHaveCount(0);
     await expect(page.getByTestId("new-client")).toBeFocused();
   });
 

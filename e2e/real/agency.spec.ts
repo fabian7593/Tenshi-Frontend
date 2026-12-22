@@ -38,7 +38,7 @@ test("an agency creates a client, enters it, hands it over to an invited person 
   await open(page, "/org/clients");
   await expect(page.getByText("No clients yet")).toBeVisible();
   await page.getByTestId("new-client").click();
-  await page.getByLabel("Client name").fill("Real Client");
+  await page.getByLabel("Client name", { exact: true }).fill("Real Client");
   await page.getByRole("button", { name: "Create client" }).click();
   await expect(page.getByRole("link", { name: "Real Client" }).first()).toBeVisible();
   await expect(page.getByText("Covered by Agency Co").first()).toBeVisible();
@@ -96,7 +96,8 @@ test("an agency creates a client, enters it, hands it over to an invited person 
   await open(page, "/org/clients");
   await page.getByRole("link", { name: "Real Client" }).first().click();
   const card = page.getByTestId("transfer-card");
-  await card.getByLabel("Email of the new owner").fill(guest);
+  await card.getByRole("combobox", { name: "New owner" }).click();
+  await page.getByRole("option", { name: new RegExp(guest) }).click();
   await card.getByRole("button", { name: "Hand over…" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel(/^Type .* to confirm$/).fill("Real Client");

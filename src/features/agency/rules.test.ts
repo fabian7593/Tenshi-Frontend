@@ -198,12 +198,13 @@ describe("the menus by type of company", () => {
   const ids = (kind: "standard" | "agency" | "client", flags?: Parameters<typeof navFor>[2]) =>
     tabsOf(navFor(all, true, flags), { id: "org.home" }, org(kind)).map((entry) => entry.id);
 
-  it("gives a company that may have clients its Clients and Team access tabs, and a client space none", () => {
+  it("gives a company that may have clients its Clients tab, Team access with the first client, and a client space none", () => {
     expect(ids("agency")).toEqual(
       expect.arrayContaining(["org.clients", "org.team_access", "org.brand"]),
     );
     // A company with no client yet is standard to the backend and must still reach the first one
     expect(ids("standard")).toContain("org.clients");
+    expect(ids("standard")).not.toContain("org.team_access");
     expect(ids("client")).not.toContain("org.clients");
     expect(ids("client")).not.toContain("org.team_access");
   });

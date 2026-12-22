@@ -171,7 +171,9 @@ export function createAgencyMock(companies: CompaniesMock) {
         path === "/organization/clients" ||
         path === "/organization/clients/overview" ||
         path === "/organization/agency_rules" ||
-        /^\/organization\/clients\/[^/]+\/(assignments|transfer|pause|resume)$/.test(path);
+        /^\/organization\/clients\/[^/]+\/(assignments|possible_owners|transfer|pause|resume)$/.test(
+          path,
+        );
       const decisionRoute = path === "/organization/agency_access";
       if (!agencyRoute && !decisionRoute && path !== "/me/client_workspaces") return null;
       // Nothing of it exists when the switch is off, and the permission is not even checked
@@ -425,6 +427,20 @@ export function createAgencyMock(companies: CompaniesMock) {
         workspace.paused = false;
         workspace.pausedReason = null;
         return ok(clientRow(workspace.id), "Resume a client workspace");
+      }
+
+      const owners = /^\/organization\/clients\/([^/]+)\/possible_owners$/.exec(path);
+      if (owners !== null && method === "GET") {
+        if (!holds("organization.client_transfer")) return forbidden();
+        const workspace = workspacesOf(id).find((item) => item.id === owners[1]);
+        if (workspace === undefined) return refuse(404, "not_found");
+        if (workspace.transferred === true) return refuse(409, "client_already_transferred");
+        const active = store.members().filter((item) => item.status === "active");
+        const team = active.filter((item) => item.organizationId === id).map((item) => item.email);
+        const rows = active
+          .filter((item) => item.organizationId === workspace.id && !team.includes(item.email))
+          .map((item) => ({ user_id: item.email, ...names(item.email), email: item.email }));
+        return paged(rows, query, "The people it can be handed over to");
       }
 
       const transfer = /^\/organization\/clients\/([^/]+)\/transfer$/.exec(path);

@@ -84,7 +84,7 @@ test.describe("members", () => {
     await signIn(page, ACCOUNTS.owner);
     await open(page, "/org/members");
     await rowMenu(page, "Sol Support", "Remove from company");
-    await expect(page.getByRole("dialog")).toContainText("Remove Sol Support?");
+    await expect(page.getByRole("dialog")).toContainText("Remove Sol Support from Acme Inc.?");
     await page.getByRole("button", { name: "Remove", exact: true }).click();
     await expect(row(page, "Sol Support")).toHaveCount(0);
     // Nobody removes themselves: their own row has no menu
@@ -224,7 +224,7 @@ test.describe("members on the server", () => {
     await expect(gone).not.toContainText("gone@example.com");
     await expect(gone).not.toContainText(/\d{5,}/);
     await rowMenu(page, "Deleted account", "Remove from company");
-    await expect(page.getByRole("dialog")).toContainText("Remove Deleted account?");
+    await expect(page.getByRole("dialog")).toContainText("Remove Deleted account from Acme Inc.?");
   });
 
   test("the invitations say who invited", async ({ page }) => {
@@ -252,7 +252,9 @@ test.describe("seats and invitations", () => {
     await page.getByRole("radio", { name: /Copy a link/ }).click();
     await page.getByRole("button", { name: "Create link" }).click();
     const delivery = page.getByTestId("delivery");
-    await expect(delivery).toContainText(`Link for ${ACCOUNTS.newcomer} is ready.`);
+    await expect(delivery).toContainText(
+      `The link for ${ACCOUNTS.newcomer} to join Acme Inc. is ready.`,
+    );
     await expect(delivery).toContainText("shown only now");
     await expect(delivery.getByRole("button", { name: "Copy link" })).toBeVisible();
     await expect(
@@ -286,7 +288,9 @@ test.describe("seats and invitations", () => {
     };
     // "Resend email" sends it; "New link" only makes the link, shown right there
     await act("Resend email");
-    await expect(page.getByTestId("delivery")).toContainText("Invitation sent to");
+    await expect(page.getByTestId("delivery")).toContainText(
+      "Invitation to Acme Inc. sent to wes.waiting@example.com.",
+    );
     await act("New link");
     await expect(page.getByTestId("delivery")).toContainText("is ready");
     await expect(

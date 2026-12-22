@@ -14,6 +14,13 @@ test.beforeEach(async ({ request }) => {
   await resetMock(request);
 });
 
+/** The code of a color is folded under the ready colors and the picker. */
+async function writeColor(page: Page, value: string): Promise<void> {
+  const code = page.getByLabel("Color code", { exact: true });
+  if (!(await code.isVisible())) await page.getByText("Write the code of the color").click();
+  await code.fill(value);
+}
+
 const save = (page: Page) => page.getByRole("button", { name: "Save brand" }).click();
 
 test.describe("the brand of the company", () => {
@@ -33,17 +40,17 @@ test.describe("the brand of the company", () => {
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
     await expect(page.getByTestId("brand-form")).toBeVisible();
-    await expect(page.getByLabel("Address")).toHaveCount(0);
+    await expect(page.getByLabel("Address", { exact: true })).toHaveCount(0);
     await expect(page.getByLabel("Hide “powered by”")).toHaveCount(0);
 
-    await page.getByLabel("Display name").fill("Acme Studio");
-    await page.getByLabel("Accent color", { exact: true }).fill("#2563eb");
+    await page.getByLabel("Display name", { exact: true }).fill("Acme Studio");
+    await writeColor(page, "#2563eb");
     // Both themes are judged in words before saving
-    await expect(page.getByTestId("color-checks")).toContainText("Passes");
+    await expect(page.getByTestId("color-checks")).toContainText("reads well");
     await save(page);
     await expect(page.getByText("Brand saved.").first()).toBeVisible();
     await open(page, "/org/brand");
-    await expect(page.getByLabel("Display name")).toHaveValue("Acme Studio");
+    await expect(page.getByLabel("Display name", { exact: true })).toHaveValue("Acme Studio");
     // The shell wears the name of the company brand
     await expect(page.locator("aside").getByText("Acme Studio").first()).toBeVisible();
     // And so does the tab of the browser, on every page of the session
@@ -59,9 +66,9 @@ test.describe("the brand of the company", () => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    const accent = page.getByLabel("Accent color", { exact: true });
-    await accent.fill("#ffee00");
-    await expect(page.getByTestId("color-checks")).toContainText("Too low");
+    const accent = page.getByLabel("Color code", { exact: true });
+    await writeColor(page, "#ffee00");
+    await expect(page.getByTestId("color-checks")).toContainText("hard to read");
     await expect(page.getByTestId("preview-light")).toBeVisible();
     await expect(page.getByTestId("preview-dark")).toBeVisible();
     await save(page);
@@ -70,7 +77,7 @@ test.describe("the brand of the company", () => {
     await open(page, "/org/brand");
     await expect(accent).toHaveValue("");
     // A text that is not a color is told apart before sending
-    await accent.fill("blue");
+    await writeColor(page, "blue");
     await expect(page.getByText("Write a color like #1a73e8.")).toBeVisible();
   });
 
@@ -134,7 +141,7 @@ test.describe("the brand of the company", () => {
     await tenancy(request, { branding: "white_label", plan: { "org-1": "basic" } });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await expect(page.getByLabel("Address")).toHaveCount(0);
+    await expect(page.getByLabel("Address", { exact: true })).toHaveCount(0);
     await expect(page.getByTestId("plan-white-label")).toContainText(
       "need a plan with white label",
     );
@@ -184,8 +191,8 @@ test.describe("the sign-in page of a company", () => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await page.getByLabel("Display name").fill("Acme Studio");
-    await page.getByLabel("Accent color", { exact: true }).fill("#2563eb");
+    await page.getByLabel("Display name", { exact: true }).fill("Acme Studio");
+    await writeColor(page, "#2563eb");
     await page.getByRole("textbox", { name: "Address" }).fill("acme-studio");
     await page.getByTestId("logo-input").setInputFiles(logo());
     await expect(page.getByTestId("logo-current")).toBeVisible();
@@ -238,25 +245,18 @@ test.describe("the brand page on every screen", () => {
   test("keyboard: the fields and buttons are reached in order and the save works", async ({
     page,
     request,
-    browserName,
   }) => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await page.getByLabel("Display name").focus();
+    await page.getByLabel("Display name", { exact: true }).focus();
     await page.keyboard.type("Keys Co");
-    await page.keyboard.press("Tab");
-    const picker = page.getByLabel("Pick a color");
-    if (browserName === "webkit") {
-      // WebKit on Linux leaves a color input out of the Tab order: there Tab goes straight to the text field
-      if (await picker.evaluate((node) => node === document.activeElement))
-        await page.keyboard.press("Tab");
-    } else {
-      await expect(picker).toBeFocused();
-      await page.keyboard.press("Tab");
-    }
-    await expect(page.getByLabel("Accent color", { exact: true })).toBeFocused();
-    await page.keyboard.type("#2563eb");
+    // A ready color is a button: Tab reaches it and Enter chooses it
+    const blue = page.getByRole("button", { name: "Blue", exact: true });
+    await blue.focus();
+    await page.keyboard.press("Enter");
+    await expect(blue).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("color-checks")).toContainText("reads well");
     await page.getByRole("button", { name: "Save brand" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByText("Brand saved.").first()).toBeVisible();
@@ -267,7 +267,7 @@ test.describe("the brand page on every screen", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await page.getByLabel("Accent color", { exact: true }).fill("#2563eb");
+    await writeColor(page, "#2563eb");
     await expect(page.getByTestId("preview-dark")).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -281,7 +281,7 @@ test.describe("the brand page on every screen", () => {
       await useTheme(page, theme);
       await signIn(page, USERS.owner);
       await open(page, "/org/brand");
-      await page.getByLabel("Accent color", { exact: true }).fill("#2563eb");
+      await writeColor(page, "#2563eb");
       await expectNoViolations(page, `brand ${theme}`);
       await tenancy(request, { branding: "white_label", plan: { "org-1": "none" } });
       await open(page, "/org/brand");
@@ -293,7 +293,7 @@ test.describe("the brand page on every screen", () => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await page.getByLabel("Accent color", { exact: true }).fill("#2563eb");
+    await writeColor(page, "#2563eb");
     await save(page);
     await expect(page.getByText("Brand saved.").first()).toBeVisible();
     const slug = await page.getByRole("textbox", { name: "Address" }).inputValue();

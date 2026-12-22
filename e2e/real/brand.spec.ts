@@ -55,14 +55,15 @@ test("a company on a plan with white label saves its brand and wears it on its o
   await expect(page.getByTestId("brand-form")).toBeVisible();
 
   // A color that is not readable on both themes is refused by the backend, on its own field
-  await page.getByLabel("Accent color", { exact: true }).fill("#ffee00");
+  await page.getByText("Write the code of the color").click();
+  await page.getByLabel("Color code", { exact: true }).fill("#ffee00");
   await page.getByRole("button", { name: "Save brand" }).click();
   await expect(page.getByText("not readable enough on one of the themes")).toBeVisible();
 
   const slug =
     `brand-${real.settings.runId}-${Math.random().toString(36).slice(2, 6)}`.toLowerCase();
-  await page.getByLabel("Display name").fill("Brand Studio");
-  await page.getByLabel("Accent color", { exact: true }).fill("#2563eb");
+  await page.getByLabel("Display name", { exact: true }).fill("Brand Studio");
+  await page.getByLabel("Color code", { exact: true }).fill("#2563eb");
   await page.getByRole("textbox", { name: "Address" }).fill(slug);
   await page.getByTestId("logo-input").setInputFiles({
     name: "logo.png",

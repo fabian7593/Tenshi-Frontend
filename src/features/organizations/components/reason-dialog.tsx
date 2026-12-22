@@ -12,6 +12,7 @@ import {
   type ButtonProps,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import type { FieldHelp } from "@/lib/i18n/use-field-help";
 import { REASON_MAX } from "../console-rules";
 import type { CompanyState } from "../schemas";
 
@@ -19,6 +20,8 @@ interface FormProps {
   summary?: ReactNode;
   label: string;
   hint: string;
+  /** The (i) of the field: what the reason is for, and an example. */
+  help: FieldHelp;
   submitLabel: string;
   submitVariant: ButtonProps["variant"];
   action: (previous: CompanyState, formData: FormData) => Promise<CompanyState>;
@@ -30,6 +33,7 @@ function ReasonForm({
   summary,
   label,
   hint,
+  help,
   submitLabel,
   submitVariant,
   action,
@@ -49,7 +53,7 @@ function ReasonForm({
     <form onSubmit={submitKeeping(formAction)} className="flex flex-col gap-4" noValidate>
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
       {summary === undefined ? null : <p className="m-0 text-sm text-muted">{summary}</p>}
-      <Field label={label} hint={hint} error={fieldError} required>
+      <Field label={label} hint={hint} error={fieldError} required {...help}>
         {(control) => <Textarea {...control} name="reason" rows={3} maxLength={REASON_MAX + 100} />}
       </Field>
       <div className="flex flex-wrap justify-end gap-2">

@@ -33,8 +33,8 @@ Pestaña **Marca** del área Empresa, para quien tenga `organization.update` (el
    backend lo asocia a la empresa. **Quitar logo** lo borra.
 2. **Nombre visible.** Se muestra en la barra en lugar del nombre de la empresa, y en el título de cada pestaña de la sesión
    («Suscripción ·» y el nombre visible). Vacío significa el nombre de la empresa.
-3. **Color de acento.** Botones, enlaces y el ítem activo del menú. Un selector y un campo hexadecimal. Debajo, **¿Se lee
-   bien?** dice en palabras lo que va a juzgar el backend (WCAG 2.x, la regla de accesibilidad habitual):
+3. **Color de acento.** Botones, enlaces y el ítem activo del menú. Ocho colores con nombre, un selector para cualquier otro y, plegado,
+   un campo para escribir el código. Debajo, **¿Se lee bien?** dice en palabras lo que va a juzgar el backend (WCAG 2.x, la regla de accesibilidad habitual):
    - el color necesita un contraste de **3 a 1** contra el fondo de cada tema (claro y oscuro), porque se dibuja como botón,
      ícono o borde;
    - el texto sobre él, negro o blanco (el de más contraste), necesita **4.5 a 1**, porque se lee.
@@ -176,7 +176,8 @@ propia, con su gente, plan, datos y facturación, creada bajo la agencia. Úsala
 negocio que atiende a muchos: una agencia de redes sociales con un espacio por marca, un contador con un espacio por cliente.
 
 El backend llama agencia (`kind: agency`) a una empresa cuando ya tiene su primer cliente. Antes es una empresa normal, y
-aun así ve **Clientes** para poder crear el primero. Un espacio de cliente no tiene esa pestaña.
+aun así ve **Clientes** para poder crear el primero; **Acceso del equipo** aparece con ese primer cliente. Un espacio de cliente
+no tiene ninguna de las dos pestañas.
 
 > **¿A quién invito dónde?** Clientes y Acceso del equipo llevan una línea pequeña con una (i) que lo responde. **Tu equipo**:
 > invítalo a la agencia; entra a los clientes con las reglas de Acceso del equipo. **La gente de tu cliente**: invítala dentro
@@ -277,14 +278,14 @@ Con facturación `each`, el cliente paga por sí mismo como cualquier empresa y 
 Cuando el trabajo termina o el cliente quiere su espacio, la agencia lo **entrega**. El orden es a propósito:
 
 1. **Primero invita.** Entra al espacio del cliente e invita a la persona desde **Invitaciones**. Espera a que acepte.
-2. En la agencia, abre el cliente y escribe el **correo** de esa persona (ya debe ser miembro del espacio y no trabajar en tu
-   agencia: `agency_member` y `not_a_member` vuelven en el campo).
+2. En la agencia, abre el cliente y **elige a la persona** en la lista: solo trae a la gente del cliente que ya entró al espacio
+   (`GET /organization/clients/{id}/possible_owners`). Si todavía no hay nadie, la tarjeta lo dice y te lleva a invitar.
 3. **Escribe el nombre del espacio** para confirmar. Solo el dueño de la agencia puede hacerlo.
 
 La persona queda como **dueña** del espacio. La agencia pierde el acceso de inmediato y las sesiones de su gente terminan. El
 espacio sale de la cuenta de `client_workspaces` y, si la agencia tiene white label, deja de heredar su marca.
 
-> **¿Por qué «primero invita, luego escribe el correo»?** El espacio debe tener un dueño real antes de salir de la agencia, o
+> **¿Por qué «primero invita, luego elige»?** El espacio debe tener un dueño real antes de salir de la agencia, o
 > quedaría sin nadie. El backend rechaza a quien no sea miembro (nunca inventa un dueño). El nombre escrito es la protección
 > habitual para algo que no se puede deshacer desde la agencia.
 

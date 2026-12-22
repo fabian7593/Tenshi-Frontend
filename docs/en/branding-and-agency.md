@@ -32,8 +32,8 @@ Tab **Brand** of the Company area, for whoever holds `organization.update` (the 
    (tus), and the backend then attaches it to the company. **Remove logo** takes it off.
 2. **Display name.** Shown in the bar instead of the company name, and in the title of every tab of the session («Subscription ·»
    and the display name). Empty means the company name.
-3. **Accent color.** Buttons, links and the active menu item. A picker and a hex field. Under them, **Is it readable?** says
-   in words what the backend will judge (WCAG 2.x, the usual accessibility rule):
+3. **Accent color.** Buttons, links and the active menu item. Eight colors with a name, a picker for any other one and, folded, a field to
+   write the code. Under them, **Is it readable?** says in words what the backend will judge (WCAG 2.x, the usual accessibility rule):
    - the color needs a contrast of **3 to 1** against the background of each theme (light and dark), because it is drawn as
      a button, an icon or a border;
    - the text on it, black or white (the one with more contrast), needs **4.5 to 1**, because it is read.
@@ -174,7 +174,8 @@ own people, plan, data and billing, created under the agency. Use it when your c
 that serves many: a social media agency with a space per brand, an accountant with a space per client.
 
 The backend calls a company an agency (`kind: agency`) once it has its first client. Until then it is a normal company, and
-it still sees **Clients** so that it can create the first one. A client space itself has no such tab.
+it still sees **Clients** so that it can create the first one; **Team access** appears with that first client. A client space
+itself has none of the two tabs.
 
 > **Who do I invite where?** Clients and Team access carry a small line with an (i) that answers it. **Your team**: invite
 > them to the agency; they reach the clients by the rules of Team access. **Your client's people**: invite them inside
@@ -272,14 +273,15 @@ With `each` billing a client pays for itself like any company, and nothing says 
 When the work ends or the client wants its space, the agency **hands it over**. The order is deliberate:
 
 1. **Invite first.** Enter the client space and invite the person from **Invitations**. Wait until they accept.
-2. In the agency, open the client and write the person's **email** (they must already be a member of the space, and must
-   not work in your agency: `agency_member`, `not_a_member` come back on the field).
+2. In the agency, open the client and **choose the person** in the list: it only has the people of the client who already
+   entered the space (`GET /organization/clients/{id}/possible_owners`). With nobody yet, the card says so and takes you to
+   invite them.
 3. **Type the name of the space** to confirm. Only the owner of the agency can do it.
 
 The person becomes the **owner** of the space. The agency loses access at once and its people's sessions end. The client
 space leaves the count of `client_workspaces` and, with a white-label agency, stops inheriting its brand.
 
-> **Why "invite first, then type the email"?** The space must have a real owner before it leaves the agency, or it would
+> **Why "invite first, then choose"?** The space must have a real owner before it leaves the agency, or it would
 > be left with nobody. The backend refuses anyone who is not a member (it never invents an owner). The typed name is the
 > usual guard for something that cannot be undone from the agency.
 

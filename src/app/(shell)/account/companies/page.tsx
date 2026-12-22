@@ -11,7 +11,7 @@ export default async function Route({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // `?paused=1`: the person chose a client space its agency paused, and was sent here with a notice
-  const { paused } = await searchParams;
-  return <AccountCompaniesPage pausedNotice={paused === "1"} />;
+  // `?paused=1`: the person chose a client space its agency paused; `?refused=1`: any other company they cannot enter now
+  const { paused, refused } = await searchParams;
+  return <AccountCompaniesPage pausedNotice={paused === "1"} refusedNotice={refused === "1"} />;
 }

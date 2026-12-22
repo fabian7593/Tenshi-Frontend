@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Button, InlineAlert, Select, toast } from "@/components/ui";
+import { Button, InfoTip, InlineAlert, Select, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import { removeRuleAction, setRuleAction } from "../actions/access";
 import type { AgencyRule } from "../schemas";
 
@@ -32,6 +33,11 @@ export function RulesTable({
 }) {
   const t = useTranslations("agency.rules");
   const errors = useErrorText();
+  const help = useFieldHelp("agency.help");
+  const tip = (field: string, label: string) => {
+    const { helpLabel, ...rest } = help(field, label);
+    return <InfoTip label={helpLabel} {...rest} />;
+  };
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [drafts, setDrafts] = useState<Record<string, { client: string; scope: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -77,14 +83,17 @@ export function RulesTable({
               <li
                 key={role.code}
                 data-testid={`rule-${role.code}`}
-                className="grid gap-3 rounded-md border border-border bg-surface p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end"
+                className="grid gap-3 rounded-md border border-border bg-surface p-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
               >
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 sm:max-xl:col-span-2">
                   <span className="text-[13px] text-muted">{t("agencyRole")}</span>
                   <span className="font-semibold">{role.name}</span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[13px] text-muted">{t("clientRole")}</span>
+                  <span className="flex items-center gap-1.5 text-[13px] text-muted">
+                    {t("clientRole")}
+                    {tip("ruleRole", t("clientRole"))}
+                  </span>
                   <Select
                     label={`${t("clientRole")}: ${role.name}`}
                     value={draft.client}
@@ -99,7 +108,10 @@ export function RulesTable({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[13px] text-muted">{t("scope")}</span>
+                  <span className="flex items-center gap-1.5 text-[13px] text-muted">
+                    {t("scope")}
+                    {tip("ruleScope", t("scope"))}
+                  </span>
                   <Select
                     label={`${t("scope")}: ${role.name}`}
                     value={draft.scope}

@@ -1,6 +1,9 @@
 {
   "agency": {
-    "nav": { "clients": "客户", "teamAccess": "团队访问" },
+    "nav": {
+      "clients": "客户",
+      "teamAccess": "团队访问"
+    },
     "clients": {
       "title": "客户",
       "description": "你为客户管理的空间。",
@@ -14,7 +17,11 @@
         "members": "人员",
         "billing": "账单"
       },
-      "status": { "active": "有效", "suspended": "已停用", "closed": "已关闭" },
+      "status": {
+        "active": "有效",
+        "suspended": "已停用",
+        "closed": "已关闭"
+      },
       "filters": {
         "status": "状态",
         "transferred": "移交",
@@ -30,7 +37,7 @@
       "open": "打开{name}",
       "empty": {
         "title": "还没有客户",
-        "body": "为你的第一位客户创建空间。它有自己的人员、套餐和数据。"
+        "body": "你在为其他公司工作吗？为每个客户创建一个空间：它有自己的人员和数据，你的团队用现有账号即可进入。"
       }
     },
     "overview": {
@@ -44,12 +51,13 @@
       "noPlan": "无套餐"
     },
     "create": {
-      "title": "新建客户",
+      "title": "{agency}的新客户",
       "body": "只需要一个名称。之后你可以邀请人员并分配你的团队。",
       "name": "客户名称",
       "submit": "创建客户",
       "cancel": "取消",
-      "done": "客户已创建。"
+      "done": "{name}已准备就绪。",
+      "doneNext": "在列表中打开它，以邀请其人员或分配你的团队。"
     },
     "detail": {
       "title": "客户",
@@ -68,23 +76,25 @@
         "pickPlaceholder": "选择人员",
         "none": "你团队中的所有人都已分配。",
         "remove": "移除{name}",
+        "removeTitle": "要将{name}从{client}移除吗？",
         "removeBody": "对方对此客户的访问权限将立即终止，在其中打开的会话也会关闭。",
-        "added": "人员已分配。",
-        "removed": "分配已移除。",
+        "added": "{name}可以进入{client}了。",
+        "removed": "{name}已不再分配给{client}。",
         "assignedBy": "由{name}分配"
       }
     },
     "transfer": {
-      "title": "移交给客户",
+      "title": "将{name}移交给客户",
       "body": "客户将成为此空间的所有者，你的代理机构将不再拥有访问权限。只有代理机构的所有者可以执行此操作。",
-      "steps": "请先进入此空间，在“邀请”中邀请对方，并等待对方接受。之后再在此输入对方的邮箱。",
-      "stepsPaused": "对方已经是此空间的成员了吗？请在此输入对方的邮箱：移交会同时恢复空间。如果还不是，请先恢复空间并邀请对方。",
-      "email": "新所有者的邮箱",
-      "emailHint": "对方必须已是此空间的成员，且不在你的代理机构工作。",
+      "nobody": "{name}还没有人加入此空间。请邀请将成为所有者的人；对方接受后即可在此选择。",
+      "nobodyPaused": "客户方还没有人加入此空间。请先恢复它，再邀请将成为所有者的人；对方接受后即可在此选择。",
+      "invite": "邀请{name}的人",
+      "person": "新所有者",
+      "personHint": "仅显示已加入的客户方人员。",
+      "personPlaceholder": "选择一个人",
       "open": "移交…",
-      "dialogTitle": "移交{name}",
+      "dialogTitle": "要将{name}移交给{person}吗？",
       "explain": "你将失去对{name}及其人员、数据和账单的访问权限。代理机构无法撤销此操作；客户可以将你保留为协作方。",
-      "typeName": "输入空间名称以确认：{name}",
       "confirm": "移交",
       "cancel": "取消",
       "done": "{name}已移交。"
@@ -156,7 +166,6 @@
       "removeBody": "代理机构及其人员将永久失去访问权限。此操作无法撤销。",
       "remove": "移除代理机构…",
       "removeDialog": "移除{agency}",
-      "typeName": "输入代理机构名称以确认：{agency}",
       "confirm": "移除代理机构",
       "cancel": "取消",
       "removed": "代理机构已移除。"
@@ -172,6 +181,31 @@
       "tipLabel": "关于在哪里邀请谁的更多信息",
       "team": "你的团队：邀请他们加入代理机构。他们按照“团队访问”中的规则进入客户空间。",
       "clients": "客户的人员：在客户的空间内邀请他们（进入客户空间，然后前往“成员”）。"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "clientName": {
+        "text": "客户空间的名称。你的团队和客户的人员都会看到，也会显示在邀请中。",
+        "example": "北方咖啡"
+      },
+      "assignPerson": {
+        "text": "将为此客户工作的代理机构人员。仅对访问范围为“仅分配的”的角色有意义。"
+      },
+      "newOwner": {
+        "text": "将成为所有者的客户方人员。此后由其决定你的代理机构在此空间中可以做什么。"
+      },
+      "agencyRole": {
+        "text": "代理机构人员在你公司中可执行操作的上限。每个人获得此角色或更低的角色，绝不会更高。",
+        "example": "成员，让其工作但不管理你的人员。"
+      },
+      "ruleRole": {
+        "text": "拥有此代理机构角色的人员进入客户空间后可以执行的操作。",
+        "example": "“无访问权限”：该角色不能进入任何客户。"
+      },
+      "ruleScope": {
+        "text": "可进入哪些客户：全部，或仅限每个人在客户页面中被分配的客户。"
+      }
     }
   }
 }

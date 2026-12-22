@@ -172,7 +172,7 @@ test.describe("members a smaller plan paused", () => {
     // window keeps the reason
     await control(request, "/__seats", { id: "org-1", limit: 5 });
     await rowMenu(page, "Mia Member", "Reactivate");
-    const dialog = page.getByRole("dialog", { name: "Reactivate Mia Member?" });
+    const dialog = page.getByRole("dialog", { name: "Reactivate Mia Member in Acme Inc.?" });
     await expect(dialog).toContainText("They were paused when the plan got smaller");
     await dialog.getByRole("button", { name: "Reactivate" }).click();
     await expect(page.getByTestId("need-sheet-upgrade")).toBeVisible();
@@ -183,7 +183,7 @@ test.describe("members a smaller plan paused", () => {
     // With room, the member is active again
     await control(request, "/__seats", { id: "org-1", limit: null });
     await dialog.getByRole("button", { name: "Reactivate" }).click();
-    await expect(page.getByText("Member reactivated.").first()).toBeVisible();
+    await expect(page.getByText("Mia Member can enter Acme Inc. again.").first()).toBeVisible();
     await expect(row(page, "Mia Member").getByTestId("paused-by-plan")).toHaveCount(0);
   });
 });
@@ -207,7 +207,7 @@ test.describe("client spaces of an agency", () => {
 
     // A paused space does not count: one more client fits the plan of two
     await page.getByTestId("new-client").click();
-    await page.getByLabel("Client name").fill("Dot Dairy");
+    await page.getByLabel("Client name", { exact: true }).fill("Dot Dairy");
     await page.getByRole("button", { name: "Create client" }).click();
     await expect(page.getByRole("link", { name: "Dot Dairy" }).first()).toBeVisible();
 

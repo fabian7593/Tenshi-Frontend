@@ -29,8 +29,14 @@ export function RolePermissions({
   readOnly?: boolean;
 }) {
   const t = useTranslations("organizations.roles.permissions");
+  const modules = useTranslations("modules.names");
+  // The name every module already has in the app; inside a company "Companies" reads better as "Company"
   const moduleName = (module: string) =>
-    t.has(`modules.${module}`) ? t(`modules.${module}`) : humanizeCode(module);
+    t.has(`modules.${module}`)
+      ? t(`modules.${module}`)
+      : modules.has(`${module}.title`)
+        ? modules(`${module}.title`)
+        : humanizeCode(module);
   const count = (items: readonly PermissionView[]) =>
     items.filter((item) => chosen.has(item.key)).length;
   return (

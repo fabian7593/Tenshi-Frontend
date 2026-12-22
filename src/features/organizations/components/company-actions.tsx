@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button, ConfirmDialog, Dialog } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import type { CompanyActions } from "../console-rules";
 import type { CompanyState } from "../schemas";
 import { CompanyNameForm } from "./company-name-form";
@@ -42,6 +43,7 @@ export function CompanyActionBar({
 }) {
   const t = useTranslations("organizations.console");
   const errors = useErrorText();
+  const help = useFieldHelp("organizations.help");
   const [open, setOpen] = useState<Open>(null);
   const [pending, startTransition] = useTransition();
   const [failure, setFailure] = useState<CompanyState["view"]>(undefined);
@@ -109,7 +111,7 @@ export function CompanyActionBar({
           onOpenChange={(next) => {
             if (!next) close();
           }}
-          title={t("rename.title")}
+          title={t("rename.title", { name })}
           description={t("rename.body")}
         >
           <CompanyNameForm
@@ -131,6 +133,7 @@ export function CompanyActionBar({
           description={t("suspend.effects")}
           label={t("reasonLabel")}
           hint={t("suspend.hint")}
+          help={help("suspendReason", t("reasonLabel"))}
           submitLabel={t("suspend.confirm")}
           submitVariant="danger"
           action={handlers.suspend}
@@ -165,6 +168,7 @@ export function CompanyActionBar({
           summary={t("support.rules", { minutes: supportMinutes })}
           label={t("support.reasonLabel")}
           hint={t("support.hint")}
+          help={help("supportReason", t("support.reasonLabel"))}
           submitLabel={t("support.confirm")}
           action={handlers.support}
         />
