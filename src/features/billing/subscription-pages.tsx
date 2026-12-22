@@ -93,10 +93,7 @@ export async function SubscriptionPage({ searchParams }: { searchParams: Promise
     <Frame money={!covered && payable && canManageBilling(access.context)}>
       {covered ? (
         <CoveredCard
-          agencyName={
-            access.context.agencyAccess?.agencyName ??
-            (mine.ok ? (mine.value.coveredBy ?? null) : null)
-          }
+          agencyName={access.context.agencyAccess?.agencyName ?? mine.value.coveredBy ?? null}
         />
       ) : mine.ok ? (
         <SubscriptionSummary
@@ -204,10 +201,7 @@ export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<P
         <LoadError />
       ) : mine.value.covered ? (
         <CoveredCard
-          agencyName={
-            access.context.agencyAccess?.agencyName ??
-            (mine.ok ? (mine.value.coveredBy ?? null) : null)
-          }
+          agencyName={access.context.agencyAccess?.agencyName ?? mine.value.coveredBy ?? null}
         />
       ) : catalog.value.plans.length === 0 ? (
         <InlineAlert tone="info">{t("description")}</InlineAlert>
