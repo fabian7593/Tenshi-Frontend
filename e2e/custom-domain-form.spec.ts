@@ -26,7 +26,7 @@ const TECHNICAL = /https|ssl|tls|certificate|certificado|証明書|证书|caddy/
 const words = async (page: Page) => (await card(page).innerText()).replace(/https?:\/\/\S+/g, "");
 
 const write = async (page: Page, domain: string) => {
-  await card(page).getByLabel("Write your domain").fill(domain);
+  await card(page).getByLabel("Write your domain", { exact: true }).fill(domain);
   await card(page).getByRole("button", { name: "Continue" }).click();
 };
 

@@ -18,7 +18,9 @@ async function chooseTopUp(page: Page) {
   await card(page)
     .getByRole("radio", { name: /Automatic top-up/ })
     .click();
-  await card(page).getByLabel("Buy it when fewer credits than this are left").fill("80");
+  await card(page)
+    .getByLabel("Buy it when fewer credits than this are left", { exact: true })
+    .fill("80");
   await save(page).click();
   await expect(card(page).getByTestId("auto-pay-badge")).toHaveText("Automatic top-up");
 }
@@ -40,7 +42,9 @@ test.describe("when the credits run out (/credits)", () => {
       .getByRole("radio", { name: /Automatic top-up/ })
       .click();
     // A tenth of the first pack and three purchases a month are offered from the start
-    const threshold = card(page).getByLabel("Buy it when fewer credits than this are left");
+    const threshold = card(page).getByLabel("Buy it when fewer credits than this are left", {
+      exact: true,
+    });
     await expect(threshold).toHaveValue("50");
     await expect(card(page).getByTestId("auto-pay-most")).toHaveText(
       "You spend at most $15 a month (3 × $5).",
@@ -64,9 +68,9 @@ test.describe("when the credits run out (/credits)", () => {
 
     await page.reload();
     await expect(card(page).getByRole("radio", { name: /Automatic top-up/ })).toBeChecked();
-    await expect(card(page).getByLabel("Buy it when fewer credits than this are left")).toHaveValue(
-      "80",
-    );
+    await expect(
+      card(page).getByLabel("Buy it when fewer credits than this are left", { exact: true }),
+    ).toHaveValue("80");
 
     // Off again: the AI stops when the credits run out, and the numbers stay for next time
     await card(page)
@@ -77,9 +81,9 @@ test.describe("when the credits run out (/credits)", () => {
     await card(page)
       .getByRole("radio", { name: /Automatic top-up/ })
       .click();
-    await expect(card(page).getByLabel("Buy it when fewer credits than this are left")).toHaveValue(
-      "80",
-    );
+    await expect(
+      card(page).getByLabel("Buy it when fewer credits than this are left", { exact: true }),
+    ).toHaveValue("80");
   });
 
   test("paying at the end of the month only when the plan lends, and up to its most", async ({
@@ -95,7 +99,7 @@ test.describe("when the credits run out (/credits)", () => {
     await autoPay(request, { overage: 3000 });
     await page.reload();
     await overage.click();
-    const limit = card(page).getByLabel("Most credits used before paying");
+    const limit = card(page).getByLabel("Most credits used before paying", { exact: true });
     await expect(card(page)).toContainText("Up to 3,000 credits with your plan.");
     await limit.fill("5000");
     await save(page).click();

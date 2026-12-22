@@ -86,10 +86,10 @@ test.describe("the subscriptions of the platform", () => {
     // Extend: a day in the past is refused by the form, a day in the future is saved
     await menu(page, "Hooli", "Extend the end");
     dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Last day").fill(dayFromNow(-2));
+    await dialog.getByLabel("Last day", { exact: true }).fill(dayFromNow(-2));
     await expect(dialog.getByText("The day must be in the future.")).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Save the day" })).toBeDisabled();
-    await dialog.getByLabel("Last day").fill(dayFromNow(90));
+    await dialog.getByLabel("Last day", { exact: true }).fill(dayFromNow(90));
     await dialog.getByRole("button", { name: "Save the day" }).click();
     await expect(page.getByText("End date saved.", { exact: true })).toBeVisible();
 
@@ -106,7 +106,7 @@ test.describe("the subscriptions of the platform", () => {
     dialog = page.getByRole("dialog");
     const end = dialog.getByRole("button", { name: "End now" });
     await expect(end).toBeDisabled();
-    await dialog.getByLabel(/Type .* to confirm/).fill("Hooli");
+    await dialog.getByLabel(/^Type .* to confirm/).fill("Hooli");
     await end.click();
     await expect(page.getByText("Subscription ended.", { exact: true })).toBeVisible();
     await expect(row(page, "Hooli")).toContainText("Canceled");
@@ -124,9 +124,9 @@ test.describe("the subscriptions of the platform", () => {
     await page.getByRole("option", { name: "Pro" }).click();
     await dialog.getByRole("radio", { name: "Until a date" }).click();
     await expect(dialog.getByRole("button", { name: "Give plan" })).toBeDisabled();
-    await dialog.getByLabel("Last day").fill(dayFromNow(-1));
+    await dialog.getByLabel("Last day", { exact: true }).fill(dayFromNow(-1));
     await expect(dialog.getByText("The day must be in the future.")).toBeVisible();
-    await dialog.getByLabel("Last day").fill(dayFromNow(200));
+    await dialog.getByLabel("Last day", { exact: true }).fill(dayFromNow(200));
     await dialog.getByRole("button", { name: "Give plan" }).click();
     await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
     const day = (days: number) =>
@@ -139,8 +139,8 @@ test.describe("the subscriptions of the platform", () => {
       0,
     );
     await card.getByRole("button", { name: "Extend the end" }).click();
-    await expect(dialog.getByLabel("Last day")).toHaveValue(dayFromNow(200));
-    await dialog.getByLabel("Last day").fill(dayFromNow(300));
+    await expect(dialog.getByLabel("Last day", { exact: true })).toHaveValue(dayFromNow(200));
+    await dialog.getByLabel("Last day", { exact: true }).fill(dayFromNow(300));
     await dialog.getByRole("button", { name: "Save the day" }).click();
     await expect(card).toContainText(day(300));
   });
@@ -155,9 +155,9 @@ test.describe("the subscriptions of the platform", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox", { name: "Plan" }).click();
     await page.getByRole("option", { name: "Pro" }).click();
-    await dialog.getByLabel("People").fill("2.5");
+    await dialog.getByLabel("People", { exact: true }).fill("2.5");
     await expect(dialog.getByText(/Write a whole number from 1/)).toBeVisible();
-    await dialog.getByLabel("People").fill("30");
+    await dialog.getByLabel("People", { exact: true }).fill("30");
     await dialog.getByRole("button", { name: "Give plan" }).click();
     await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
     await expect(card).toContainText("30");

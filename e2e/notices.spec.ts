@@ -222,7 +222,7 @@ test.describe("the sheet of a refused call", () => {
     await credits(request, { refuse });
     await signIn(page, USERS.client);
     await open(page, "/account");
-    await page.getByLabel("First name").fill("Anita");
+    await page.getByLabel("First name", { exact: true }).fill("Anita");
     await page.getByRole("button", { name: "Save changes" }).click();
   }
 
@@ -308,8 +308,8 @@ test.describe("the sheet for who cannot buy", () => {
     await signIn(page, "sue.super@example.com");
     await open(page, "/platform/organizations/org-1");
     await page.getByTestId("adjust-open").click();
-    await page.getByLabel("Amount").fill("10");
-    await page.getByLabel("Reason").fill("Test");
+    await page.getByLabel("Amount", { exact: true }).fill("10");
+    await page.getByLabel("Reason", { exact: true }).fill("Test");
     await page.getByTestId("adjust-confirm").click();
     await expect(page.getByTestId("need-sheet-upgrade")).toBeVisible();
     await expect(page.getByRole("dialog")).toContainText("Ask the owner or an admin");
@@ -335,8 +335,8 @@ test.describe("looks", () => {
       await signIn(page, "sue.super@example.com");
       await open(page, "/platform/organizations/org-1");
       await page.getByTestId("adjust-open").click();
-      await page.getByLabel("Amount").fill("10");
-      await page.getByLabel("Reason").fill("Test");
+      await page.getByLabel("Amount", { exact: true }).fill("10");
+      await page.getByLabel("Reason", { exact: true }).fill("Test");
       await page.getByTestId("adjust-confirm").click();
       await expect(page.getByTestId("need-sheet-upgrade")).toBeVisible();
       await expectNoViolations(page, `sheet ${theme}`, true);

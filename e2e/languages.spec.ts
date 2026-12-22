@@ -59,9 +59,9 @@ test.describe("a browser in Simplified Chinese", () => {
   }) => {
     await open(page, "/register");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await page.getByLabel("名字").fill("Wei");
-    await page.getByLabel("姓氏").fill("Zhang");
-    await page.getByLabel("邮箱").fill("wei@example.com");
+    await page.getByLabel("名字", { exact: true }).fill("Wei");
+    await page.getByLabel("姓氏", { exact: true }).fill("Zhang");
+    await page.getByLabel("邮箱", { exact: true }).fill("wei@example.com");
     await page.getByLabel("密码", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "注册", exact: true }).click();
     await expect(page.getByRole("heading", { name: "请查看你的邮箱" })).toBeVisible();

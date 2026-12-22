@@ -96,7 +96,7 @@ test.describe("sign-in", () => {
     await page.goto("/sign-in");
     await submitSignIn(page, USERS.twoFactor);
     await page.getByRole("button", { name: "Use a recovery code" }).click();
-    await page.getByLabel("Recovery code").fill(TEST_RECOVERY_CODE);
+    await page.getByLabel("Recovery code", { exact: true }).fill(TEST_RECOVERY_CODE);
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page).toHaveURL(/\/app$/);
   });

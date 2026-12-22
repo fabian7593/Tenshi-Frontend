@@ -71,7 +71,7 @@ async function refund(page: Page, mode: "full" | "partial", amount = ""): Promis
   const dialog = page.getByRole("dialog");
   if (mode === "partial") {
     await dialog.getByRole("radio", { name: /Part of it/ }).click();
-    await dialog.getByLabel(/Amount to give back/).fill(amount);
+    await dialog.getByLabel(/^Amount to give back/).fill(amount);
   }
   await dialog.getByTestId("refund-typed").fill(amount === "" ? "50" : amount);
   await dialog.getByTestId("refund-confirm").click();
@@ -98,7 +98,7 @@ test.describe("the payments of the platform", () => {
     await expect(page.getByRole("heading", { name: "Payments", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /^PAY-MK/ })).toHaveCount(3);
 
-    await page.getByRole("searchbox").fill("MK000002");
+    await page.getByRole("searchbox", { name: "Search by reference" }).fill("MK000002");
     await expect(page).toHaveURL(/q=MK000002/);
     await expect(page.getByRole("link", { name: /^PAY-MK/ })).toHaveCount(1);
     await expect(page.getByTestId("payment-status").first()).toHaveAttribute(
@@ -167,7 +167,7 @@ test.describe("the payments of the platform", () => {
     await page.getByTestId("reject-open").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByTestId("reject-confirm")).toBeDisabled();
-    await dialog.getByLabel(/Reason for the customer/).fill("The amount does not match");
+    await dialog.getByLabel(/^Reason for the customer/).fill("The amount does not match");
     await dialog.getByTestId("reject-confirm").click();
     await expect(toast(page, "Payment rejected.")).toBeVisible();
     await expect(page.getByTestId("payment-status").first()).toHaveAttribute(
@@ -225,7 +225,7 @@ test.describe("the payments of the platform", () => {
     await page.getByTestId("refund-open").click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("radio", { name: /Part of it/ }).click();
-    await dialog.getByLabel(/Amount to give back/).fill("40.01");
+    await dialog.getByLabel(/^Amount to give back/).fill("40.01");
     await expect(dialog.getByText(/at most \$40/)).toBeVisible();
     await dialog.getByRole("radio", { name: /All that is left/ }).click();
     await dialog.getByTestId("refund-typed").fill("40");
