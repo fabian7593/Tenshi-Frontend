@@ -19,6 +19,7 @@ import { CheckoutOrder } from "./components/checkout-order";
 import { OwnerBalance } from "./components/owner-balance";
 import { ReturnStatus } from "./components/return-status";
 import { loadPurchase } from "./checkout-purchase";
+import { checkoutPlace } from "./checkout-place";
 import {
   isFree,
   orderOfChange,
@@ -113,17 +114,8 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
   const taken = order?.taken?.discount ?? 0;
   if (!frontendConfig.PAYMENTS.COUPONS || (taken > 0 && coupon?.applied === null)) coupon = null;
 
-  const invites = request.from === "invitations";
-  const backHref =
-    request.kind === "pack"
-      ? "/credits"
-      : request.kind === "seats"
-        ? invites
-          ? "/org/invitations"
-          : "/billing"
-        : request.kind === "renew"
-          ? "/billing"
-          : "/billing/plans";
+  const place = checkoutPlace(request);
+  const backHref = place.back;
   // Nothing to pay any more (it was paid in another tab, the price is gone): back to where it is chosen
   if (order === null && canPay) return redirect(backHref);
 
@@ -150,7 +142,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
       <PageHeader
         title={t("title")}
         description={t(`description.${about}`)}
-        crumbs={await pageCrumbs("/billing", t("title"))}
+        crumbs={await pageCrumbs(place.section, t("title"))}
         actions={
           /* On a phone the breadcrumb already is the way back (the pattern of the shell): one back, not two */
           <Button asChild variant="secondary" className="max-md:hidden">
