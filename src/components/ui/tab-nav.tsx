@@ -3,7 +3,7 @@
 import Link from "./link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "./cn";
 import {
@@ -64,27 +64,7 @@ export function TabNav({ items, label }: { items: readonly TabNavItem[]; label: 
   const activeRef = useRef<HTMLAnchorElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [cut, setCut] = useState(false);
-  useEffect(() => {
-    const list = listRef.current;
-    const frame = list?.closest("nav");
-    if (list === null || frame === null || frame === undefined) return;
-    // Against the whole row, not the strip: the button takes room of the strip, and would make itself needed for ever
-    const measure = () => {
-      const tabs = [...list.children].reduce(
-        (sum, tab) => sum + tab.getBoundingClientRect().width + 4,
-        0,
-      );
-      setCut(tabs > frame.clientWidth + 4);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(frame);
-    observer.observe(list);
-    return () => {
-      observer.disconnect();
-    };
-  }, [items]);
-  useEffect(() => {
+  const showActive = useCallback(() => {
     // Only the strip moves sideways: never the page (a link to an anchor below keeps its place).
     const link = activeRef.current;
     if (link === null) return;
@@ -96,7 +76,32 @@ export function TabNav({ items, label }: { items: readonly TabNavItem[]; label: 
     const margin = 24;
     if (box.left < frame.left) strip.scrollLeft -= frame.left - box.left + margin;
     else if (box.right > frame.right) strip.scrollLeft += box.right - frame.right + margin;
-  }, [pathname, cut]);
+  }, []);
+  useEffect(() => {
+    const list = listRef.current;
+    const frame = list?.closest("nav");
+    if (list === null || frame === null || frame === undefined) return;
+    // Against the whole row, not the strip: the button takes room of the strip, and would make itself needed for ever
+    const measure = () => {
+      const tabs = [...list.children].reduce(
+        (sum, tab) => sum + tab.getBoundingClientRect().width + 4,
+        0,
+      );
+      setCut(tabs > frame.clientWidth + 4);
+      // A window made narrower (or a phone turned) keeps the current tab in sight too
+      showActive();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    observer.observe(list);
+    return () => {
+      observer.disconnect();
+    };
+  }, [items, showActive]);
+  useEffect(() => {
+    showActive();
+  }, [pathname, cut, showActive]);
   return (
     <nav aria-label={label} className="flex min-w-0 items-start gap-1">
       <div className="min-w-0 flex-1">

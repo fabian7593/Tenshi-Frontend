@@ -232,6 +232,37 @@ describe("TabNav", () => {
       );
     });
 
+    it("keeps the current tab in sight when the window becomes narrower", () => {
+      inWidth(900);
+      const resized: (() => void)[] = [];
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: () => void) {
+            resized.push(callback);
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      renderIntl(<TabNav label="Account sections" items={sections} />);
+      const strip = screen.getByRole("link", { name: "Security" }).closest<HTMLElement>(".hscroll");
+      expect(strip).not.toBeNull();
+      // Now the strip is 150 px wide, and the current tab is beyond its right edge
+      vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(400);
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(150);
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: Element,
+      ) {
+        if (this.getAttribute("aria-current") === "page")
+          return DOMRect.fromRect({ x: 200, width: 100 });
+        return DOMRect.fromRect({ x: 0, width: 150 });
+      });
+      for (const callback of resized) callback();
+      expect(strip?.scrollLeft).toBe(174);
+      vi.unstubAllGlobals();
+    });
+
     it("there is no button when they all fit", () => {
       inWidth(900);
       renderIntl(<TabNav label="Account sections" items={sections} />);
