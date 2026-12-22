@@ -110,16 +110,16 @@ export function resolveFeatures(
   /** Optional allow-list of the environment: with one, only the providers of the backend that are also in it. */
   allowedProviders: readonly string[] | null = null,
 ): FeatureFlags {
-  const allowed = (setting: boolean | "auto", offered: boolean | undefined): boolean =>
+  const switchedOn = (setting: boolean | "auto", offered: boolean | undefined): boolean =>
     setting !== false && offered !== false;
   const providers = resolveOAuthProviders(capabilities?.oauth_providers, allowedProviders);
-  const social = allowed(features.SOCIAL_SIGN_IN, providers.length > 0);
+  const social = switchedOn(features.SOCIAL_SIGN_IN, providers.length > 0);
   return {
-    REGISTRATION: allowed(features.REGISTRATION, capabilities?.registration),
-    PASSWORD_RECOVERY: allowed(features.PASSWORD_RECOVERY, capabilities?.password_recovery),
-    TWO_FACTOR: allowed(features.TWO_FACTOR, capabilities?.two_factor),
+    REGISTRATION: switchedOn(features.REGISTRATION, capabilities?.registration),
+    PASSWORD_RECOVERY: switchedOn(features.PASSWORD_RECOVERY, capabilities?.password_recovery),
+    TWO_FACTOR: switchedOn(features.TWO_FACTOR, capabilities?.two_factor),
     SOCIAL_SIGN_IN: social,
-    NEWS_PREFERENCES: allowed(features.NEWS_PREFERENCES, capabilities?.news_emails),
+    NEWS_PREFERENCES: switchedOn(features.NEWS_PREFERENCES, capabilities?.news_emails),
     SESSIONS_PAGE: features.SESSIONS_PAGE,
     PRIVACY_PAGE: features.PRIVACY_PAGE,
     oauthProviders: social ? providers : [],
