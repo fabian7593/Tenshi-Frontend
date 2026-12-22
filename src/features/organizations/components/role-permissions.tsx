@@ -87,7 +87,8 @@ function PermissionRow({
   const scopeLocked = state.scopeLocked || readOnly;
   // "Everything" is not offered to a person who can only give "their own rows" (unless the role already has it)
   const scopes: Scope[] = state.canChooseAll || state.scope === "all" ? ["all", "own"] : ["own"];
-  const scoped = state.on && state.scope !== null;
+  const scope = state.on ? state.scope : null;
+  const scoped = scope !== null;
   // The switch sits beside the text; on a phone the choice of "everything" or "their own" goes under the text, so that
   // the text keeps the width of the row instead of a column of two or three words
   return (
@@ -117,14 +118,14 @@ function PermissionRow({
           }}
         />
       </div>
-      {scoped ? (
+      {scope !== null ? (
         <div
           className="col-span-2 sm:col-span-1 sm:col-start-2 sm:min-w-44"
           data-testid="permission-scope"
         >
           <Select
             label={t("scopeOf", { name: item.name })}
-            value={state.scope}
+            value={scope}
             disabled={scopeLocked}
             onValueChange={(value) => {
               onChange(item.key, value === "own" ? "own" : "all");
