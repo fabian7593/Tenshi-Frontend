@@ -183,7 +183,7 @@
       },
       "timeZone": {
         "text": "The city whose clock it follows. If you travel, it still runs at the time of that city.",
-        "example": "Costa Rica"
+        "example": "New York"
       },
       "credits": {
         "text": "The most AI credits it may spend each time. If it needs more, it stops and tells you.",

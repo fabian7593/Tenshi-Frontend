@@ -8,6 +8,12 @@ import { messagesOf } from "./render";
 
 const english = flatten(messagesOf("en"));
 
+/** The texts that are a name written the same in every language, so they stay the English one, and why. */
+const SAME_IN_EVERY_LANGUAGE: Record<string, string> = {
+  "app.name": "the name of the product",
+  "credits.platform.rates.providers.gemini": "the name of an AI provider (Google Gemini)",
+};
+
 describe("the texts of every language", () => {
   it("have the same keys, the same values and no empty text", () => {
     expect(checkMessages(process.cwd(), LANGUAGES)).toEqual([]);
@@ -38,12 +44,12 @@ describe("the texts of every language", () => {
     expect(errors).toEqual([]);
   });
 
-  it("are translated: no sentence is still the English one (only the name of the product)", () => {
+  it("are translated: no sentence is still the English one (only the names written the same everywhere)", () => {
     for (const language of LANGUAGES.filter((code) => code !== "en")) {
       const same = [...flatten(messagesOf(language))].filter(
         ([key, text]) => text === english.get(key) && /[a-z]{3,} [a-z]{3,}/i.test(text),
       );
-      expect(same.map(([key]) => key)).toEqual(["app.name"]);
+      expect(same.map(([key]) => key).sort()).toEqual(Object.keys(SAME_IN_EVERY_LANGUAGE).sort());
     }
   });
 

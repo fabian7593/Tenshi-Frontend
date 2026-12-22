@@ -1725,7 +1725,7 @@
         },
         "city": {
           "text": "The city of the address.",
-          "example": "San José"
+          "example": "San Francisco"
         },
         "state": {
           "text": "The state, province or region, if your country uses one.",
@@ -1737,7 +1737,7 @@
         },
         "country": {
           "text": "The country of the address. Search it by its name.",
-          "example": "Costa Rica"
+          "example": "United States"
         }
       },
       "admin": {
