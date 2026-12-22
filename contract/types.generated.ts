@@ -104,6 +104,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai_credit_rate/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The providers and models the editor of the rates offers
+         * @description Every provider Tenshi knows; for each one the models the AI profiles of this app use (configured: true) and the ones that already have a rate. The configured ones go first. "*" (any provider or model) is not listed: the screen says it in words.
+         */
+        get: operations["getAiCreditRateOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/agents": {
         parameters: {
             query?: never;
@@ -135,7 +155,7 @@ export interface paths {
         put?: never;
         /**
          * Chat with the assistant, with the memory of a conversation
-         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer. 3.1.19, what it uses (GET /ai/knowledge): sources, general and web, each one true or false; a missing one takes the default of the company, one against a lock answers 403 (reason knowledge_locked, kind) and nothing left 400 (reason nothing_to_use). The sources read only the chunks found by meaning with AI.RAG.MIN_SIMILARITY. With general false the answer uses only the sources and the web (nothing found: no_sources); with it true the model answers what they do not cover and says so. The web is the credit action ai.web_search (402 without credits; web_credits says its part of credits), its results are numbered after the files and their citations have web true and url. A search that fails answers 503 (reason web_failed). knowledge: what the answer used. 3.1.23, app: the AI works in the app with the tools the role of the person allows. What reads runs while it answers (the event tool { name, status } of the stream, status running, ok, failed...; the pieces sent before it are not the answer; tools lists them). An answer that says it did something it did not goes back to the model once (the event restart: what was sent before it is not the answer); when it insists, unconfirmed is true: nothing was changed, whatever it says. What changes something does not run: finish_reason "awaiting_approval" with run, the run of agents that waits; approve or reject it with POST /ai/runs/{id}/continue and follow it with its events: its answer enters the conversation. 3.1.24, task instead of message: a task of GET /ai/tasks with the value of each of its blanks. The server writes the question and uses what the task says; the conversation keeps its title and its values with the question. 400 with the blank that is missing (task.values.<blank>), 404 for a task I do not see and 409 (reason task_unavailable, why) when it needs something that is not on here. 3.1.25, cards: what a screen draws under the answer, at most 4, each { kind, data }; the kind report brings the query the AI made of the data (module reports): ask it again with POST /reports/results. 3.1.27: the question is kept from the moment it is asked: the conversation says answering until its answer is saved, also when the client left (AI.CHAT.ON_LEAVE). One answer at a time: 409 with the reason still_answering (that conversation) or same_question (the same question of mine is being answered in the conversation conversation_id), and nothing is asked nor charged.
+         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. A message that only asks to remember something is answered by the code (finish_reason "memory", 0 credits, a card "memory"). 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer. 3.1.19, what it uses (GET /ai/knowledge): sources, general and web, each one true or false; a missing one takes the default of the company, one against a lock answers 403 (reason knowledge_locked, kind) and nothing left 400 (reason nothing_to_use). The sources read only the chunks found by meaning with AI.RAG.MIN_SIMILARITY, or with the words of the question. With general false the answer uses only the sources and the web (nothing found: no_sources); with it true the model answers what they do not cover and says so. The web is the credit action ai.web_search (402 without credits; web_credits says its part of credits), its results are numbered after the files and their citations have web true and url. A search that fails answers 503 (reason web_failed). knowledge: what the answer used. 3.1.23, app: the AI works in the app with the tools the role of the person allows. What reads runs while it answers (the event tool { name, status } of the stream, status running, ok, failed...; the pieces sent before it are not the answer; tools lists them). An answer that says it did something it did not goes back to the model once (the event restart: what was sent before it is not the answer); when it insists, unconfirmed is true: nothing was changed, whatever it says. What changes something does not run: finish_reason "awaiting_approval" with run, the run of agents that waits; approve or reject it with POST /ai/runs/{id}/continue and follow it with its events: its answer enters the conversation. 3.1.24, task instead of message: a task of GET /ai/tasks with the value of each of its blanks. The server writes the question and uses what the task says; the conversation keeps its title and its values with the question. 400 with the blank that is missing (task.values.<blank>), 404 for a task I do not see and 409 (reason task_unavailable, why) when it needs something that is not on here. 3.1.25, cards: what a screen draws under the answer, at most 4, each { kind, data }; the kind report brings the query the AI made of the data (module reports): ask it again with POST /reports/results. 3.1.27: the question is kept from the moment it is asked: the conversation says answering until its answer is saved, also when the client left (AI.CHAT.ON_LEAVE). One answer at a time: 409 with the reason still_answering (that conversation) or same_question (the same question of mine is being answered in the conversation conversation_id), and nothing is asked nor charged.
          */
         post: operations["postAiChat"];
         delete?: never;
@@ -2013,7 +2033,7 @@ export interface paths {
         };
         /**
          * The chat for the customers of the company
-         * @description Spec 130 (5.10): state on, off or not_in_plan (the plan of the company does not include it: nothing shows to visitors). settings.public_key is null until the first save. usage: the conversations of this month (UTC) and the lower of the limit of the plan and the one of the company. files: the sources it may read. In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         * @description Spec 130 (5.10): state on, off or not_in_plan (the plan of the company does not include it: nothing shows to visitors). settings.public_key is null until the first save. usage: the conversations of this month (UTC) and the lower of the limit of the plan and the one of the company. files: the sources it may read. seen: the websites that opened its line in the last 30 days (allowed false: it is not in origins, so the chat does not show there). In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
          */
         get: operations["getCustomerChat"];
         /**
@@ -2150,6 +2170,26 @@ export interface paths {
          * @description It answers only from the sources the company chose, with its rules always on, and charges the credits of the company. kind: answer, unknown (the sources do not say it), out_of_bounds (the rules: answer is their message), unavailable (no month left or no credits: nothing charged) or limit (the conversation is full). offer_email: show the field to leave an email. session: the token the browser keeps (send it back). 400 message too_long; 403 origin_not_allowed; 429 too_many (per visitor and per address).
          */
         post: operations["postCustomerChatPublicByKeyMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/public/{key}/opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The web says on which website the line of a company was opened (public)
+         * @description Only with the API key of the web: without it nothing is noted. The answer is always the same, also for a key that does not exist, so it tells nothing about the companies. The company reads it in seen (GET /customer-chat): its line is on the website, or the address is missing in its list. It reads no body: the website is the header.
+         */
+        post: operations["postCustomerChatPublicByKeyOpened"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2696,7 +2736,7 @@ export interface paths {
         };
         /**
          * Every feature flag, described (read only, for the super admin)
-         * @description FEATURE_FLAGS of the configuration is the only place that changes a flag; this list only shows it. reach: off (ENABLED false: nobody, the plans neither), everyone, some (some roles, some people, a share of the people and/or the plans that include it) or plans_only (not in FEATURE_FLAGS: only the plans that include it). people is how many user ids FEATURE_FLAGS lists (never the ids). Role and plan names in the language of Accept-Language. Needs module.read (the permission of GET /app/modules).
+         * @description FEATURE_FLAGS of the configuration is the only place that changes a flag; this list only shows it. reach: off (ENABLED false: nobody, the plans neither), everyone, some (some roles, some people, a share of the people and/or the plans that include it) or plans_only (not in FEATURE_FLAGS: only the plans that include it). people is how many user ids FEATURE_FLAGS lists (never the ids). label is its name for people (NAME), null without one. Texts, role and plan names in the language of Accept-Language. Needs module.read (the permission of GET /app/modules).
          */
         get: operations["getFeaturesFlags"];
         put?: never;
@@ -2970,7 +3010,7 @@ export interface paths {
         };
         /**
          * Search the logs (for the Logs screen of the super admin)
-         * @description The newest first, paginated like every list. from and to: a day (2026-12-20, the whole day) or a moment (ISO 8601). level: error (the type ERROR or a status of 500 or more), warning (a refusal: a status from 400 to 499 or the type WARN) or info (the rest). q: a text in the message, the method, the class or the action. person: an email (or a part of it) or a user id. Each row has the person it was about (name and email) and its technical details apart. 400 data { reason: "invalid_date" | "invalid_level" }.
+         * @description The newest first, paginated like every list. from and to: a day (2026-12-20, the whole day) or a moment (ISO 8601). level: error (the type ERROR or a status of 500 or more), warning (a refusal: a status from 400 to 499 or the type WARN) or info (the rest). q: a text in the message, the method, the class or the action. starts (with q): beginnings of messages that count as found too, one per line, for a screen that says some messages in its own words. person: an email or a name (or a part of them) or a user id. routine: true brings also the automatic tasks that ended well (they run every minute; the ones that failed are always there). Each row has the person it was about (name and email) and its technical details apart. 400 data { reason: "invalid_date" | "invalid_level" }.
          */
         get: operations["getLogs"];
         put?: never;
@@ -3357,6 +3397,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/credits/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How much of the credits of my agency each client used this month
+         * @description The clients an agency pays for use its credits (TENANCY.SUB_ACCOUNT_CREDITS "shared"). Multi-tenant: organization.billing. A company without clients gets an empty list; the workspace of a client answers 409 with data.reason credits_paid_by_agency.
+         */
+        get: operations["getMeCreditsClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/credits/history": {
         parameters: {
             query?: never;
@@ -3364,7 +3424,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My AI credit ledger, the newest first */
+        /**
+         * My AI credit ledger, the newest first
+         * @description An agency reads which client used the credits (used_by), and filters by one: ?used_by_organization_id=. A client whose agency pays reads only what it used itself: the rows consume, with balance_after, reserved_after and available_after null.
+         */
         get: operations["getMeCreditsHistory"];
         put?: never;
         post?: never;
@@ -3625,7 +3688,7 @@ export interface paths {
         };
         /**
          * The organizations where the user is an active member
-         * @description A company the platform suspended is listed with status suspended (switching into it answers 403 organization_suspended); suspended_reason is told to its owner only. kind (agency, client or standard) and agency say what kind of company it is for this person; when any is agency the web also calls GET /me/client_workspaces. paused: a paused client workspace (switching into it answers 409 workspace_paused).
+         * @description A company the platform suspended is listed with status suspended (switching into it answers 403 organization_suspended); suspended_reason is told to its owner only. kind (agency, client or standard) and agency say what kind of company it is for this person; when any is agency the web also calls GET /me/client_workspaces. paused: a paused client workspace (switching into it answers 409 workspace_paused). With on_hold=true the companies that suspended this person come at the end, with on_hold: true: for a screen that says why they cannot enter, never a way in.
          */
         get: operations["getMeOrganizations"];
         put?: never;
@@ -4515,7 +4578,7 @@ export interface paths {
         put?: never;
         /**
          * Invite an email to the active organization (the answer has the token and the link, only now)
-         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself. accept_url and the button of the email use the custom domain of the company while it applies (GET /organization/branding, custom_domain). 402 reason seats_limit when there is no free seat: per_seat true says the plan is paid per seat (buy more with POST /me/subscription/seats); false, that another plan is needed.
+         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself. accept_url and the button of the email use the custom domain of the company while it applies (GET /organization/branding, custom_domain). 402 reason seats_limit when there is no free seat: per_seat true says the plan is paid per seat (buy more with POST /me/subscription/seats); false, that another plan is needed. 409 reason already_member, or already_invited when an invitation to that email can still be accepted (send it again with POST /organization_invitation/{id}/resend).
          */
         post: operations["postOrganizationInvitationAdd"];
         delete?: never;
@@ -5091,6 +5154,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organization/clients/{id}/possible_owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The people a client workspace can be handed over to
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_transfer (the owner of the agency). The active members of the workspace with an active account who are not people of the agency, by name: send one of them as user_id to POST /organization/clients/{id}/transfer. An empty list means that nobody of the client accepted an invitation yet. 409 client_already_transferred after the hand-over: its people are not the agency's to see any more.
+         */
+        get: operations["getOrganizationClientsByIdPossibleOwners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organization/clients/{id}/resume": {
         parameters: {
             query?: never;
@@ -5398,7 +5481,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every payment (the admin) */
+        /**
+         * Every payment (the admin)
+         * @description ?payer= finds the payments by a part of the name or the email of who paid, or of the name of the company; ?user_id= those of one account.
+         */
         get: operations["getPayments"];
         put?: never;
         post?: never;
@@ -5843,6 +5929,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plan/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a plan can include, by name: the features, the limits and the kinds of credits
+         * @description The catalog of the editor of plans: what the modules that are on declare (planFeatures, planLimits and creditTypes of defineModule), the flags of FEATURE_FLAGS and what a plan already has and nobody declares (declared: false). available: false = the configuration of the project does not use it now. The texts are in the language of the request (Accept-Language). Permission plan.get_all.
+         */
+        get: operations["getPlanOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plans": {
         parameters: {
             query?: never;
@@ -6151,6 +6257,26 @@ export interface paths {
         get: operations["getPublicBrandingByDomain"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * PUBLIC: what the invitation of a link says (its company, role, account and whether it still works)
+         * @description Needs the API key, no JWT: the token of the link is the proof, and the email that carried it says the same. The front end asks it before the person signs in, so they know which company they join and with which account (email_hint is the invited email with its name hidden). agency_name comes for a client workspace. 404 (reason not_found) for a link that a newer one replaced and for a company that is closed. Nobody joins with this route.
+         */
+        post: operations["postPublicInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7921,16 +8047,6 @@ export interface components {
              */
             type?: "GENERAL" | "SYSTEM" | "SECURITY" | "BILLING";
             /**
-             * @description Subject of the email, or the name of a text of the email messages file.
-             * @example Your password was changed
-             */
-            subject?: string;
-            /**
-             * @description Body of the email, or the name of a text of the email messages file.
-             * @example We changed the password of your account.
-             */
-            email_message?: string;
-            /**
              * @description Short text the bell of the front end shows.
              * @example Your password was changed
              */
@@ -8152,6 +8268,18 @@ export interface components {
             is_deleted?: boolean;
             fail_login_number?: number;
         };
+        AiCreditRateOptions: {
+            providers: {
+                /** @description The code of the provider, as a rate stores it */
+                provider: string;
+                /** @description An AI profile of this app uses it */
+                configured: boolean;
+                models: {
+                    model: string;
+                    configured: boolean;
+                }[];
+            }[];
+        };
         CreditActionPrice: {
             id: number;
             /** @description Declared in the code (declareCreditAction); it never changes */
@@ -8203,6 +8331,8 @@ export interface components {
             available: number;
             /** @description 3.1.27: what the available ones are part of: the credits of the period (used or not) and of the packs not used up yet */
             total: number;
+            /** @description Most of them are used (CREDITS.LOW_NOTICE_PERCENT, 80 %): the same rule as the notice credits.low */
+            low: boolean;
             expiring_soon: {
                 credits: number;
                 /** Format: date-time */
@@ -8212,6 +8342,11 @@ export interface components {
                 rows: components["schemas"]["CreditLedgerEntry"][];
                 pagination: components["schemas"]["Pagination"];
             };
+            /** @description The agency whose credits this client workspace uses: give them to the agency (an adjustment that adds is refused here, 409) */
+            paid_by: {
+                id: string;
+                name: string;
+            } | null;
         };
         CreditAdjustmentResult: {
             entry: components["schemas"]["CreditLedgerEntry"];
@@ -8427,19 +8562,26 @@ export interface components {
                 type: "user" | "organization";
                 id: string;
             };
-            /** @description Credits the owner has */
-            balance: number;
-            /** @description Credits held by AI calls that did not finish */
-            reserved: number;
-            /** @description balance - reserved: what can be spent now */
-            available: number;
-            /** @description 3.1.27: what the available ones are part of: the credits of the period (used or not) and of the packs not used up yet */
-            total: number;
+            balance: number | null;
+            reserved: number | null;
+            available: number | null;
+            total: number | null;
+            /** @description Most of them are used (CREDITS.LOW_NOTICE_PERCENT, 80 %): the same rule as the notice credits.low */
+            low: boolean;
             expiring_soon: {
                 credits: number;
                 /** Format: date-time */
                 expires_at: string;
             }[];
+            /** @description Only in the workspace of a client whose agency pays the credits (TENANCY.SUB_ACCOUNT_CREDITS "shared"): the numbers of the wallet are null, because they are of the agency. null for everybody else */
+            paid_by_agency: {
+                /** @description The agency that pays */
+                name: string;
+                /** @description false: none are left, ask the agency */
+                has_credits: boolean;
+                /** @description What this workspace used this month (UTC) */
+                used_this_month: number;
+            } | null;
         };
         CreditAutoPay: {
             /** @description What the owner chose; null = nothing (the AI stops when the credits run out) */
@@ -8497,6 +8639,8 @@ export interface components {
             auto_pay: components["schemas"]["CreditAutoPay"];
         };
         CreditCaps: {
+            /** @description The name of the agency that pays the credits of this client workspace: there is nothing to cap here (mine is the cap of a person of its team); else null */
+            paid_by_agency: string | null;
             /** @description CREDITS.CAPS.ENABLED: false = no cap is checked nor can be set */
             enabled: boolean;
             /** @description The month of the caps (UTC), e.g. 2026-12 */
@@ -8545,6 +8689,22 @@ export interface components {
                 /** @description What the person used this month */
                 used: number;
             }[] | null;
+        };
+        CreditsByClient: {
+            /** @description The calendar month (UTC): 2026-12 */
+            month: string;
+            /** @description false: every client has its own credits, or there are no agencies */
+            shared: boolean;
+            /** @description Everything used this month */
+            total: number;
+            /** @description What the agency used itself */
+            own: number;
+            clients: {
+                /** @description The client workspace */
+                id: string;
+                name: string;
+                used: number;
+            }[];
         };
         CreditHistory: {
             rows: components["schemas"]["CreditLedgerEntry"][];
@@ -8639,6 +8799,8 @@ export interface components {
             } | null;
             /** @description 2.1p: a paused client workspace: it is listed, but switching into it answers 409 workspace_paused */
             paused: boolean;
+            /** @description The company suspended this person: listed only with ?on_hold=true (always false without it), and switching into it answers 403 not_member */
+            on_hold: boolean;
         };
         PaymentMethodList: {
             /** @description The principal first, then the backup, then the newest */
@@ -8866,6 +9028,8 @@ export interface components {
             complimentary: boolean;
             /** @description Only present (true) in a client workspace whose subscription is paid by its agency (TENANCY.SUB_ACCOUNT_BILLING = parent): plan is the plan of the agency, subscription is null and nothing can be bought here. It never shows anything of the payment of the agency */
             covered_by_agency?: boolean;
+            /** @description With covered_by_agency: the name of the agency that pays, which the people of the workspace read ("Covered by ..."), as in paid_by_agency of GET /me/credits. Added in 2.1.0 */
+            agency_name?: string;
         };
         SubscribeResult: {
             payment?: components["schemas"]["BillingPayment"] | null;
@@ -9296,6 +9460,8 @@ export interface components {
             seats: components["schemas"]["SeatUse"] | null;
             metrics: {
                 metric: string;
+                /** @description Its name for people, in the language of the request (null: no module declares it) */
+                name?: string | null;
                 /**
                  * @description From the end of the metric name: _per_day, _per_week, _per_month; any other name is lifetime (never resets)
                  * @enum {string}
@@ -9409,6 +9575,8 @@ export interface components {
             kind: "template" | "customized" | "own";
             /** @description The template a copy comes from */
             based_on: string | null;
+            /** @description The name of that template, in the language of the request; null for a role that is not a copy */
+            based_on_name: string | null;
             /** @description The company can give it to members and in invitations */
             assignable: boolean;
             /** @description The caller may edit it (switch on, and the role is below the caller's level) */
@@ -9502,6 +9670,8 @@ export interface components {
             applied: boolean;
             /** @description The plan of the company (null without the module billing) */
             plan: string | null;
+            /** @description The name of that plan in the language of the person: show this, never the code (null without the module billing) */
+            plan_name: string | null;
             features: {
                 /** @description The plan of the company includes the feature branding (without the module billing: true) */
                 branding: boolean;
@@ -9634,6 +9804,12 @@ export interface components {
             assigned_by: string | null;
             /** Format: date-time */
             created_date: string;
+        };
+        ClientPossibleOwner: {
+            user_id: string;
+            first_name: string | null;
+            last_name: string | null;
+            email: string;
         };
         ClientOverview: {
             /** @description Over every workspace of the agency, not only the page */
@@ -9874,6 +10050,8 @@ export interface components {
                 name: string;
                 email: string;
             } | null;
+            /** @description The name of the plan in the language of the request (null: the payment is not for a plan) */
+            plan_name?: string | null;
             id: number;
             reference: string;
             user_id?: string;
@@ -9997,6 +10175,10 @@ export interface components {
             trial_days: number;
             /** @description The feature flags of the plan */
             features: string[];
+            /** @description code -> its name for people, in the language of the request (only the features a module declares: GET /plan/options) */
+            feature_names?: {
+                [key: string]: string;
+            };
             limits: {
                 metric: string;
                 limit: number;
@@ -10005,11 +10187,15 @@ export interface components {
                  * @enum {string}
                  */
                 period: "day" | "week" | "month" | "lifetime";
+                /** @description Its name for people, in the language of the request (null: no module declares it) */
+                name?: string | null;
             }[];
             /** @description Credits the plan gives at the start of each period (every month in a period longer than a month) */
             credits: {
                 type: string;
                 credits: number;
+                /** @description Its name for people, in the language of the request (null: no module declares it) */
+                name?: string | null;
                 /** @description 3.1.3: the most unused credits that pass to the next period while the plan stays (0 = they expire at its end) */
                 rollover_max: number;
                 /** @description 3.1.3: the most credits a customer may use and pay later (the overage; 0 = none) */
@@ -10027,6 +10213,70 @@ export interface components {
             active_subscribers?: number;
             /** @description Only in the lists: current subscriptions in a free trial */
             trial_subscribers?: number;
+        };
+        PlanOptions: {
+            /** @description The headings that have something, in their order */
+            groups: {
+                key: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                name: string;
+            }[];
+            features: {
+                /** @description What features of a plan keeps */
+                code: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                name: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                description: string | null;
+                /** @description The heading it goes under (groups) */
+                group: string;
+                /** @description false: no module declares it, a plan (or FEATURE_FLAGS) has it: the application knows what it is */
+                declared: boolean;
+                /** @description false: the configuration of the project does not use it now, so it changes nothing in a plan */
+                available: boolean;
+            }[];
+            limits: {
+                /** @description What limits of a plan keeps */
+                metric: string;
+                /**
+                 * @description From the end of the metric name: _per_day, _per_week, _per_month; any other name is lifetime (never resets)
+                 * @enum {string}
+                 */
+                period: "day" | "week" | "month" | "lifetime";
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                name: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                description: string | null;
+                /** @description The heading it goes under (groups) */
+                group: string;
+                /** @description false: no module declares it, a plan (or FEATURE_FLAGS) has it: the application knows what it is */
+                declared: boolean;
+                /** @description false: the configuration of the project does not use it now, so it changes nothing in a plan */
+                available: boolean;
+                /**
+                 * @description What a plan without this limit means: no limit, nothing is allowed, or default_value
+                 * @enum {string}
+                 */
+                when_empty: "unlimited" | "none" | "default";
+                /** @description With when_empty default: the value of the configuration */
+                default_value: number | null;
+                /** @description The largest value that makes sense (a percent: 100) */
+                max: number | null;
+            }[];
+            credit_types: {
+                /** @description What credits of a plan keeps */
+                type: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                name: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                description: string | null;
+                /** @description The heading it goes under (groups) */
+                group: string;
+                /** @description false: no module declares it, a plan (or FEATURE_FLAGS) has it: the application knows what it is */
+                declared: boolean;
+                /** @description false: the configuration of the project does not use it now, so it changes nothing in a plan */
+                available: boolean;
+            }[];
         };
         PlansList: {
             plans: components["schemas"]["Plan"][];
@@ -10059,6 +10309,22 @@ export interface components {
             slug: string | null;
             /** @description The id of the company, for the server of the front end (it filters the companies of the person); do not print it in a public page */
             organization_id: string;
+        };
+        OrganizationInvitationPreview: {
+            /** @description The same id as in GET /me/invitations */
+            id: number;
+            /** @description The company the person joins */
+            organization_name: string;
+            /** @description The agency that manages it, when it is a client workspace */
+            agency_name: string | null;
+            /** @description In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
+            role_name: string | null;
+            /** @description The invited email with its name hidden (n***@example.com) */
+            email_hint: string;
+            /** @enum {string} */
+            status: "pending" | "accepted" | "expired" | "canceled";
+            /** Format: date-time */
+            expires_at: string;
         };
         TlsAllowed: {
             /** @description Always true: a domain that may not is a 404 */
@@ -10262,6 +10528,10 @@ export interface components {
             trial_days: number;
             /** @description The feature flags of the plan */
             features: string[];
+            /** @description code -> its name for people, in the language of the request (only the features a module declares: GET /plan/options) */
+            feature_names?: {
+                [key: string]: string;
+            };
             limits: {
                 metric: string;
                 limit: number;
@@ -10270,11 +10540,15 @@ export interface components {
                  * @enum {string}
                  */
                 period: "day" | "week" | "month" | "lifetime";
+                /** @description Its name for people, in the language of the request (null: no module declares it) */
+                name?: string | null;
             }[];
             /** @description Credits the plan gives at the start of each period (every month in a period longer than a month) */
             credits: {
                 type: string;
                 credits: number;
+                /** @description Its name for people, in the language of the request (null: no module declares it) */
+                name?: string | null;
                 /** @description 3.1.3: the most unused credits that pass to the next period while the plan stays (0 = they expire at its end) */
                 rollover_max: number;
                 /** @description 3.1.3: the most credits a customer may use and pay later (the overage; 0 = none) */
@@ -10331,6 +10605,8 @@ export interface components {
                 name: string;
                 email: string;
             } | null;
+            /** @description The name of the plan in the language of the request (null: the payment is not for a plan) */
+            plan_name?: string | null;
         };
         ClientOverviewItem: {
             id: string;
@@ -10493,14 +10769,20 @@ export interface components {
             /** @description grant, purchase, reserve, release, consume, expire, refund or adjust */
             type: string;
             amount: number;
-            balance_after: number;
-            reserved_after: number;
-            available_after: number;
+            /** @description null in the workspace of a client whose agency pays */
+            balance_after: number | null;
+            reserved_after: number | null;
+            available_after: number | null;
             /** @description Why. The charge of an action says its name: in /me/credits/history in the language of Accept-Language, when the action has a version in it */
             reason: string | null;
             reference: string | null;
             /** @description The action of spendCredits that held (reserve) or spent (consume) the credits, such as product_description; null for the rest (AI calls, plans, packs) */
             action: string | null;
+            /** @description The client workspace that used credits of its agency; null: the owner of the wallet */
+            used_by: {
+                id: string;
+                name: string;
+            } | null;
             /** Format: date-time */
             created_date: string;
             /** @description 2.1x: the payment of a purchase row (a pack bought); null for every other row */
@@ -11140,6 +11422,77 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["AiCreditRate"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiCreditRateOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "providers": [
+                     *           {
+                     *             "provider": "ollama",
+                     *             "configured": true,
+                     *             "models": [
+                     *               {
+                     *                 "model": "qwen2.5:7b-instruct",
+                     *                 "configured": true
+                     *               },
+                     *               {
+                     *                 "model": "nomic-embed-text",
+                     *                 "configured": true
+                     *               }
+                     *             ]
+                     *           },
+                     *           {
+                     *             "provider": "anthropic",
+                     *             "configured": false,
+                     *             "models": [
+                     *               {
+                     *                 "model": "claude-haiku-4-5",
+                     *                 "configured": false
+                     *               }
+                     *             ]
+                     *           },
+                     *           {
+                     *             "provider": "openai",
+                     *             "configured": false,
+                     *             "models": []
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The providers and models the editor of the rates offers"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AiCreditRateOptions"];
                         info?: string | null;
                     };
                 };
@@ -15982,8 +16335,10 @@ export interface operations {
                 request_id?: string;
                 user_id?: string;
                 security?: string;
+                topic?: string;
                 from?: string;
                 to?: string;
+                person?: string;
                 sort?: "id" | "action" | "entity" | "actor_id" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
@@ -18383,6 +18738,7 @@ export interface operations {
                 order?: "asc" | "desc";
                 q?: string;
                 type?: string;
+                used_by_organization_id?: string;
                 created_date_from?: string;
                 created_date_to?: string;
             };
@@ -18417,6 +18773,7 @@ export interface operations {
                      *         "reserved": 0,
                      *         "available": 0,
                      *         "total": 0,
+                     *         "low": false,
                      *         "expiring_soon": [
                      *           {
                      *             "credits": 0,
@@ -18435,6 +18792,7 @@ export interface operations {
                      *               "reason": "<reason>",
                      *               "reference": "<reference>",
                      *               "action": "<action>",
+                     *               "used_by": null,
                      *               "created_date": "2026-01-01T00:00:00.000Z",
                      *               "payment": null
                      *             }
@@ -18445,7 +18803,8 @@ export interface operations {
                      *             "size": 0,
                      *             "total_pages": 0
                      *           }
-                     *         }
+                     *         },
+                     *         "paid_by": null
                      *       },
                      *       "info": "The wallet of an owner and a page of its ledger (admin, credits.read)"
                      *     }
@@ -18520,6 +18879,7 @@ export interface operations {
                      *           "reason": "<reason>",
                      *           "reference": "<reference>",
                      *           "action": "<action>",
+                     *           "used_by": null,
                      *           "created_date": "2026-01-01T00:00:00.000Z",
                      *           "payment": null
                      *         },
@@ -18532,12 +18892,14 @@ export interface operations {
                      *           "reserved": 0,
                      *           "available": 0,
                      *           "total": 0,
+                     *           "low": false,
                      *           "expiring_soon": [
                      *             {
                      *               "credits": 0,
                      *               "expires_at": "2026-01-01T00:00:00.000Z"
                      *             }
-                     *           ]
+                     *           ],
+                     *           "paid_by_agency": null
                      *         }
                      *       },
                      *       "info": "Add or remove credits by hand (a new row of the ledger, audited)"
@@ -18615,6 +18977,13 @@ export interface operations {
                      *             "id": 15,
                      *             "name": "Hours and address",
                      *             "ready": true
+                     *           }
+                     *         ],
+                     *         "seen": [
+                     *           {
+                     *             "website": "https://www.example.com",
+                     *             "allowed": true,
+                     *             "last_date": "2026-12-20T15:04:05.000Z"
                      *           }
                      *         ],
                      *         "limits": {
@@ -18738,6 +19107,13 @@ export interface operations {
                      *             "id": 15,
                      *             "name": "Hours and address",
                      *             "ready": true
+                     *           }
+                     *         ],
+                     *         "seen": [
+                     *           {
+                     *             "website": "https://www.example.com",
+                     *             "allowed": true,
+                     *             "last_date": "2026-12-20T15:04:05.000Z"
                      *           }
                      *         ],
                      *         "limits": {
@@ -19005,6 +19381,13 @@ export interface operations {
                      *             "ready": true
                      *           }
                      *         ],
+                     *         "seen": [
+                     *           {
+                     *             "website": "https://www.example.com",
+                     *             "allowed": true,
+                     *             "last_date": "2026-12-20T15:04:05.000Z"
+                     *           }
+                     *         ],
                      *         "limits": {
                      *           "max_message_chars": 500,
                      *           "max_origins": 10,
@@ -19262,6 +19645,52 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postCustomerChatPublicByKeyOpened: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The website the visitor is on ("https://www.example.com", or "hosted" for the page of its own). Only the web sends it, with its API key; a browser sends Origin */
+                "x-embed-origin"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "received": true
+                     *       },
+                     *       "info": "The web says on which website the line of a company was opened (public)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
             404: components["responses"]["Error404"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -21116,6 +21545,7 @@ export interface operations {
                      *         "flags": [
                      *           {
                      *             "name": "branding",
+                     *             "label": null,
                      *             "description": "Only for the plans that include it",
                      *             "reach": "some",
                      *             "roles": [],
@@ -21130,6 +21560,7 @@ export interface operations {
                      *           },
                      *           {
                      *             "name": "new_dashboard",
+                     *             "label": "The new dashboard",
                      *             "description": "Half of the people see it",
                      *             "reach": "some",
                      *             "roles": [],
@@ -21139,6 +21570,7 @@ export interface operations {
                      *           },
                      *           {
                      *             "name": "beta_reports",
+                     *             "label": null,
                      *             "description": "",
                      *             "reach": "off",
                      *             "roles": [],
@@ -21156,6 +21588,7 @@ export interface operations {
                         data: {
                             flags: {
                                 name?: string;
+                                label?: string | null;
                                 description?: string;
                                 /** @enum {string} */
                                 reach?: "off" | "everyone" | "some" | "plans_only";
@@ -23406,7 +23839,9 @@ export interface operations {
                      *         "reserved": 0,
                      *         "available": 1000,
                      *         "total": 1000,
-                     *         "expiring_soon": []
+                     *         "low": false,
+                     *         "expiring_soon": [],
+                     *         "paid_by_agency": null
                      *       },
                      *       "info": "My AI credits: balance, reserved, available and what expires soon"
                      *     }
@@ -23811,7 +24246,8 @@ export interface operations {
                      *             "monthly_credits": 800,
                      *             "used": 410
                      *           }
-                     *         ]
+                     *         ],
+                     *         "paid_by_agency": null
                      *       },
                      *       "info": "My monthly cap of AI credits; who manages the billing also sees the caps of the account, its roles and its people"
                      *     }
@@ -23904,7 +24340,8 @@ export interface operations {
                      *             "monthly_credits": 800,
                      *             "used": 410
                      *           }
-                     *         ]
+                     *         ],
+                     *         "paid_by_agency": null
                      *       },
                      *       "info": "Set or remove one monthly cap of AI credits: the whole account, each person of a role, or one person"
                      *     }
@@ -23922,13 +24359,65 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getMeCreditsClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "month": "2026-12",
+                     *         "shared": true,
+                     *         "total": 1240,
+                     *         "own": 300,
+                     *         "clients": [
+                     *           {
+                     *             "id": "6f1c2a52-8e3d-4b7a-9c1e-2d5f8a9b0c11",
+                     *             "name": "Café Norte",
+                     *             "used": 940
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "How much of the credits of my agency each client used this month"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditsByClient"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMeCreditsHistory: {
         parameters: {
             query?: {
+                holds?: "true" | "false";
                 sort?: "id" | "type" | "amount" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
                 type?: string;
+                used_by_organization_id?: string;
                 created_date_from?: string;
                 created_date_to?: string;
             };
@@ -23963,6 +24452,7 @@ export interface operations {
                      *             "reason": "<reason>",
                      *             "reference": "<reference>",
                      *             "action": "<action>",
+                     *             "used_by": null,
                      *             "created_date": "2026-01-01T00:00:00.000Z",
                      *             "payment": null
                      *           }
@@ -24120,12 +24610,14 @@ export interface operations {
                      *           "reserved": 0,
                      *           "available": 0,
                      *           "total": 0,
+                     *           "low": false,
                      *           "expiring_soon": [
                      *             {
                      *               "credits": 0,
                      *               "expires_at": "2026-01-01T00:00:00.000Z"
                      *             }
-                     *           ]
+                     *           ],
+                     *           "paid_by_agency": null
                      *         }
                      *       },
                      *       "info": "Buy a pack of AI credits"
@@ -24819,7 +25311,9 @@ export interface operations {
     };
     getMeOrganizations: {
         parameters: {
-            query?: never;
+            query?: {
+                on_hold?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -24851,7 +25345,8 @@ export interface operations {
                      *           "suspended_reason": null,
                      *           "kind": "agency",
                      *           "agency": null,
-                     *           "paused": false
+                     *           "paused": false,
+                     *           "on_hold": false
                      *         }
                      *       ],
                      *       "info": "The organizations where the user is an active member"
@@ -24864,6 +25359,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -24905,7 +25401,8 @@ export interface operations {
                      *           "suspended_reason": null,
                      *           "kind": "standard",
                      *           "agency": null,
-                     *           "paused": false
+                     *           "paused": false,
+                     *           "on_hold": false
                      *         }
                      *       ],
                      *       "info": "The organizations of the user that open at a host (a custom domain)"
@@ -27806,8 +28303,6 @@ export interface operations {
                 /**
                  * @example {
                  *       "type": "SECURITY",
-                 *       "subject": "Your password was changed",
-                 *       "email_message": "We changed the password of your account.",
                  *       "notification_message": "Your password was changed",
                  *       "another_message": "If it was not you, contact support.",
                  *       "required_send_email": true,
@@ -29195,6 +29690,7 @@ export interface operations {
                      *         "level": 30,
                      *         "kind": "own",
                      *         "based_on": null,
+                     *         "based_on_name": null,
                      *         "assignable": true,
                      *         "editable": true,
                      *         "in_effect": true,
@@ -29299,6 +29795,7 @@ export interface operations {
                      *         "level": 30,
                      *         "kind": "own",
                      *         "based_on": null,
+                     *         "based_on_name": null,
                      *         "assignable": true,
                      *         "editable": true,
                      *         "in_effect": true,
@@ -29351,6 +29848,7 @@ export interface operations {
                      *         "level": 30,
                      *         "kind": "own",
                      *         "based_on": null,
+                     *         "based_on_name": null,
                      *         "assignable": true,
                      *         "editable": true,
                      *         "in_effect": true,
@@ -29403,6 +29901,7 @@ export interface operations {
                      *           "level": 30,
                      *           "kind": "own",
                      *           "based_on": null,
+                     *           "based_on_name": null,
                      *           "assignable": true,
                      *           "editable": true,
                      *           "in_effect": true,
@@ -29589,6 +30088,7 @@ export interface operations {
                      *         "level": 0,
                      *         "kind": "<kind>",
                      *         "based_on": "<based_on>",
+                     *         "based_on_name": "<based_on_name>",
                      *         "assignable": false,
                      *         "editable": false,
                      *         "in_effect": false,
@@ -30085,9 +30585,7 @@ export interface operations {
     };
     putOrganizationBranding: {
         parameters: {
-            query: {
-                id: string | number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -31200,6 +31698,66 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getOrganizationClientsByIdPossibleOwners: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "first_name": "Berta",
+                     *           "last_name": "Baker",
+                     *           "email": "baker@example.com"
+                     *         }
+                     *       ],
+                     *       "info": "The people a client workspace can be handed over to",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientPossibleOwner"][];
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postOrganizationClientsByIdResume: {
         parameters: {
             query?: never;
@@ -31824,7 +32382,8 @@ export interface operations {
                      *           "owners_count": 1,
                      *           "kind": "standard",
                      *           "agency": null,
-                     *           "paused": false
+                     *           "paused": false,
+                     *           "on_hold": false
                      *         }
                      *       ],
                      *       "info": "Every organization of the platform, with its members, plan, subscription state, credit balance, owner and kind",
@@ -32220,7 +32779,8 @@ export interface operations {
                      *             "id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
                      *             "name": "Sam Lee",
                      *             "email": "sam@example.com"
-                     *           }
+                     *           },
+                     *           "plan_name": "Pro"
                      *         }
                      *       ],
                      *       "info": "Every payment (the admin)",
@@ -32299,6 +32859,7 @@ export interface operations {
                      *           "name": "Sam Lee",
                      *           "email": "sam@example.com"
                      *         },
+                     *         "plan_name": "Pro",
                      *         "refunds": [],
                      *         "proofs": [],
                      *         "events": []
@@ -34090,6 +34651,98 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getPlanOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "groups": [
+                     *           {
+                     *             "key": "company",
+                     *             "name": "The company and its brand"
+                     *           },
+                     *           {
+                     *             "key": "app",
+                     *             "name": "Of your app"
+                     *           }
+                     *         ],
+                     *         "features": [
+                     *           {
+                     *             "code": "branding",
+                     *             "name": "Its logo and its colors",
+                     *             "description": "The company sees the app with its logo, its color and its name.",
+                     *             "group": "company",
+                     *             "declared": true,
+                     *             "available": true
+                     *           },
+                     *           {
+                     *             "code": "priority_support",
+                     *             "name": "Priority support",
+                     *             "description": null,
+                     *             "group": "app",
+                     *             "declared": false,
+                     *             "available": true
+                     *           }
+                     *         ],
+                     *         "limits": [
+                     *           {
+                     *             "metric": "members",
+                     *             "period": "lifetime",
+                     *             "name": "People in the company",
+                     *             "description": "Members and pending invitations count together.",
+                     *             "group": "company",
+                     *             "declared": true,
+                     *             "available": true,
+                     *             "when_empty": "unlimited",
+                     *             "default_value": null,
+                     *             "max": null
+                     *           }
+                     *         ],
+                     *         "credit_types": [
+                     *           {
+                     *             "type": "ai",
+                     *             "name": "AI credits",
+                     *             "description": "What the AI spends each time it answers or works.",
+                     *             "group": "ai",
+                     *             "declared": true,
+                     *             "available": true
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "What a plan can include, by name: the features, the limits and the kinds of credits"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["PlanOptions"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getPlans: {
         parameters: {
             query?: never;
@@ -35230,6 +35883,65 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["OrganizationBrandingByDomain"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postPublicInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "token": "inv_7f3c9a1e5b_example_token"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The token of the link */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 12,
+                     *         "organization_name": "Example Inc.",
+                     *         "agency_name": null,
+                     *         "role_name": "Member",
+                     *         "email_hint": "n***@example.com",
+                     *         "status": "pending",
+                     *         "expires_at": "2026-01-22T10:30:00.000Z"
+                     *       },
+                     *       "info": "PUBLIC: what the invitation of a link says (its company, role, account and whether it still works)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationInvitationPreview"];
                         info?: string | null;
                     };
                 };
@@ -40949,7 +41661,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error401"];
-            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -40999,7 +41710,6 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
-            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -41038,7 +41748,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error401"];
-            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -41077,7 +41786,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error401"];
-            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -41564,6 +42272,11 @@ export interface operations {
                      *           "off_reason": null,
                      *           "consecutive_failures": 0,
                      *           "failing_since": null,
+                     *           "last_delivery": {
+                     *             "arrived": true,
+                     *             "is_test": false,
+                     *             "date": "2026-12-20T15:10:00.000Z"
+                     *           },
                      *           "created_date": "2026-12-20T15:04:05.000Z",
                      *           "updated_date": "2026-12-20T15:04:05.000Z"
                      *         }
@@ -41599,6 +42312,13 @@ export interface operations {
                             consecutive_failures?: number;
                             /** Format: date-time */
                             failing_since?: string | null;
+                            /** @description How the newest delivery went (null: nothing was sent lately). A test counts here, never for state */
+                            last_delivery?: {
+                                arrived?: boolean;
+                                is_test?: boolean;
+                                /** Format: date-time */
+                                date?: string;
+                            } | null;
                             /** Format: date-time */
                             created_date?: string;
                             /** Format: date-time */
@@ -41682,6 +42402,11 @@ export interface operations {
                      *         "off_reason": null,
                      *         "consecutive_failures": 0,
                      *         "failing_since": null,
+                     *         "last_delivery": {
+                     *           "arrived": true,
+                     *           "is_test": false,
+                     *           "date": "2026-12-20T15:10:00.000Z"
+                     *         },
                      *         "created_date": "2026-12-20T15:04:05.000Z",
                      *         "updated_date": "2026-12-20T15:04:05.000Z",
                      *         "secret": "whsec_…"
@@ -41711,6 +42436,13 @@ export interface operations {
                             consecutive_failures?: number;
                             /** Format: date-time */
                             failing_since?: string | null;
+                            /** @description How the newest delivery went (null: nothing was sent lately). A test counts here, never for state */
+                            last_delivery?: {
+                                arrived?: boolean;
+                                is_test?: boolean;
+                                /** Format: date-time */
+                                date?: string;
+                            } | null;
                             /** Format: date-time */
                             created_date?: string;
                             /** Format: date-time */
@@ -41771,6 +42503,11 @@ export interface operations {
                      *         "off_reason": null,
                      *         "consecutive_failures": 0,
                      *         "failing_since": null,
+                     *         "last_delivery": {
+                     *           "arrived": true,
+                     *           "is_test": false,
+                     *           "date": "2026-12-20T15:10:00.000Z"
+                     *         },
                      *         "created_date": "2026-12-20T15:04:05.000Z",
                      *         "updated_date": "2026-12-20T15:04:05.000Z"
                      *       },
@@ -41799,6 +42536,13 @@ export interface operations {
                             consecutive_failures?: number;
                             /** Format: date-time */
                             failing_since?: string | null;
+                            /** @description How the newest delivery went (null: nothing was sent lately). A test counts here, never for state */
+                            last_delivery?: {
+                                arrived?: boolean;
+                                is_test?: boolean;
+                                /** Format: date-time */
+                                date?: string;
+                            } | null;
                             /** Format: date-time */
                             created_date?: string;
                             /** Format: date-time */
@@ -41880,6 +42624,11 @@ export interface operations {
                      *         "off_reason": null,
                      *         "consecutive_failures": 0,
                      *         "failing_since": null,
+                     *         "last_delivery": {
+                     *           "arrived": true,
+                     *           "is_test": false,
+                     *           "date": "2026-12-20T15:10:00.000Z"
+                     *         },
                      *         "created_date": "2026-12-20T15:04:05.000Z",
                      *         "updated_date": "2026-12-20T15:04:05.000Z"
                      *       },
@@ -41908,6 +42657,13 @@ export interface operations {
                             consecutive_failures?: number;
                             /** Format: date-time */
                             failing_since?: string | null;
+                            /** @description How the newest delivery went (null: nothing was sent lately). A test counts here, never for state */
+                            last_delivery?: {
+                                arrived?: boolean;
+                                is_test?: boolean;
+                                /** Format: date-time */
+                                date?: string;
+                            } | null;
                             /** Format: date-time */
                             created_date?: string;
                             /** Format: date-time */
@@ -42199,6 +42955,11 @@ export interface operations {
                      *         "off_reason": null,
                      *         "consecutive_failures": 0,
                      *         "failing_since": null,
+                     *         "last_delivery": {
+                     *           "arrived": true,
+                     *           "is_test": false,
+                     *           "date": "2026-12-20T15:10:00.000Z"
+                     *         },
                      *         "created_date": "2026-12-20T15:04:05.000Z",
                      *         "updated_date": "2026-12-20T15:04:05.000Z",
                      *         "secret": "whsec_…"
@@ -42228,6 +42989,13 @@ export interface operations {
                             consecutive_failures?: number;
                             /** Format: date-time */
                             failing_since?: string | null;
+                            /** @description How the newest delivery went (null: nothing was sent lately). A test counts here, never for state */
+                            last_delivery?: {
+                                arrived?: boolean;
+                                is_test?: boolean;
+                                /** Format: date-time */
+                                date?: string;
+                            } | null;
                             /** Format: date-time */
                             created_date?: string;
                             /** Format: date-time */
@@ -42277,7 +43045,8 @@ export interface operations {
                      *         "limits": {
                      *           "max_endpoints": 0,
                      *           "used": 0,
-                     *           "pause_after_failures": 0
+                     *           "pause_after_failures": 0,
+                     *           "max_attempts": 0
                      *         },
                      *         "groups": [
                      *           {
@@ -42315,6 +43084,8 @@ export interface operations {
                                 max_endpoints?: number;
                                 used?: number;
                                 pause_after_failures?: number;
+                                /** @description How many times a delivery that does not arrive is tried (WEBHOOKS.MAX_ATTEMPTS) */
+                                max_attempts?: number;
                             };
                             groups: {
                                 key?: string;
