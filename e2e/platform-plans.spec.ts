@@ -100,7 +100,12 @@ test.describe("the plans of the platform", () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/plans/2");
-    const tips = page.getByRole("button", { name: /^About / });
+    // What is folded too (the technical details, more limits, one of your own): every (i) of the editor is tried
+    const folded = page.locator("main details:not([open]) > summary:visible");
+    for (let opened = 0; opened < 20 && (await folded.count()) > 0; opened++)
+      await folded.first().click();
+    // Whatever it is called ("About …", "More about …")
+    const tips = page.locator("main [data-info-tip]:visible");
     const count = await tips.count();
     expect(count).toBeGreaterThan(8);
     for (let index = 0; index < count; index++) {
@@ -284,7 +289,8 @@ test.describe("the plans of the platform", () => {
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     const limits = page.getByTestId("section-limits");
     await expect(limits).toHaveAttribute("open", "");
-    await limits.locator("summary").click();
+    // Its own summary, not the ones of what is folded inside it
+    await limits.locator(":scope > summary").click();
     await expect(limits).not.toHaveAttribute("open", "");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   });

@@ -32,14 +32,18 @@ const cutOff = (page: Page) =>
       );
   });
 
-/** Buttons whose words do not fit inside them, or that stick out of the screen. */
+/**
+ * Buttons whose words do not fit inside them, or that stick out of the screen. A button without words (an (i), a radio) has
+ * nothing to cut: the larger target it draws around itself to be easy to touch is not a word that overflows.
+ */
 const cutButtons = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main button, main a")]
       .filter((node) => node.offsetWidth > 0 && !node.closest(".sr-only"))
       .filter(
         (node) =>
-          (node.scrollWidth > node.clientWidth + 1 &&
+          (node.textContent.trim() !== "" &&
+            node.scrollWidth > node.clientWidth + 1 &&
             getComputedStyle(node).display.includes("flex") &&
             getComputedStyle(node).overflowX === "visible") ||
           (node.tagName === "BUTTON" &&
