@@ -87,12 +87,15 @@ function PermissionRow({
   const scopeLocked = state.scopeLocked || readOnly;
   // "Everything" is not offered to a person who can only give "their own rows" (unless the role already has it)
   const scopes: Scope[] = state.canChooseAll || state.scope === "all" ? ["all", "own"] : ["own"];
+  const scoped = state.on && state.scope !== null;
+  // The switch sits beside the text; on a phone the choice of "everything" or "their own" goes under the text, so that
+  // the text keeps the width of the row instead of a column of two or three words
   return (
     <div
-      className="flex items-start justify-between gap-4 px-5 py-3.5"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 px-5 py-3.5"
       data-testid={`permission-${item.key}`}
     >
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className={`flex min-w-0 flex-col gap-0.5${scoped ? " sm:row-span-2" : ""}`}>
         <span className="text-sm font-semibold">{item.name}</span>
         {item.description === null ? null : (
           <span className="text-[13px] text-muted">{item.description}</span>
@@ -104,7 +107,7 @@ function PermissionRow({
           </span>
         )}
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
+      <div className="justify-self-end">
         <Switch
           label={item.name}
           checked={state.on}
@@ -113,20 +116,23 @@ function PermissionRow({
             onChange(item.key, next ? defaultScope(item) : null);
           }}
         />
-        {state.on && state.scope !== null ? (
-          <div className="min-w-44">
-            <Select
-              label={t("scopeOf", { name: item.name })}
-              value={state.scope}
-              disabled={scopeLocked}
-              onValueChange={(value) => {
-                onChange(item.key, value === "own" ? "own" : "all");
-              }}
-              options={scopes.map((scope) => ({ value: scope, label: t(`scope.${scope}`) }))}
-            />
-          </div>
-        ) : null}
       </div>
+      {scoped ? (
+        <div
+          className="col-span-2 sm:col-span-1 sm:col-start-2 sm:min-w-44"
+          data-testid="permission-scope"
+        >
+          <Select
+            label={t("scopeOf", { name: item.name })}
+            value={state.scope}
+            disabled={scopeLocked}
+            onValueChange={(value) => {
+              onChange(item.key, value === "own" ? "own" : "all");
+            }}
+            options={scopes.map((scope) => ({ value: scope, label: t(`scope.${scope}`) }))}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
