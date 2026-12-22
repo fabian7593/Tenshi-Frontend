@@ -1298,7 +1298,8 @@
           "perOwner": "Usos por cliente",
           "perOwnerHint": "Cuántas veces lo puede usar la misma cuenta.",
           "expires": "Último día",
-          "expiresHint": "Funciona hasta el final de este día."
+          "expiresHint": "Funciona hasta el final de este día.",
+          "expiresPast": "Elige hoy o un día posterior: un cupón que ya terminó no se puede usar."
         },
         "plans": {
           "title": "Planes",

@@ -72,7 +72,10 @@ export function CouponEditor({
   const issueOf = (field: string) => issues.find((item) => item.field === field);
   const errorOf = (field: string, label: string) => {
     const found = issueOf(field);
-    return found === undefined ? undefined : errors.issueText(found, label);
+    if (found === undefined) return undefined;
+    // A day before today: said in words (the web and the backend send it without a range to show)
+    if (field === "expires_at" && found.code === "out_of_range") return t("limits.expiresPast");
+    return errors.issueText(found, label);
   };
 
   const save = () => {

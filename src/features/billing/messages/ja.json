@@ -1298,7 +1298,8 @@
           "perOwner": "顧客ごとの使用回数",
           "perOwnerHint": "同じアカウントで使える回数です。",
           "expires": "最終日",
-          "expiresHint": "この日の終わりまで使えます。"
+          "expiresHint": "この日の終わりまで使えます。",
+          "expiresPast": "今日以降の日を選んでください。すでに終わったクーポンは使えません。"
         },
         "plans": {
           "title": "プラン",

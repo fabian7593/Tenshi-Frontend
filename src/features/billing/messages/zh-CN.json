@@ -1298,7 +1298,8 @@
           "perOwner": "每位客户的使用次数",
           "perOwnerHint": "同一账户可以使用多少次。",
           "expires": "最后一天",
-          "expiresHint": "当天结束前均可使用。"
+          "expiresHint": "当天结束前均可使用。",
+          "expiresPast": "请选择今天或之后的日期：已经结束的优惠券无法使用。"
         },
         "plans": {
           "title": "套餐",
