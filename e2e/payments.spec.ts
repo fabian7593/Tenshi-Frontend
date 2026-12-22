@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
-import { THEMES, USERS, open, refreshPrices, resetMock, signIn, useTheme } from "./helpers";
+import { THEMES, USERS, open, refreshPrices, reload, resetMock, signIn, useTheme } from "./helpers";
 
 interface Billing {
   payments: { id: number; reference: string; amount: number; status: string; proofs: number }[];
@@ -224,7 +224,8 @@ test.describe("my payments, receipts and billing details", () => {
     await page.getByRole("option", { name: "Costa Rica" }).click();
     await page.getByTestId("details-save").click();
     await expect(page.getByText("Billing details saved.").first()).toBeVisible();
-    await page.reload();
+    // The page refreshes itself after the save: Firefox stops a reload asked at that moment, and it is asked again
+    await reload(page);
     await expect(page.getByTestId("details-legal_name")).toHaveValue("Acme Studio SA");
   });
 
