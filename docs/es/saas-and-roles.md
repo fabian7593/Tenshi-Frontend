@@ -28,6 +28,13 @@ de invitación (`/accept-invitation/<token>`) es la puerta: guarda el token en u
 no muestra el nombre de la empresa. La web nunca compara códigos de rol: si puede crear una empresa y por qué no
 (`create_organization_denied`: `organization_limit` o `creation_not_allowed`) viene de `/me/context`.
 
+Una cuenta sin empresa (una cuenta nueva, o una persona de la plataforma con el rol de las cuentas nuevas) llega a toda su
+cuenta: perfil, seguridad y verificación en dos pasos, sesiones, preferencias, privacidad y borrar la cuenta. Arriba de
+cada página de la cuenta un aviso ofrece **Crear tu empresa** (o **Ver mis invitaciones** cuando no puede crear una), y los
+dos van a `/welcome`. Cualquier otra página de la app la manda a `/welcome`; el menú solo muestra su cuenta. Lo deciden las
+páginas (`requireContext`, como la puerta de los términos), nunca el layout del shell, que no se vuelve a dibujar de una
+página a otra.
+
 ## Pantallas de la fase 2a.2
 
 El área de la empresa es `/org`, con las pestañas **Miembros**, **Invitaciones**, **Roles** (2a.3, más abajo) y

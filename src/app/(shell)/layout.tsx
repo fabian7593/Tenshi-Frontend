@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getLocale } from "next-intl/server";
 import {
@@ -19,6 +18,7 @@ import {
   switchOrganizationAction,
 } from "@/features/auth";
 import {
+  companyGateCovers,
   listOrganizations,
   loadLocales,
   loadSaas,
@@ -80,8 +80,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ShellLayout({ children }: Readonly<{ children: ReactNode }>) {
   // Without the gate of the terms: a layout is not drawn again from page to page, so the pages decide it
   const { session, context } = await requireFrameContext();
-  // An account that works in no company yet creates one or joins one before anything else
-  if (needsCompany(context)) return redirect("/welcome");
+  // An account that works in no company yet reaches its account; the pages send it to /welcome for the rest of the app
+  // (requireContext: a layout is not drawn again from page to page, so it never decides where the person goes)
+  const noCompany = needsCompany(context);
   const [locale, locales, cookieStore, saas, requestHeaders] = await Promise.all([
     getLocale(),
     loadLocales(),
@@ -97,8 +98,10 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   });
   // At the own domain of a company the menu has no platform: those pages are only at the main address
   const site = await currentCompanySite();
-  const nav =
+  const placed =
     site === null ? everywhere : everywhere.filter((entry) => existsAtCompany(entry.href));
+  // Without a company the menu has only what it can open: its account
+  const nav = noCompany ? placed.filter((entry) => !companyGateCovers(entry.href)) : placed;
   // The brand the company wears (the backend sends it only when the switch and the plan allow it)
   const branding = context.branding;
   const companyBrand =

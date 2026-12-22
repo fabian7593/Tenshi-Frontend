@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { PageHeader, TabNav } from "@/components/ui";
-import { hasModule } from "@/lib/session";
+import { Button, InlineAlert, PageHeader, TabNav } from "@/components/ui";
+import Link from "@/components/ui/link";
+import { hasModule, needsCompany } from "@/lib/session";
 import { MY_USAGE_HREF, canSeeMyUsage } from "@/features/ai-usage";
 import { moreTabs } from "@/features/home";
 import { AccountCrumbs } from "./account-crumbs";
@@ -73,7 +74,28 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
         }
       />
       <TabNav items={items} label={t("tabs.label")} />
-      <div className="flex max-w-3xl flex-col gap-5">{children}</div>
+      <div className="flex max-w-3xl flex-col gap-5">
+        {needsCompany(context) ? (
+          // The whole account is open without a company; creating or joining one is offered here, never instead of it
+          <InlineAlert tone="info">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                {t(context.canCreateOrganization ? "noCompany.create" : "noCompany.wait")}
+              </span>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/welcome">
+                  {t(
+                    context.canCreateOrganization
+                      ? "noCompany.createAction"
+                      : "noCompany.waitAction",
+                  )}
+                </Link>
+              </Button>
+            </div>
+          </InlineAlert>
+        ) : null}
+        {children}
+      </div>
     </>
   );
 }

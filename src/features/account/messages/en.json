@@ -259,6 +259,12 @@
         "text": "Open the app where you saved this account: it shows 6 digits that change every 30 seconds.",
         "example": "482 913"
       }
+    },
+    "noCompany": {
+      "create": "You do not work in any company yet. Create yours, or join one with an invitation.",
+      "createAction": "Create your company",
+      "wait": "You do not work in any company yet. When someone invites you, you join from the link of the email.",
+      "waitAction": "See my invitations"
     }
   }
 }

@@ -259,6 +259,12 @@
         "text": "Abre la app donde guardaste esta cuenta: muestra 6 dígitos que cambian cada 30 segundos.",
         "example": "482 913"
       }
+    },
+    "noCompany": {
+      "create": "Todavía no trabajas en ninguna empresa. Crea la tuya o únete a una con una invitación.",
+      "createAction": "Crear tu empresa",
+      "wait": "Todavía no trabajas en ninguna empresa. Cuando alguien te invite, entras con el enlace del correo.",
+      "waitAction": "Ver mis invitaciones"
     }
   }
 }
