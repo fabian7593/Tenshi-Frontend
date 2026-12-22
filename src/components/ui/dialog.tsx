@@ -69,6 +69,8 @@ export function Dialog({
             if (field === null || field === undefined) return;
             event.preventDefault();
             field.focus();
+            // What it already says is selected, as the focus Radix gives by itself: typing writes over it
+            if (field instanceof HTMLInputElement) field.select();
           }}
           onCloseAutoFocus={(event) => {
             if (trigger !== undefined || opener.current === null || !opener.current.isConnected)

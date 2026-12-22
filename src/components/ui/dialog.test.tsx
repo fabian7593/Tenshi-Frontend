@@ -18,4 +18,18 @@ describe("a window with a form", () => {
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
+
+  it("selects what its first field already says, so typing writes over it", async () => {
+    const { user } = renderIntl(
+      <Dialog open title="Change the price">
+        <Field label="Price" help="What it costs." helpLabel="More about Price">
+          {(control) => <Input {...control} defaultValue="250" />}
+        </Field>
+      </Dialog>,
+    );
+    const price = screen.getByRole("textbox", { name: "Price" });
+    expect(price).toHaveFocus();
+    await user.keyboard("300");
+    expect(price).toHaveValue("300");
+  });
 });
