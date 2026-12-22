@@ -246,7 +246,10 @@ export function createCreditsMock(
       reserved: wallet.reserved,
       available: wallet.balance - wallet.reserved,
       total: totalOf(wallet),
-      low: totalOf(wallet) > 0 && wallet.balance - wallet.reserved <= totalOf(wallet) * 0.2,
+      // A wallet that never held a credit is not low (the backend counts a total of 0 for it)
+      low:
+        (wallet.balance > 0 || wallet.rows.some((row) => row.amount > 0)) &&
+        wallet.balance - wallet.reserved <= totalOf(wallet) * 0.2,
       paid_by_agency: null,
       expiring_soon: wallet.expiring.map((item) => ({
         credits: item.credits,
@@ -285,7 +288,13 @@ export function createCreditsMock(
     const page = Math.max(Number(query.get("page") ?? 1) || 1, 1);
     const all = wallet.rows
       .filter((row) => type === null || type === "" || row.type === type)
-      .filter((row) => query.get("holds") !== "false" || !["reserve", "release"].includes(row.type))
+      // Without the holds unless a type is asked for: a filter by type still finds them, as in the backend
+      .filter(
+        (row) =>
+          query.get("holds") !== "false" ||
+          (type !== null && type !== "") ||
+          !["reserve", "release"].includes(row.type),
+      )
       .sort((a, b) => b.id - a.id);
     return {
       rows: all.slice((page - 1) * size, page * size).map(({ payment, ...row }) => ({

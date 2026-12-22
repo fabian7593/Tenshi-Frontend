@@ -102,14 +102,21 @@ test.describe("the wallet of the customer", () => {
     await expect(page.getByTestId("wallet-reserved")).toHaveText("200");
     await expect(page.getByTestId("wallet-expiry")).toContainText("300");
 
+    // What was only kept apart while the AI worked and came back is left out: 19 of the 25 movements, in two pages
     await expect(page.getByTestId("history-row")).toHaveCount(10);
-    await expect(page.getByTestId("history-page")).toContainText("1");
+    await expect(page.getByTestId("history-page")).toContainText("1 of 2");
     await page.getByTestId("history-next").click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByTestId("history-row")).toHaveCount(10);
-    await page.getByTestId("history-next").click();
-    await expect(page.getByTestId("history-row")).toHaveCount(5);
+    await expect(page.getByTestId("history-row")).toHaveCount(9);
     await expect(page.getByTestId("history-next")).toHaveCount(0);
+    await expect(page.getByTestId("history-table")).not.toContainText(/Reserve|Release/);
+
+    // Its own chip still finds them
+    await page.getByTestId("history-chip-reserve").click();
+    await expect(page).toHaveURL(/type=reserve/);
+    await expect(page.getByTestId("history-row")).toHaveCount(3);
+    for (const row of await page.getByTestId("history-row").all())
+      await expect(row).toContainText("Reserve");
 
     // A type chip filters and explains the type
     await page.getByTestId("history-chip-consume").click();
@@ -177,9 +184,17 @@ test.describe("the credits of the platform", () => {
     await page.getByLabel("Name", { exact: true }).fill("Mega");
     await page.getByLabel("Credits", { exact: true }).fill("9000");
     await page.getByLabel("Price", { exact: true }).fill("60.00");
-    await page.getByLabel("Currency", { exact: true }).fill("USD");
+    // The currency is chosen by its name, with search: nobody writes its code
+    const currency = page.getByRole("combobox", { name: "Currency", exact: true });
+    await expect(currency).toHaveText("US Dollar (USD)");
+    await currency.click();
+    await page.keyboard.type("euro");
+    await page.getByRole("option", { name: "Euro (EUR)", exact: true }).click();
+    await expect(currency).toHaveText("Euro (EUR)");
     await page.getByTestId("pack-save").click();
-    await expect(page.getByTestId("admin-pack-list")).toContainText("Mega");
+    await expect(
+      page.getByTestId("admin-pack-list").getByRole("listitem").filter({ hasText: "Mega" }),
+    ).toContainText("€");
 
     await open(page, "/platform/credit-rates");
     await expect(page.getByTestId("rates-notice")).toContainText("applies to the next calls");
@@ -243,11 +258,11 @@ test.describe("the credits of the platform", () => {
     await open(page, "/platform/organizations/org-1");
     await expect(page.getByTestId("credits-balance")).toContainText("100");
     await page.getByTestId("adjust-open").click();
-    await page.getByLabel("Amount").fill("250");
+    await page.getByLabel("Amount", { exact: true }).fill("250");
     // Without a reason it does not leave
     await page.getByTestId("adjust-confirm").click();
     await expect(page.getByText("Write the reason")).toBeVisible();
-    await page.getByLabel("Reason").fill("Goodwill after an outage");
+    await page.getByLabel("Reason", { exact: true }).fill("Goodwill after an outage");
 
     // The answer of the first attempt is lost on the way: pressing again is the same attempt (same key)
     let cut = true;
@@ -270,8 +285,8 @@ test.describe("the credits of the platform", () => {
 
     // A new attempt (the dialog opened again) is a new adjust
     await page.getByTestId("adjust-open").click();
-    await page.getByLabel("Amount").fill("-50");
-    await page.getByLabel("Reason").fill("Correction");
+    await page.getByLabel("Amount", { exact: true }).fill("-50");
+    await page.getByLabel("Reason", { exact: true }).fill("Correction");
     await page.getByTestId("adjust-confirm").click();
     await expect(page.getByTestId("adjust-done")).toContainText("300");
     expect((await credits(request, {})).credits.adjustsApplied).toBe(2);
@@ -348,7 +363,7 @@ test.describe("looks and keyboard", () => {
     await open_.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByLabel("Amount")).toBeFocused();
+    await expect(page.getByLabel("Amount", { exact: true })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(open_).toBeFocused();
