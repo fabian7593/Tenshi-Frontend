@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button, InlineAlert, LoadError, PageHeader } from "@/components/ui";
 import Link from "@/components/ui/link";
 import { can } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
-import { loadPasswordPolicy } from "@/features/auth/server";
+import { loadLocales, loadPasswordPolicy } from "@/features/auth/server";
 import { CreditsAdjustSection } from "@/features/credits";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { ImportAction } from "@/features/imports/server";
@@ -61,7 +61,12 @@ export async function NewUserPage() {
   const access = await openPage("/platform/users");
   if (access === null || !can(access.context, "user.create")) return <NoAccess />;
   // Without the permission to give roles the list says which ones may be given all the same (GET /roles)
-  const [t, roles] = await Promise.all([getTranslations("users"), listRoleOptions(access.session)]);
+  const [t, roles, locale, locales] = await Promise.all([
+    getTranslations("users"),
+    listRoleOptions(access.session),
+    getLocale(),
+    loadLocales(),
+  ]);
   return (
     <>
       <PageHeader
@@ -83,6 +88,7 @@ export async function NewUserPage() {
           <UserForm
             roles={roles.value.filter((role) => role.canGive)}
             policy={await loadPasswordPolicy()}
+            language={{ preset: locale, options: locales }}
           />
         </div>
       ) : (

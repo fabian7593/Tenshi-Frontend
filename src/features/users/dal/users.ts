@@ -108,6 +108,8 @@ export async function createUser(
     email: string;
     password?: string;
     roleCode: string;
+    /** The language of the app and of its emails (the backend uses its default one when it is missing). */
+    language?: string;
   },
 ): Promise<Result<UserRow, ApiError>> {
   const result = await call(session, "POST", "/User/add", envelope(userWire), {
@@ -117,6 +119,7 @@ export async function createUser(
       email: input.email,
       password: input.password,
       role_code: input.roleCode,
+      language: input.language,
       is_active_from_email: true,
       account_status: "active",
     },

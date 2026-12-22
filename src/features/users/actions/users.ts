@@ -27,6 +27,7 @@ export async function createUserAction(
     email: text(formData.get("email")),
     password: text(formData.get("password")),
     roleCode: text(formData.get("roleCode")),
+    language: text(formData.get("language")),
   });
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error) };
   const result = await createUser(access.session, parsed.data);

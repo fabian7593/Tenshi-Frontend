@@ -20,6 +20,7 @@ import {
   useRuleMessages,
 } from "@/components/ui";
 import type { PasswordPolicy } from "@/lib/validation";
+import { languageName } from "@/lib/i18n/languages";
 import { createUserAction, updateUserAction } from "../actions/users";
 import type { RoleOption, UserRow } from "../dal/users";
 import { USER_STATUSES, type UsersState } from "../schemas";
@@ -47,12 +48,15 @@ export function UserForm({
   roles,
   canEdit = true,
   policy,
+  language,
 }: {
   user?: UserRow;
   /** The roles the person may give. */
   roles: readonly RoleOption[];
   canEdit?: boolean;
   policy?: PasswordPolicy;
+  /** A new account: the languages it may have, starting with the one of whoever creates it. */
+  language?: { preset: string; options: readonly string[] };
 }) {
   const t = useTranslations("users");
   const help = useHelp("users.help");
@@ -64,6 +68,7 @@ export function UserForm({
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(user?.roleCode ?? startingRole(roles));
   const [status, setStatus] = useState(user?.status ?? "active");
+  const [chosen, setChosen] = useState(language?.preset ?? "");
   const ruleText = useRuleMessages();
   const error = (name: string) => {
     const code = state.fields?.[name];
@@ -146,6 +151,29 @@ export function UserForm({
                   />
                 )}
               </Field>
+              {language === undefined ? null : language.options.length < 2 ? (
+                <input type="hidden" name="language" value={chosen} />
+              ) : (
+                <Field
+                  label={t("form.language")}
+                  {...help("language", t("form.language"))}
+                  error={error("language")}
+                >
+                  {(control) => (
+                    <Select
+                      id={control.id}
+                      label={t("form.language")}
+                      name="language"
+                      value={chosen}
+                      onValueChange={setChosen}
+                      options={language.options.map((value) => ({
+                        value,
+                        label: languageName(value),
+                      }))}
+                    />
+                  )}
+                </Field>
+              )}
               <InlineAlert tone="info">{t("form.emailTells")}</InlineAlert>
               <Fold
                 title={t("form.more")}

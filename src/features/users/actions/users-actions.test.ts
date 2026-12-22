@@ -66,6 +66,20 @@ describe("users actions", () => {
     expect(mocks.createUser).not.toHaveBeenCalled();
   });
 
+  it("a new account gets the language chosen for it; a language the web does not have is refused", async () => {
+    mocks.createUser.mockResolvedValueOnce({ ok: true, value: { id: "n-2" } });
+    await expect(createUserAction({}, form({ ...valid, language: "ja" }))).rejects.toThrow(
+      "REDIRECT /platform/users/n-2",
+    );
+    expect(mocks.createUser).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ language: "ja" }),
+    );
+    expect((await createUserAction({}, form({ ...valid, language: "xx" }))).fields).toHaveProperty(
+      "language",
+    );
+  });
+
   it("creates a user and goes to its page; shows the rules of the policy that failed", async () => {
     expect((await createUserAction({}, form({ ...valid, email: "bad" }))).fields).toMatchObject({
       email: "invalidEmail",

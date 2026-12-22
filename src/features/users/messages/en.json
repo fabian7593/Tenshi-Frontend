@@ -51,7 +51,8 @@
       "save": "Save changes",
       "back": "Back to users",
       "emailTells": "We send an email with a link to choose the password.",
-      "more": "More options"
+      "more": "More options",
+      "language": "Language"
     },
     "saved": "Saved.",
     "role": {
@@ -127,6 +128,10 @@
       },
       "status": {
         "text": "Deactivate someone who should not sign in for now; you can activate them again."
+      },
+      "language": {
+        "text": "The language of the app and of the emails we send them, starting with the first one. They can change it later in their preferences.",
+        "example": "Español, for someone who reads Spanish"
       }
     }
   }

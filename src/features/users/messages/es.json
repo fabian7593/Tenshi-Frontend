@@ -51,7 +51,8 @@
       "save": "Guardar cambios",
       "back": "Volver a usuarios",
       "emailTells": "Le enviamos un correo con un enlace para elegir su contraseña.",
-      "more": "Más opciones"
+      "more": "Más opciones",
+      "language": "Idioma"
     },
     "saved": "Guardado.",
     "role": {
@@ -127,6 +128,10 @@
       },
       "status": {
         "text": "Desactiva a quien no debe entrar por ahora; después la puedes volver a activar."
+      },
+      "language": {
+        "text": "El idioma de la app y de los correos que le enviamos, desde el primero. Después lo puede cambiar en sus preferencias.",
+        "example": "Português (Brasil), para alguien de Brasil"
       }
     }
   }

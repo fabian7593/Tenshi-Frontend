@@ -8,6 +8,7 @@ import {
   type PolicyRuleCode,
 } from "@/lib/validation";
 import type { TableSpec } from "@/lib/table";
+import { LANGUAGES } from "@/lib/i18n/languages";
 
 export const USER_STATUSES = ["active", "pending", "suspended", "closed"] as const;
 
@@ -33,6 +34,8 @@ export const createUserSchema = z.object({
   /** Empty: the person chooses their own with the link of the email. */
   password: z.union([z.literal("").transform(() => undefined), passwordServerField]),
   roleCode: z.string().trim().min(1, "required").max(100),
+  /** The language of the app and of the emails of the new account; empty: the default one of the backend. */
+  language: z.union([z.literal("").transform(() => undefined), z.enum(LANGUAGES)]),
 });
 
 export const editUserSchema = z.object({

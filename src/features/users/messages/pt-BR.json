@@ -51,7 +51,8 @@
       "save": "Salvar alterações",
       "back": "Voltar para usuários",
       "emailTells": "Enviamos um e-mail com um link para escolher a senha.",
-      "more": "Mais opções"
+      "more": "Mais opções",
+      "language": "Idioma"
     },
     "saved": "Salvo.",
     "role": {
@@ -127,6 +128,10 @@
       },
       "status": {
         "text": "Desative quem não deve entrar por enquanto; depois você pode reativar."
+      },
+      "language": {
+        "text": "O idioma do app e dos e-mails que enviamos, desde o primeiro. Depois a pessoa pode mudá-lo nas preferências.",
+        "example": "Español, para quem lê espanhol"
       }
     }
   }
