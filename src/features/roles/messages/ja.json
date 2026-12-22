@@ -68,7 +68,7 @@
       "title": "できること",
       "body": "グループを開き、このロールにできることを選びます。オフになっている機能は表示されません。",
       "selectModule": "このグループすべて",
-      "scopeOf": "対象: {name}",
+      "scopeOf": "対象：{name}",
       "scope": {
         "all": "全員のもの",
         "own": "自分のものだけ"
@@ -129,7 +129,7 @@
     "companyRole": "会社の中の人のためのロールです。会社のメンバーや招待の画面で付与します。プラットフォーム上では何も開けないため、ここでは付与できません。",
     "ofCompanies": "会社用",
     "technical": "技術的な詳細",
-    "technicalCode": "APIでのロール名:",
+    "technicalCode": "APIでのロール名：",
     "help": {
       "label": "{field}について",
       "example": "例",

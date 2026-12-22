@@ -170,7 +170,7 @@
         "accepted": "同意済み",
         "acceptedOn": "{date} に同意しました",
         "read": "読む",
-        "readText": "読む: {text}",
+        "readText": "読む：{text}",
         "newsElsewhere": "「設定」で選べます。",
         "newsGo": "設定へ"
       },
