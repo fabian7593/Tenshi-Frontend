@@ -141,12 +141,12 @@ export function ChatView({
     return done;
   };
   const threadRef = useRef<HTMLDivElement>(null);
-  const stick = useStickToBottom(threadRef);
+  const isEmpty = thread.messages.length === 0 && thread.live === null;
+  const stick = useStickToBottom(threadRef, isEmpty);
   const tasks = useChatTasks(readOnly ? null : tasksView, ({ message, from }) => {
     stick.follow(true);
     return thread.send(message, tier, use, from);
   });
-  const isEmpty = thread.messages.length === 0 && thread.live === null;
   const row = rows.find((item) => item.id === thread.conversationId);
   const title =
     row?.title ?? conversation?.title ?? (thread.conversationId === null ? t("new") : "");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 /** How close to the end still counts as "at the end" (a line or two). */
 const NEAR_PX = 80;
@@ -16,13 +16,20 @@ const distanceToEnd = () => {
  * the person is at the end, stops following as soon as they scroll up to read, and follows again when they reach the end.
  * The page itself scrolls (the shell has no inner scroll) and the box of the question is sticky at the bottom, so "the
  * end" is the bottom of the page: there the box sits under the last answer instead of over it. [content] is what grows.
- * `away` says the person left the end (to show "Go to the end"); `follow` goes back to it.
+ * `away` says the person left the end (to show "Go to the end"); `follow` goes back to it. While [empty] (a new
+ * conversation, or one whose messages are still coming) there is no end to follow: on a phone the start of a new
+ * conversation is taller than the screen, and following its end would push the top bar and the title out of sight.
  */
-export function useStickToBottom(content: RefObject<HTMLElement | null>) {
+export function useStickToBottom(content: RefObject<HTMLElement | null>, empty = false) {
   const stuck = useRef(true);
+  const nothing = useRef(empty);
   const [away, setAway] = useState(false);
+  useLayoutEffect(() => {
+    nothing.current = empty;
+  }, [empty]);
 
   const toEnd = useCallback((smooth: boolean) => {
+    if (nothing.current) return;
     window.scrollTo({ top: page().scrollHeight, behavior: smooth ? "smooth" : "auto" });
   }, []);
 
