@@ -110,7 +110,8 @@ jobs:
   playwright:
     name: playwright (${{ matrix.browser }} ${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The tests take under 20 minutes; the rest is room for a slow download of the browser
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -123,9 +124,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The browsers are downloaded on the runner of GitHub, never on a developer machine
+      # The browsers are downloaded on the runner of GitHub, never on a developer machine, and kept in the cache of
+      # the repository for the next runs (one download of WebKit once took 22 minutes)
+      - name: Version of Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache of the browser
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
       - name: Install the browser
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 25
         run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install the system libraries of the browser
+        if: steps.browser-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 15
+        run: npx playwright install-deps ${{ matrix.browser }}
       - name: Build
         run: npx next build
       - name: End-to-end tests against the mock backend
