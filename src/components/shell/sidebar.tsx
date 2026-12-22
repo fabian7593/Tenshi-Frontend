@@ -23,6 +23,8 @@ export function Sidebar({
 }) {
   const t = useTranslations("shell");
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const poweredBy = collapsed ? null : (props.companyBrand?.poweredBy ?? null);
+  const collapsible = frontendConfig.LAYOUT.SIDEBAR.COLLAPSIBLE;
   return (
     <aside
       data-collapsed={collapsed || undefined}
@@ -64,24 +66,30 @@ export function Sidebar({
           />
         </nav>
       </VScroll>
-      {props.companyBrand?.poweredBy == null || collapsed ? null : (
-        <p data-testid="powered-by" className="m-0 shrink-0 px-3 text-xs text-muted">
-          {t("poweredBy", { brand: props.companyBrand.poweredBy })}
-        </p>
-      )}
-      {frontendConfig.LAYOUT.SIDEBAR.COLLAPSIBLE ? (
-        <div className={cn("flex w-full shrink-0 flex-col gap-1", collapsed && "items-center")}>
-          <IconButton
-            label={collapsed ? t("expandMenu") : t("collapseMenu")}
-            aria-expanded={!collapsed}
-            variant="ghost"
-            onClick={onToggle}
-            className="self-end"
-          >
-            <Toggle aria-hidden="true" />
-          </IconButton>
+      {poweredBy === null && !collapsible ? null : (
+        // One row for both: every line here is a line less for the menu on a laptop screen
+        <div
+          data-testid="sidebar-foot"
+          className={cn("flex w-full shrink-0 items-center gap-2", collapsed && "justify-center")}
+        >
+          {poweredBy === null ? null : (
+            <p data-testid="powered-by" className="m-0 min-w-0 flex-1 px-3 text-xs text-muted">
+              {t("poweredBy", { brand: poweredBy })}
+            </p>
+          )}
+          {collapsible ? (
+            <IconButton
+              label={collapsed ? t("expandMenu") : t("collapseMenu")}
+              aria-expanded={!collapsed}
+              variant="ghost"
+              onClick={onToggle}
+              className="ms-auto shrink-0"
+            >
+              <Toggle aria-hidden="true" />
+            </IconButton>
+          ) : null}
         </div>
-      ) : null}
+      )}
     </aside>
   );
 }
