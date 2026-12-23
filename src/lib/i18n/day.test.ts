@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayIn, endOfDayIn, startOfDayIn } from "./day";
+import { dayIn, endOfDayIn, instantIn, localTimeIn, startOfDayIn } from "./day";
 
 describe("whole days in a time zone", () => {
   it("is another day in another zone at the same moment", () => {
@@ -34,5 +34,24 @@ describe("whole days in a time zone", () => {
   it("refuses what is not a day", () => {
     for (const day of ["2027-02-30", "tomorrow", "", "2027-1-9"])
       expect(endOfDayIn(day, "UTC")).toBeNull();
+  });
+});
+
+describe("the date and the hour of a form field", () => {
+  it("shows an instant with the clock of the zone, and sends the same instant back", () => {
+    const at = "2027-01-09T23:30:00.000Z";
+    expect(localTimeIn(at, "America/Costa_Rica")).toBe("2027-01-09T17:30");
+    expect(localTimeIn(at, "Asia/Tokyo")).toBe("2027-01-10T08:30");
+    for (const zone of ["UTC", "America/Costa_Rica", "Asia/Kathmandu", "America/New_York"])
+      expect(instantIn(localTimeIn(at, zone), zone)).toBe(at);
+    // The same hour is another instant in summer time
+    expect(instantIn("2027-07-01T09:00", "America/New_York")).toBe("2027-07-01T13:00:00.000Z");
+    expect(instantIn("2027-01-05T09:00", "America/New_York")).toBe("2027-01-05T14:00:00.000Z");
+  });
+
+  it("is empty when there is no date, or it is not a real one", () => {
+    for (const at of [null, undefined, "", "soon"]) expect(localTimeIn(at, "UTC")).toBe("");
+    for (const local of ["", "2027-01-09", "2027-02-31T10:00", "T10:00"])
+      expect(instantIn(local, "UTC")).toBe("");
   });
 });

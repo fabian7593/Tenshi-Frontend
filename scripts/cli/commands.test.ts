@@ -124,7 +124,7 @@ describe("generate feature (command)", () => {
     for (const argv of [[], ["screen"], ["feature"]]) {
       const { io, err } = fakeIo();
       expect(await runGenerate(argv, io)).toBe(2);
-      expect(err.join("\n")).toContain("Usage: generate feature <module>");
+      expect(err.join("\n")).toContain("Usage: generate feature <module or table>");
     }
   });
 
@@ -140,10 +140,10 @@ describe("generate feature (command)", () => {
     expect(err.join("\n")).toContain("Spec file not found: nope.json");
   });
 
-  it("fails when no operation has the tag", async () => {
+  it("fails with the names of the contract when nothing is called like that", async () => {
     const { io, err } = fakeIo({ "/project/contract/openapi.json": JSON.stringify(openapi) });
     expect(await runGenerate(["feature", "ghost"], io)).toBe(1);
-    expect(err.join("\n")).toContain('No operation has the tag "ghost"');
+    expect(err.join("\n")).toContain('Nothing is called "ghost" in contract/openapi.json');
   });
 
   it("refuses an invalid --kind or --area with code 2 and writes nothing", async () => {

@@ -331,7 +331,7 @@ describe("generated files", () => {
 
   it("registers in an array that prettier wrapped, and refuses an untyped list", () => {
     const wrapped = "export const allNav = [\n  ...aNav,\n  ...bNav,\n];\n";
-    expect(registerNav(wrapped, "thing")).toContain("...bNav, ...thingNav];");
+    expect(registerNav(wrapped, "thing")).toContain("  ...bNav,\n  ...thingNav,\n];");
     const untyped = {
       paths: {
         "/X/get_all": {

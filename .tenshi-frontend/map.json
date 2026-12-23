@@ -793,6 +793,15 @@
     ]
   },
   {
+    "name": "related",
+    "routes": [],
+    "permissions": [],
+    "operations": [],
+    "tests": [
+      "related/dal/related.test.ts"
+    ]
+  },
+  {
     "name": "reports",
     "routes": [
       "/reports",

@@ -9,6 +9,31 @@ import type { CliIo } from "./cli/io";
 const FETCH_TIMEOUT_MS = 20_000;
 const FETCH_MAX_BYTES = 50 * 1024 * 1024;
 
+const ask: NonNullable<CliIo["ask"]> = async (question, options) => {
+  const reader = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    terminal: true,
+  });
+  if (options?.secret === true) {
+    // Hide what is typed: the prompt is printed once, the echo is swallowed
+    const writer = reader as unknown as { _writeToOutput: (text: string) => void };
+    writer._writeToOutput = (text) => {
+      if (text.startsWith(question)) process.stdout.write(text);
+    };
+  }
+  try {
+    return await new Promise<string>((done) => {
+      reader.question(question, (answer) => {
+        if (options?.secret === true) process.stdout.write("\n");
+        done(answer);
+      });
+    });
+  } finally {
+    reader.close();
+  }
+};
+
 const io: CliIo = {
   out: (line) => {
     console.log(line);
@@ -28,8 +53,9 @@ const io: CliIo = {
     exists: existsSync,
     join,
   },
-  fetchText: async (url) => {
+  fetchText: async (url, headers) => {
     const response = await fetch(url, {
+      ...(headers === undefined ? {} : { headers }),
       redirect: "error",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -38,28 +64,14 @@ const io: CliIo = {
     if (text.length > FETCH_MAX_BYTES) throw new Error("the document is too big");
     return text;
   },
-  ask: async (question, options) => {
-    const reader = createInterface({
-      input: process.stdin,
-      output: process.stdout,
-      terminal: true,
-    });
-    if (options?.secret === true) {
-      // Hide what is typed: the prompt is printed once, the echo is swallowed
-      const writer = reader as unknown as { _writeToOutput: (text: string) => void };
-      writer._writeToOutput = (text) => {
-        if (text.startsWith(question)) process.stdout.write(text);
-      };
-    }
+  // Without a terminal (an assistant, a pipe, CI) nobody can answer: the commands take their options or the defaults
+  ...(process.stdin.isTTY ? { ask } : {}),
+  format: async (path, text) => {
     try {
-      return await new Promise<string>((done) => {
-        reader.question(question, (answer) => {
-          if (options?.secret === true) process.stdout.write("\n");
-          done(answer);
-        });
-      });
-    } finally {
-      reader.close();
+      const { format, resolveConfig } = await import("prettier");
+      return await format(text, { ...(await resolveConfig(path)), filepath: path });
+    } catch {
+      return text;
     }
   },
   readStdin: async () => {

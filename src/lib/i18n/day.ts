@@ -34,6 +34,18 @@ function momentIn(day: string, time: string, zone: string): string | null {
   return new Date(at).toISOString();
 }
 
+/** The instant as the local time a date-and-time field holds (`YYYY-MM-DDTHH:mm`); "" when there is none. */
+export function localTimeIn(at: string | null | undefined, zone: string): string {
+  const time = at === null || at === undefined ? Number.NaN : new Date(at).getTime();
+  return Number.isNaN(time) ? "" : new Date(wallClock(time, zone)).toISOString().slice(0, 16);
+}
+
+/** The instant of what a date-and-time field holds, as the ISO text the backend takes; "" when it is empty or not real. */
+export function instantIn(local: string, zone: string): string {
+  const [day = "", time = ""] = local.split("T");
+  return /^\d{2}:\d{2}$/.test(time) ? (momentIn(day, `${time}:00`, zone) ?? "") : "";
+}
+
 /** The first second of a day in `zone` (`null`: not a real day). */
 export const startOfDayIn = (day: string, zone: string): string | null =>
   momentIn(day, "00:00:00", zone);

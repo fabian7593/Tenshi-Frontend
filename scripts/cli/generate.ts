@@ -6,6 +6,14 @@ import {
   markUntranslated,
   type ReasonText,
 } from "./generate-texts";
+import {
+  plain,
+  relationsOf,
+  rowSchemaOf,
+  tableOfPath,
+  targetsOf,
+  type FeatureTarget,
+} from "./generate-tables";
 import type { CliIo } from "./io";
 
 /** What the screen is for (specs/050 "It asks before it writes"). */
@@ -16,6 +24,8 @@ export interface FeatureSpec {
   module: string;
   kind: FeatureKind;
   area: Area;
+  /** The tag of the contract, when the feature is one table of a module that has several. */
+  tag?: string;
   icon?: string;
   /** Operation ids ("GET /Notification/get_all") to include; empty means all that the kind allows. */
   operations?: string[];
@@ -37,6 +47,8 @@ export interface FeatureSpec {
   reasons?: Record<string, ReasonText>;
   /** Columns whose value is a code of the backend (`status`): the cell shows `values.<column>.<value>` of the messages. */
   valueLabels?: string[];
+  /** The field that names the row a foreign key points to (`{ "service_id": "name" }`), when the generator picks another. */
+  relationLabels?: Record<string, string>;
 }
 
 export interface PlannedFile {
@@ -48,7 +60,7 @@ export interface PlannedFile {
   texts?: { language: Language; untranslated: readonly string[] };
 }
 
-interface SchemaProp {
+export interface SchemaProp {
   type?: unknown;
   format?: string;
   maxLength?: number;
@@ -58,8 +70,12 @@ interface SchemaProp {
   example?: unknown;
   enum?: unknown[];
   readOnly?: boolean;
+  /** The schema of the row this id points to (`BarberService`). */
+  "x-relation"?: string;
+  /** A text that may take several lines. */
+  "x-multiline"?: boolean;
 }
-interface SchemaObject {
+export interface SchemaObject {
   /** What one row is called ("Credit pack") and several are ("Credit packs"), when the contract says it. */
   title?: string;
   "x-title-plural"?: string;
@@ -140,17 +156,13 @@ const pascal = (text: string): string => {
   const c = camel(text);
   return c.charAt(0).toUpperCase() + c.slice(1);
 };
+/** "IN_PROGRESS", "in_progress" and "in-progress" are "In progress". */
+const valueWords = (value: string): string =>
+  words((/[a-z]/.test(value) ? value : value.toLowerCase()).replace(/-/g, "_"));
 const words = (text: string): string => {
   const spaced = text.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 };
-
-function responseRef(op: OpenApiOperation): string | null {
-  const schema = op.responses?.["200"]?.content?.["application/json"]?.schema as
-    { properties?: { data?: { items?: { $ref?: string } } } } | undefined;
-  const ref = schema?.properties?.data?.items?.$ref;
-  return ref === undefined ? null : (ref.split("/").pop() ?? null);
-}
 
 /** The body schema of an operation (plain `$ref` or `allOf` with extra required fields) and what it requires. */
 function bodyOf(op: OpenApiOperation): { name: string; required: string[] } | null {
@@ -187,7 +199,8 @@ function titleOf(module: string, row: SchemaObject | undefined): string {
   return fromContract?.trim() ?? pascal(module);
 }
 
-type FormKind = "text" | "textarea" | "number" | "switch" | "select";
+type FormKind =
+  "text" | "textarea" | "number" | "switch" | "select" | "date" | "datetime" | "relation";
 interface FormField {
   name: string;
   kind: FormKind;
@@ -200,23 +213,32 @@ interface FormField {
   options?: string[];
   /** Path in `GET /app/capabilities` that gives the options (`notifications.languages`). */
   optionsFrom?: string;
+  /** The form sends a number: a number field, or the id of a row whose ids are numbers. */
+  numeric?: boolean;
+  /** A number that may have decimals (a price). */
+  decimal?: boolean;
 }
 
 /** A list of languages (`notifications.languages`): a person reads "Español", not "es". */
 const offersLanguages = (field: FormField): boolean =>
   field.optionsFrom !== undefined && /(^|\.)languages$/.test(field.optionsFrom);
 
-/** One line unless the contract allows more than 255 characters; `*_url` is a URL, `email`/`*_email` an address. */
+/**
+ * One line, unless the contract says it takes several or allows more than 255 characters; `*_url` is a URL,
+ * `email`/`*_email` an address, and a date is chosen in a calendar.
+ */
 export function stringControl(
   name: string,
   prop: SchemaProp,
 ): {
-  kind: "text" | "textarea" | "select";
+  kind: "text" | "textarea" | "select" | "date" | "datetime";
   inputType?: "url" | "email" | "tel";
   options?: string[];
 } {
   const options = (prop.enum ?? []).filter((v): v is string => typeof v === "string");
   if (options.length > 0) return { kind: "select", options };
+  if (prop.format === "date-time") return { kind: "datetime" };
+  if (prop.format === "date") return { kind: "date" };
   if (name === "url" || name.endsWith("_url")) return { kind: "text", inputType: "url" };
   if (name === "email" || name.endsWith("_email")) return { kind: "text", inputType: "email" };
   if (
@@ -224,16 +246,20 @@ export function stringControl(
     /^(phone|telefono|tel|mobile)$|_(phone|telefono|tel|mobile)$/.test(name)
   )
     return { kind: "text", inputType: "tel" };
-  if ((prop.maxLength ?? 0) > 255) return { kind: "textarea" };
+  if (prop["x-multiline"] === true || (prop.maxLength ?? 0) > 255) return { kind: "textarea" };
   return { kind: "text" };
 }
 const NOT_IN_FORM = /^(id|is_deleted|created_date|updated_date|created_at|updated_at)$/;
+/** Whose the row is: ids that say nothing to a person, unless the contract says which table they point to. */
+const OWNER_ID = /^(user_id|tenant_id|organization_id)$/;
+/** The operations of many rows at once: no screen of the generator uses them. */
+const MANY_ROWS = /_multiple(_by_ids)?$/;
 
 /** Zod rule of one form field. Messages are field codes of `auth.fields` (`required`, `tooLong`). */
 function formZod(f: FormField): string {
   const max = f.max === undefined ? "" : `.max(${String(f.max)}, "tooLong")`;
   if (f.kind === "switch") return f.required ? "z.boolean()" : "z.boolean().nullish()";
-  if (f.kind === "number")
+  if (f.numeric === true)
     return f.required
       ? 'z.number({ error: "required" })'
       : 'z.number({ error: "required" }).nullish()';
@@ -280,6 +306,9 @@ function sampleFor(prop: SchemaProp): string | null {
   return prop.format === "date-time" ? '"2026-01-01T00:00:00Z"' : '"sample"';
 }
 
+const L = (...lines: string[]): string => lines.join("\n");
+const q = (text: string): string => JSON.stringify(text);
+
 const HEADER =
   "// Generated by `npm run tf -- generate feature`. Do not edit: change the spec file and generate again.\n";
 
@@ -289,23 +318,26 @@ export function planFeature(
   spec: FeatureSpec,
   languages: readonly Language[] = LANGUAGES,
 ): PlannedFile[] {
-  const ops = operationsOf(doc, spec.module);
+  const ops = operationsOf(doc, spec.tag ?? spec.module);
   const writes = spec.kind === "crud" || spec.kind === "wizard";
   const picked = ops.filter(
     (op) =>
       (spec.operations === undefined ||
         spec.operations.length === 0 ||
         spec.operations.includes(op.key)) &&
-      (writes || op.method === "GET"),
+      (writes || op.method === "GET") &&
+      (spec.operations?.includes(op.key) === true || !MANY_ROWS.test(op.path)),
   );
-  const list = picked.find((op) => op.method === "GET" && op.path.endsWith("get_all"));
+  // A module (tag) can hold several tables (/Notification/*, /usernotification/*): one screen is one table.
+  const lists = picked.filter((op) => op.method === "GET" && op.path.endsWith("get_all"));
+  const list = lists.find((op) => plain(tableOfPath(op.path)) === plain(spec.module)) ?? lists[0];
   if (list === undefined)
     throw new Error(`The module "${spec.module}" has no list operation (GET .../get_all).`);
-  // A module (tag) can hold several resources (/Notification/*, /usernotification/*): one screen is one resource.
-  const resource = (path: string): string => (path.split("/")[1] ?? "").toLowerCase();
-  const chosen = picked.filter((op) => resource(op.path) === resource(list.path));
+  const chosen = picked.filter(
+    (op) => plain(tableOfPath(op.path)) === plain(tableOfPath(list.path)),
+  );
   const listOp = doc.paths[list.path]?.get;
-  const schemaName = listOp === undefined ? null : responseRef(listOp);
+  const schemaName = rowSchemaOf(listOp);
   const row = schemaName === null ? undefined : doc.components?.schemas?.[schemaName];
   const props = row?.properties ?? {};
   if (Object.keys(props).length === 0)
@@ -313,14 +345,25 @@ export function planFeature(
       `The list response of ${list.key} has no typed rows in the contract (data is untyped): the backend must declare the row schema before the screen can be generated.`,
     );
   const fields = Object.keys(props).sort((a, b) => a.localeCompare(b));
+  const relations = relationsOf(doc, props, spec.relationLabels);
+  const isRelation = (f: string): boolean => relations[f] !== undefined;
+  const ownerOnly = (f: string): boolean => OWNER_ID.test(f) && !isRelation(f);
   const columns =
     spec.list?.columns ??
     Object.keys(props)
-      .filter((f) => f !== "id" && !f.startsWith("is_") && scalar(props[f] ?? {}) !== "unknown")
+      .filter(
+        (f) =>
+          f !== "id" &&
+          !f.startsWith("is_") &&
+          !ownerOnly(f) &&
+          // A text of several lines is for the detail: it does not fit in a row
+          props[f]?.["x-multiline"] !== true &&
+          scalar(props[f] ?? {}) !== "unknown",
+      )
       .slice(0, 5);
   const M = camel(spec.module);
   const P = pascal(spec.module);
-  const U = spec.module.toUpperCase();
+  const U = spec.module.toUpperCase().replace(/-/g, "_");
   const dir = `src/features/${spec.module}`;
   const base = `/${spec.area}/${spec.module}`;
   const requires = [...new Set(chosen.map((o) => o.permission).filter((p) => p !== ""))];
@@ -385,10 +428,13 @@ export function planFeature(
           const optionsFrom = spec.fieldOptions?.[f]?.replace(/^capabilities:/, "");
           const field: FormField = {
             name: f,
-            kind:
-              optionsFrom !== undefined && kind === "string"
+            kind: isRelation(f)
+              ? "relation"
+              : optionsFrom !== undefined && kind === "string"
                 ? "select"
                 : (control?.kind ?? (kind === "number" ? "number" : "switch")),
+            ...(kind === "number" ? { numeric: true } : {}),
+            ...(types.includes("number") ? { decimal: true } : {}),
             ...(optionsFrom === undefined || kind !== "string" ? {} : { optionsFrom }),
             required: required.has(f) && !types.includes("null"),
             nullable: types.includes("null"),
@@ -465,10 +511,35 @@ export function planFeature(
     .filter((f) => f.optionsFrom !== undefined)
     .filter((f, i, all) => all.findIndex((o) => o.name === f.name) === i);
   const capOptionsExpr = `{ ${capFields.map((f) => `${f.name}: capabilityList(await loadCapabilities(), ${JSON.stringify(f.optionsFrom)})`).join(", ")} }`;
+  const formFieldsOf = (kind: FormKind): FormField[] =>
+    [createM, editM].flatMap((m) => m?.fields ?? []).filter((f) => f.kind === kind);
+  const relatedForm = (canCreate || canEdit) && formFieldsOf("relation").length > 0;
   if (detailOn)
     dalFns.unshift(
       `/** \`${getOp.key}\`: one row by id. */\nexport async function get${P}(\n  session: SessionData,\n  id: string,\n): Promise<Result<${P}Row, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(getOp.path)},\n    accessToken: session.at,\n    query: { id },\n    schema: envelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return { ok: true, value: result.value.data };\n}`,
     );
+
+  /** "Service", not "Service id": a person sees its name. */
+  const labelFor = (f: string, p: SchemaProp | undefined): string =>
+    isRelation(f) ? labelOf(f.replace(/_id$/, ""), p) : labelOf(f, p);
+  /** The values of each `enum` in words ("in_progress" is "In progress"): nobody reads a code of the backend. */
+  const valueTexts: Record<string, Record<string, string>> = {};
+  for (const [f, p] of Object.entries(fieldProps)) {
+    const values = (p.enum ?? []).filter(
+      (v): v is string => typeof v === "string" && /^[\w-]+$/.test(v),
+    );
+    if (values.length > 0)
+      valueTexts[f] = Object.fromEntries(values.map((v) => [v, valueWords(v)]));
+  }
+  const hasValues = (f: string): boolean => valueTexts[f] !== undefined;
+  /** The text of a value of the backend in the language of the person; one that is new there shows as it is. */
+  const VALUE_TEXT = L(
+    "  const valueText = (field: string, value: string | null | undefined): string => {",
+    '    if (value === null || value === undefined || value === "") return "";',
+    "    const key = `values.${field}.${value}`;",
+    "    return t.has(key as never) ? t(key as never) : value;",
+    "  };",
+  );
 
   /** Info-tip texts: `description` is the help (unless it already is the label) and `example` its example (never a marker like "<code>"). */
   const helpTexts: Record<string, { help: string; example?: string }> = {};
@@ -504,8 +575,10 @@ export function planFeature(
 
   const contractTexts = {
     module: spec.module,
+    area: spec.area,
+    ...(Object.keys(valueTexts).length === 0 ? {} : { values: valueTexts }),
     title: titleOf(spec.module, row),
-    columns: Object.fromEntries(columns.map((c) => [c, labelOf(c, props[c])])),
+    columns: Object.fromEntries(columns.map((c) => [c, labelFor(c, props[c])])),
     ...(hasPages
       ? {
           pages: {
@@ -513,7 +586,8 @@ export function planFeature(
               Object.keys(fieldProps)
                 .sort((a, b) => a.localeCompare(b))
                 .filter((f) => scalar(fieldProps[f] ?? {}) !== "unknown")
-                .map((f) => [f, labelOf(f, fieldProps[f])]),
+                .filter((f) => !ownerOnly(f))
+                .map((f) => [f, labelFor(f, fieldProps[f])]),
             ),
             help: Object.fromEntries(Object.entries(helpTexts).map(([f, h]) => [f, h.help])),
             examples: Object.fromEntries(
@@ -531,18 +605,35 @@ export function planFeature(
   // The backend says which columns a list sorts by (`sort` enum); the others get no sort button
   const sortEnum = listOp?.parameters?.find((p) => p.name === "sort")?.schema?.enum;
   const sortable = (c: string): boolean =>
-    sortEnum === undefined || sortEnum.length === 0 || sortEnum.includes(c);
+    // The rows would go in the order of the ids, not of the names the column shows
+    !isRelation(c) && (sortEnum === undefined || sortEnum.length === 0 || sortEnum.includes(c));
   const sortKeyLine = (c: string): string => (sortable(c) ? `\n      sortKey: "${c}",` : "");
+  /** A day has no hour: it is the same one in every time zone. */
+  const dayCell = (c: string): string =>
+    `row.${c} === null || row.${c} === undefined ? "" : format.dateTime(new Date(row.${c}), { dateStyle: "medium", timeZone: "UTC" })`;
+  const isDate = (f: string): boolean => ["date", "date-time"].includes(props[f]?.format ?? "");
   const cell = (c: string): string => {
     const kind = scalar(props[c] ?? {});
     if (spec.valueLabels?.includes(c) === true)
       return `row.${c} === null || row.${c} === undefined || row.${c} === "" ? t("values.none") : t(\`values.${c}.\${row.${c}}\`)`;
+    if (isRelation(c)) return `names.${c}?.[String(row.${c})] ?? ""`;
+    if (hasValues(c)) return `valueText("${c}", row.${c})`;
     if (kind === "boolean")
       return `row.${c} === true ? t("yes") : row.${c} === false ? t("no") : ""`;
+    if (props[c]?.format === "date") return dayCell(c);
     if ((props[c]?.format ?? "") === "date-time")
       return `row.${c} === null || row.${c} === undefined ? "" : format.dateTime(new Date(row.${c}), { dateStyle: "medium", timeStyle: "short" })`;
     return kind === "unknown" ? `String(row.${c} ?? "")` : `row.${c} ?? ""`;
   };
+  /** How the menu of a row names it to a screen reader: by its first column, when that is a text. */
+  const firstColumn = columns[0] ?? idField;
+  const rowName =
+    scalar(props[firstColumn] ?? {}) === "string" && props[firstColumn]?.format === undefined
+      ? `${cell(firstColumn)} || String(row.${idField})`.replace(
+          /^(row\.\w+) \?\? ""/,
+          '($1 ?? "")',
+        )
+      : `String(row.${idField})`;
   const tableColumns = columns
     .map((c, index) =>
       index === 0
@@ -554,11 +645,11 @@ export function planFeature(
         : `    {\n      id: "${c}",\n      header: t("columns.${c}"),${sortKeyLine(c)}\n      priority: ${Math.min(index + 1, 4)},\n      cell: (row) => ${cell(c)},\n    },`,
     )
     .join("\n");
-  const needsFormat = columns.some((c) => (props[c]?.format ?? "") === "date-time");
+  const needsFormat = columns.some(isDate);
+  const namesInList = columns.some(isRelation);
+  const valuesInList = columns.some((c) => hasValues(c) && spec.valueLabels?.includes(c) !== true);
 
   // Forms, detail page and delete confirmation (crud / detail). Every piece is hidden when the user lacks its permission.
-  const L = (...lines: string[]): string => lines.join("\n");
-  const q = (text: string): string => JSON.stringify(text);
   const canKeys = [canCreate ? "create" : null, canEdit ? "update" : null].filter(
     (k): k is string => k !== null,
   );
@@ -613,7 +704,7 @@ export function planFeature(
   const formFields = (m: Mutation | undefined): FormField[] => m?.fields ?? [];
   const submitFields = formFields(canCreate ? createM : editM);
   const sampleValue = (f: FormField): string =>
-    f.kind === "number" ? "1" : f.kind === "switch" ? "true" : q("sample");
+    f.numeric === true ? "1" : f.kind === "switch" ? "true" : q("sample");
   const crudTests = L(
     ...formMutations.map((m) => {
       const required = m.fields.filter((f) => f.required);
@@ -641,11 +732,17 @@ export function planFeature(
   const readOnlyField = (f: FormField, create: string): string => {
     const raw = `row.${f.name}`;
     const shown =
-      f.kind === "switch"
-        ? `${raw} === true ? t("yes") : ${raw} === false ? t("no") : ""`
-        : scalar(fieldProps[f.name] ?? {}) === "string"
-          ? `${raw} ?? ""`
-          : `String(${raw} ?? "")`;
+      f.kind === "relation"
+        ? `related.${f.name}?.find((option) => option.value === String(${raw}))?.label ?? ""`
+        : f.kind === "datetime"
+          ? `localTimeIn(${raw}, zone).replace("T", " ")`
+          : f.kind === "select" && hasValues(f.name)
+            ? `valueText(${q(f.name)}, ${raw})`
+            : f.kind === "switch"
+              ? `${raw} === true ? t("yes") : ${raw} === false ? t("no") : ""`
+              : scalar(fieldProps[f.name] ?? {}) === "string"
+                ? `${raw} ?? ""`
+                : `String(${raw} ?? "")`;
     return L(
       "          {row === undefined ? (",
       create,
@@ -686,8 +783,33 @@ export function planFeature(
         return L(
           `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
           `            {(control) => (`,
-          `              <Select id={control.id} label={${label}} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={${JSON.stringify(f.options ?? [])}.map((value) => ({ value, label: value }))} />`,
+          `              <Select id={control.id} label={${label}} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={${JSON.stringify(f.options ?? [])}.map((value) => ({ value, label: valueText("${f.name}", value) }))} />`,
           `            )}`,
+          `          </Field>`,
+        );
+      if (f.kind === "relation")
+        return L(
+          `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
+          `            {(control) => (`,
+          `              <RelatedSelect {...control} name="${f.name}" label={${label}} value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={related.${f.name} ?? []} search={(text) => search${P}RelatedAction("${f.name}", text)}${f.required ? "" : " optional"} />`,
+          `            )}`,
+          `          </Field>`,
+        );
+      if (f.kind === "datetime")
+        return L(
+          `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
+          `            {(control) => (`,
+          `              <>`,
+          `                <input type="hidden" name="${f.name}" value={instantIn(${camel(f.name)}, zone)} />`,
+          `                <DatePicker {...control} kind="datetime-local" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} />`,
+          `              </>`,
+          `            )}`,
+          `          </Field>`,
+        );
+      if (f.kind === "date")
+        return L(
+          `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
+          `            {(control) => <DatePicker {...control} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} />}`,
           `          </Field>`,
         );
       const control =
@@ -695,7 +817,7 @@ export function planFeature(
           ? `<PhoneInput {...control} name="${f.name}" label={${label}} defaultValue={${dflt}} />`
           : f.kind === "textarea"
             ? `<Textarea {...control} name="${f.name}" defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`
-            : `<Input {...control} name="${f.name}"${f.kind === "number" ? ' type="number"' : f.inputType === undefined ? "" : ` type="${f.inputType}"`} defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`;
+            : `<Input {...control} name="${f.name}"${f.kind === "number" ? ` type="number"${f.decimal === true ? ' step="any"' : ""}` : f.inputType === undefined ? "" : ` type="${f.inputType}"`} defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`;
       return L(
         `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
         `            {(control) => ${control}}`,
@@ -712,7 +834,17 @@ export function planFeature(
     )
     .join("\n");
   const switches = submitFields.filter((f) => f.kind === "switch");
-  const stateful = submitFields.filter((f) => f.kind === "switch" || f.kind === "select");
+  const ofKind = (...kinds: FormKind[]): boolean =>
+    submitFields.some((f) => kinds.includes(f.kind));
+  const stateful = submitFields.filter((f) =>
+    ["switch", "select", "relation", "date", "datetime"].includes(f.kind),
+  );
+  const formValues = submitFields.some((f) => f.kind === "select" && hasValues(f.name));
+  const formProps = [
+    ["row", `row?: ${P}Row`],
+    ...(capFields.length === 0 ? [] : [["capOptions", "capOptions: Record<string, string[]>"]]),
+    ...(relatedForm ? [["related", "related: RelatedChoices"]] : []),
+  ];
   const formAction =
     canCreate && canEdit
       ? `row === undefined ? ${createM.name}${P}FormAction : ${editM.name}${P}FormAction`
@@ -722,20 +854,23 @@ export function planFeature(
   const formActionImports = [
     ...(canCreate ? [`${createM.name}${P}FormAction`] : []),
     ...(canEdit ? [`${editM.name}${P}FormAction`] : []),
+    ...(relatedForm ? [`search${P}RelatedAction`] : []),
     "type GeneratedState",
   ].join(", ");
   const formFile = L(
     HEADER.trimEnd(),
     '"use client";',
     "",
-    'import { useTranslations } from "next-intl";',
+    `import { ${ofKind("datetime") ? "useTimeZone, " : ""}useTranslations } from "next-intl";`,
     'import Link from "@/components/ui/link";',
     "import { useActionState" + (stateful.length > 0 ? ", useState" : "") + ' } from "react";',
     'import { useErrorText } from "@/lib/api-error/use-error-text";',
     ...(capFields.some(offersLanguages)
       ? ['import { languageName } from "@/lib/i18n/languages";']
       : []),
-    `import { Button, Card, CardContent, Field, InlineAlert, ${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
+    ...(ofKind("datetime") ? ['import { instantIn, localTimeIn } from "@/lib/i18n/day";'] : []),
+    ...(relatedForm ? ['import type { RelatedChoices } from "@/lib/related";'] : []),
+    `import { Button, Card, CardContent, ${ofKind("date", "datetime") ? "DatePicker, " : ""}Field, InlineAlert, ${ofKind("relation") ? "RelatedSelect, " : ""}${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
     `import { ${formActionImports} } from "../actions.generated";`,
     `import type { ${P}Row } from "../schemas.generated";`,
     "",
@@ -754,23 +889,29 @@ export function planFeature(
     `const FIELDS: readonly string[] = ${JSON.stringify(submitFields.map((f) => f.name))};`,
     "",
     `/** The ${spec.module} form: creates a record, or edits \`row\`. Backend refusals show in the field or on top. */`,
-    capFields.length === 0
-      ? `export function ${P}Form({ row }: { row?: ${P}Row }) {`
-      : `export function ${P}Form({ row, capOptions }: { row?: ${P}Row; capOptions: Record<string, string[]> }) {`,
+    `export function ${P}Form({ ${formProps.map(([name]) => name).join(", ")} }: { ${formProps.map(([, type]) => type).join("; ")} }) {`,
     `  const t = useTranslations("${spec.module}");`,
+    ...(formValues ? [VALUE_TEXT] : []),
+    ...(ofKind("datetime") ? ['  const zone = useTimeZone() ?? "UTC";'] : []),
     '  const codes = useTranslations("auth.fields");',
     "  const errors = useErrorText();",
     `  const [state, action, pending] = useActionState<GeneratedState, FormData>(${formAction}, {});`,
     ...stateful.map(
       (f) =>
         `  const [${camel(f.name)}, set${pascal(f.name)}] = useState(${
-          f.optionsFrom !== undefined
-            ? f.required
-              ? `row?.${f.name} ?? capOptions.${f.name}?.[0] ?? ""`
-              : `row?.${f.name} ?? NONE`
-            : f.kind === "select"
-              ? `row?.${f.name} ?? ${q(f.options?.[0] ?? "")}`
-              : `row?.${f.name} ?? false`
+          f.kind === "relation"
+            ? `row?.${f.name} === undefined || row.${f.name} === null ? "" : String(row.${f.name})`
+            : f.kind === "datetime"
+              ? `localTimeIn(row?.${f.name}, zone)`
+              : f.kind === "date"
+                ? `row?.${f.name}?.slice(0, 10) ?? ""`
+                : f.optionsFrom !== undefined
+                  ? f.required
+                    ? `row?.${f.name} ?? capOptions.${f.name}?.[0] ?? ""`
+                    : `row?.${f.name} ?? NONE`
+                  : f.kind === "select"
+                    ? `row?.${f.name} ?? ${q(f.options?.[0] ?? "")}`
+                    : `row?.${f.name} ?? false`
         });`,
     ),
     '  const reasons = t.raw("errors.reasons") as Record<string, string>;',
@@ -866,9 +1007,14 @@ export function planFeature(
           "}",
           "",
         );
-  const rowFields = Object.keys(props).filter((f) => scalar(props[f] ?? {}) !== "unknown");
+  const rowFields = Object.keys(props).filter(
+    (f) => scalar(props[f] ?? {}) !== "unknown" && !ownerOnly(f),
+  );
   const valueOf = (f: string): string => {
     const kind = scalar(props[f] ?? {});
+    if (isRelation(f)) return `names.${f}?.[String(row.${f})] ?? ""`;
+    if (hasValues(f)) return `valueText("${f}", row.${f})`;
+    if (props[f]?.format === "date") return dayCell(f);
     if (kind === "boolean")
       return `row.${f} === true ? t("yes") : row.${f} === false ? t("no") : ""`;
     if ((props[f]?.format ?? "") === "date-time")
@@ -876,22 +1022,30 @@ export function planFeature(
     return kind === "string" ? `row.${f} ?? ""` : `String(row.${f} ?? "")`;
   };
   const detailPerm = getOp?.permission ?? "";
+  /** What the pages give to the form besides the row: the options that only the server can ask for. */
+  const formOptions = (row: string): string =>
+    `${capFields.length === 0 ? "" : ` capOptions={${capOptionsExpr}}`}${relatedForm ? ` related={await relatedChoices(access, ${U}_RELATIONS${row})}` : ""}`;
   const crudPages = L(
     HEADER.trimEnd(),
     detailOn ? 'import { Fragment } from "react";' : "",
     canEdit ? 'import Link from "@/components/ui/link";' : "",
     detailOn ? 'import { notFound } from "next/navigation";' : "",
-    `import { ${detailOn && rowFields.some((f) => (props[f]?.format ?? "") === "date-time") ? "getFormatter, " : ""}getTranslations } from "next-intl/server";`,
+    `import { ${detailOn && rowFields.some(isDate) ? "getFormatter, " : ""}getTranslations } from "next-intl/server";`,
     ...(detailOn ? (spec.detailActions ?? []) : []).map(
       (a) => `import { ${a.component} } from "./components/${a.file}";`,
     ),
     capFields.length === 0
       ? ""
       : 'import { capabilityList } from "@/lib/capabilities";\nimport { loadCapabilities } from "@/features/auth/server";',
+    relatedForm || (detailOn && rowFields.some(isRelation))
+      ? `import { ${[relatedForm ? "relatedChoices" : "", detailOn && rowFields.some(isRelation) ? "relatedNames" : ""].filter((n) => n !== "").join(", ")} } from "@/features/related";`
+      : "",
     `import { ${guard !== undefined && detailOn ? "Badge, " : ""}${canEdit ? "Button, " : ""}${detailOn ? "Card, CardContent, InfoTip, LoadError, " : ""}PageHeader } from "@/components/ui";`,
     'import { can } from "@/lib/session";',
     'import { NoAccess, openPage, pageCrumbs } from "@/features/home";',
-    detailOn ? `import { get${P} } from "./dal/${spec.module}.generated";` : "",
+    detailOn || relatedForm
+      ? `import { ${[detailOn ? `get${P}` : "", relatedForm || rowFields.some(isRelation) ? `${U}_RELATIONS` : ""].filter((n) => n !== "").join(", ")} } from "./dal/${spec.module}.generated";`
+      : "",
     canCreate || canEdit
       ? `import { ${P}Form } from "./components/${spec.module}-form.generated";`
       : "",
@@ -935,9 +1089,7 @@ export function planFeature(
           '        description={t("newDescription")}',
           `        crumbs={await pageCrumbs("${base}", t("new"))}`,
           "      />",
-          capFields.length === 0
-            ? `      <${P}Form />`
-            : `      <${P}Form capOptions={${capOptionsExpr}} />`,
+          `      <${P}Form${formOptions("")} />`,
           "    </>",
           "  );",
           "}",
@@ -958,9 +1110,11 @@ export function planFeature(
           "  }",
           "  const row = found.value;",
           `  const t = await getTranslations("${spec.module}");`,
-          rowFields.some((f) => (props[f]?.format ?? "") === "date-time")
-            ? "  const format = await getFormatter();"
+          rowFields.some(isDate) ? "  const format = await getFormatter();" : "",
+          rowFields.some(isRelation)
+            ? `  const names = await relatedNames(access, ${U}_RELATIONS, [row]);`
             : "",
+          rowFields.some(hasValues) ? VALUE_TEXT : "",
           "  const fields: { name: string; value: string; help?: string; example?: string }[] = [",
           ...rowFields.map((f) => {
             const h = helpTexts[f];
@@ -1058,9 +1212,7 @@ export function planFeature(
           '        title={t("editTitle")}',
           `        crumbs={await pageCrumbs("${base}", t("editTitle"))}`,
           "      />",
-          capFields.length === 0
-            ? `      <${P}Form row={found.value} />`
-            : `      <${P}Form row={found.value} capOptions={${capOptionsExpr}} />`,
+          `      <${P}Form row={found.value}${formOptions(", found.value")} />`,
           "    </>",
           "  );",
           "}",
@@ -1074,7 +1226,7 @@ export function planFeature(
       : `import type { Metadata } from "next";\nimport { ${importName}, ${P}TabTitle } from "@/features/${spec.module}";\n\ntype Params = { params: Promise<{ id: string }> };\n\nexport async function generateMetadata({ params }: Params): Promise<Metadata> {\n  return { title: await ${P}TabTitle("${mode}", (await params).id) };\n}\n\nexport default async function Route({ params }: Params) {\n  return <${importName} id={(await params).id} />;\n}\n`;
 
   const anyBody = planned.some((m) => m.hasBody);
-  const actionsExtraImports = `${formMutations.length > 0 ? 'import { redirect } from "next/navigation";\n' : ""}import type { ApiError } from "@/lib/tenshi";\nimport { errorViewOf, type ApiIssue } from "@/lib/api-error";\n${anyBody ? 'import { fieldErrorsOf } from "@/lib/validation";\n' : ""}`;
+  const actionsExtraImports = `${formMutations.length > 0 ? 'import { redirect } from "next/navigation";\n' : ""}import type { ApiError } from "@/lib/tenshi";\nimport { errorViewOf, type ApiIssue } from "@/lib/api-error";\n${anyBody ? 'import { fieldErrorsOf } from "@/lib/validation";\n' : ""}${relatedForm ? `import type { RelatedOption, RelatedSources } from "@/lib/related";\nimport { searchRelated } from "@/features/related";\n` : ""}`;
   const actionsPrelude = L(
     "const ID_PATTERN = /^[\\w-]{1,100}$/;",
     "",
@@ -1110,7 +1262,7 @@ export function planFeature(
       ...m.fields.map((f) => {
         const raw = `textOf(formData.get(${q(f.name)}))`;
         if (f.kind === "switch") return `    ${f.name}: formData.get(${q(f.name)}) === "on",`;
-        if (f.kind === "number")
+        if (f.numeric === true)
           return `    ${f.name}: ${raw} === "" ? ${f.required ? "undefined" : "null"} : Number(${raw}),`;
         return f.required
           ? `    ${f.name}: ${raw},`
@@ -1123,6 +1275,17 @@ export function planFeature(
     formMutations.length === 0
       ? ""
       : `\n${L(
+          ...(relatedForm
+            ? [
+                "/** The rows a person can choose in a field that points to another table, by what they write. */",
+                `export async function search${P}RelatedAction(field: string, text: string): Promise<RelatedOption[] | null> {`,
+                "  const access = await requireContext();",
+                `  const sources: RelatedSources = ${U}_RELATIONS;`,
+                "  return searchRelated(access, Object.hasOwn(sources, field) ? sources[field] : undefined, text);",
+                "}",
+                "",
+              ]
+            : []),
           ...formMutations.flatMap((m) => [
             valuesFn(m),
             "",
@@ -1148,6 +1311,16 @@ export function planFeature(
           ]),
         )}`;
 
+  const relationsText =
+    Object.keys(relations).length === 0
+      ? ""
+      : `\n/** The tables this one points to: where their rows come from, and the field that names each row. */\nexport const ${U}_RELATIONS = ${JSON.stringify(
+          Object.fromEntries(
+            Object.values(relations).map(({ field, ...source }) => [field, source]),
+          ),
+          null,
+          2,
+        )} as const satisfies RelatedSources;\n`;
   const files: PlannedFile[] = [
     {
       path: `${dir}/schemas.generated.ts`,
@@ -1157,7 +1330,7 @@ export function planFeature(
     {
       path: `${dir}/dal/${spec.module}.generated.ts`,
       overwrite: true,
-      content: `${HEADER}import "server-only";\nimport { z } from "zod";\nimport { envelope, listEnvelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";\nimport type { SessionData } from "@/lib/session/payload";\nimport { ${M}Wire, type ${P}Row${
+      content: `${HEADER}import "server-only";\nimport { z } from "zod";\nimport { envelope, listEnvelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";\nimport type { SessionData } from "@/lib/session/payload";\n${relationsText === "" ? "" : 'import type { RelatedSources } from "@/lib/related";\n'}import { ${M}Wire, type ${P}Row${
         inputSchemas.length > 0
           ? `, ${mutations
               .map((o) => `${P}${pascal(mutationName(o))}Input`)
@@ -1165,22 +1338,22 @@ export function planFeature(
               .map((n) => `type ${n}`)
               .join(", ")}`
           : ""
-      } } from "../schemas.generated";\n\n/** \`${list.key}\` with the list conventions. */\nexport async function list${P}(\n  session: SessionData,\n  query: Record<string, string | number>,\n): Promise<Result<{ rows: ${P}Row[]; total: number }, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(list.path)},\n    accessToken: session.at,\n    query,\n    schema: listEnvelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return {\n    ok: true,\n    value: { rows: result.value.data, total: result.value.pagination?.total ?? result.value.data.length },\n  };\n}\n${dalFns.length > 0 ? `\n${dalFns.join("\n\n")}\n` : ""}`,
+      } } from "../schemas.generated";\n${relationsText}\n/** \`${list.key}\` with the list conventions. */\nexport async function list${P}(\n  session: SessionData,\n  query: Record<string, string | number>,\n): Promise<Result<{ rows: ${P}Row[]; total: number }, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(list.path)},\n    accessToken: session.at,\n    query,\n    schema: listEnvelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return {\n    ok: true,\n    value: { rows: result.value.data, total: result.value.pagination?.total ?? result.value.data.length },\n  };\n}\n${dalFns.length > 0 ? `\n${dalFns.join("\n\n")}\n` : ""}`,
     },
     {
       path: `${dir}/nav.generated.ts`,
       overwrite: true,
-      content: `${HEADER}import type { NavEntry } from "@/lib/session";\n\nexport const ${M}Nav: NavEntry[] = [\n  {\n    id: "${spec.area}.${spec.module}",\n    area: "${spec.area}",\n    labelKey: "${spec.module}.nav.title",\n    icon: "${spec.icon ?? "scroll"}",\n    href: "${base}",\n    module: "${spec.module}",\n    requires: { anyOf: ${JSON.stringify(listPermission)} },\n    order: 50,\n    mobile: "more",\n  },\n];\n`,
+      content: `${HEADER}import type { NavEntry } from "@/lib/session";\n\nexport const ${M}Nav: NavEntry[] = [\n  {\n    id: "${spec.area}.${spec.module}",\n    area: "${spec.area}",\n    labelKey: "${spec.module}.nav.title",\n    icon: "${spec.icon ?? "scroll"}",\n    href: "${base}",\n    module: "${spec.tag ?? spec.module}",\n    requires: { anyOf: ${JSON.stringify(listPermission)} },\n    order: 50,\n    mobile: "more",\n  },\n];\n`,
     },
     {
       path: `${dir}/components/${spec.module}-table.generated.tsx`,
       overwrite: true,
-      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "@/components/ui/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\nimport { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => String(row.${idField})}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
+      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "@/components/ui/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\n${namesInList ? 'import type { RelatedNames } from "@/lib/related";\n' : ""}import { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${namesInList ? "\n  names," : ""}${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${namesInList ? "\n  /** What each row of another table is called, by field and by id. */\n  names: RelatedNames;" : ""}${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}${valuesInList ? `${VALUE_TEXT}\n` : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => ${rowName}}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
     },
     {
       path: `${dir}/pages.generated.tsx`,
       overwrite: true,
-      content: `${HEADER}import { getTranslations } from "next-intl/server";\nimport { PageHeader } from "@/components/ui";\n${canKeys.length > 0 ? 'import { can } from "@/lib/session";\n' : ""}import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";\nimport { NoAccess, openPage, pageCrumbs } from "@/features/home";\nimport { list${P} } from "./dal/${spec.module}.generated";\nimport { ${P}Table } from "./components/${spec.module}-table.generated";\nimport { ${U}_TABLE } from "./schemas.generated";\n\n/** \`${base}\`: the ${spec.module} list. */\nexport async function ${P}Page({ searchParams }: { searchParams: Promise<SearchParams> }) {\n  const access = await openPage("${base}");\n  if (access === null) return <NoAccess />;\n  const t = await getTranslations("${spec.module}");\n  const state = parseTableState(await searchParams, ${U}_TABLE);\n  const list = await list${P}(access.session, toBackendQuery(state));\n  return (\n    <>\n      <PageHeader\n        title={t("title")}\n        description={t("description")}\n        crumbs={await pageCrumbs("${base}")}\n      />\n      <${P}Table\n        rows={list.ok ? list.value.rows : []}\n        total={list.ok ? list.value.total : 0}\n        state={state}\n        error={!list.ok}${canKeys.length > 0 ? `\n        can={${listCan}}` : ""}\n      />\n    </>\n  );\n}\n`,
+      content: `${HEADER}import { getTranslations } from "next-intl/server";\nimport { PageHeader } from "@/components/ui";\n${canKeys.length > 0 ? 'import { can } from "@/lib/session";\n' : ""}import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";\n${namesInList ? 'import { relatedNames } from "@/features/related";\n' : ""}import { NoAccess, openPage, pageCrumbs } from "@/features/home";\nimport { ${namesInList ? `${U}_RELATIONS, ` : ""}list${P} } from "./dal/${spec.module}.generated";\nimport { ${P}Table } from "./components/${spec.module}-table.generated";\nimport { ${U}_TABLE } from "./schemas.generated";\n\n/** \`${base}\`: the ${spec.module} list. */\nexport async function ${P}Page({ searchParams }: { searchParams: Promise<SearchParams> }) {\n  const access = await openPage("${base}");\n  if (access === null) return <NoAccess />;\n  const t = await getTranslations("${spec.module}");\n  const state = parseTableState(await searchParams, ${U}_TABLE);\n  const list = await list${P}(access.session, toBackendQuery(state));\n${namesInList ? `  const names = await relatedNames(access, ${U}_RELATIONS, list.ok ? list.value.rows : []);\n` : ""}  return (\n    <>\n      <PageHeader\n        title={t("title")}\n        description={t("description")}\n        crumbs={await pageCrumbs("${base}")}\n      />\n      <${P}Table\n        rows={list.ok ? list.value.rows : []}\n        total={list.ok ? list.value.total : 0}\n        state={state}\n        error={!list.ok}${namesInList ? "\n        names={names}" : ""}${canKeys.length > 0 ? `\n        can={${listCan}}` : ""}\n      />\n    </>\n  );\n}\n`,
     },
     {
       path: `${dir}/index.ts`,
@@ -1220,7 +1393,7 @@ export function planFeature(
     files.push({
       path: `${dir}/actions.generated.ts`,
       overwrite: true,
-      content: `${HEADER}"use server";\n\nimport { revalidatePath } from "next/cache";\nimport { can } from "@/lib/session";\nimport { requireContext } from "@/features/auth/server";\n${actionsExtraImports}import { ${[...new Set(mutations.map((o) => `${mutationName(o)}${P}`))].join(", ")} } from "./dal/${spec.module}.generated";\n${inputSchemas.length > 0 ? `import { ${[...inputSchemas.map((s) => /export const (\w+)/.exec(s)?.[1] ?? "")].join(", ")} } from "./schemas.generated";\n` : ""}\n${actionsPrelude}\n\n${actionFns.join("\n\n")}\n${formActionsText}`,
+      content: `${HEADER}"use server";\n\nimport { revalidatePath } from "next/cache";\nimport { can } from "@/lib/session";\nimport { requireContext } from "@/features/auth/server";\n${actionsExtraImports}import { ${[...(relatedForm ? [`${U}_RELATIONS`] : []), ...new Set(mutations.map((o) => `${mutationName(o)}${P}`))].join(", ")} } from "./dal/${spec.module}.generated";\n${inputSchemas.length > 0 ? `import { ${[...inputSchemas.map((s) => /export const (\w+)/.exec(s)?.[1] ?? "")].join(", ")} } from "./schemas.generated";\n` : ""}\n${actionsPrelude}\n\n${actionFns.join("\n\n")}\n${formActionsText}`,
     });
   }
   if (canCreate || canEdit)
@@ -1267,7 +1440,11 @@ export function registerNav(text: string, module: string): string {
   const lines = text.split("\n");
   const lastImport = lines.map((l) => l.startsWith("import ")).lastIndexOf(true);
   lines.splice(lastImport + 1, 0, `import { ${name} } from "./${module}/nav";`);
-  return lines.join("\n").replace(/(export const allNav = \[[^\]]*?)[,\s]*\];/, `$1, ...${name}];`);
+  return lines
+    .join("\n")
+    .replace(/(export const allNav = \[[^\]]*?)[,\s]*\];/, (_, entries: string) =>
+      entries.includes("\n") ? `${entries},\n  ...${name},\n];` : `${entries}, ...${name}];`,
+    );
 }
 
 /** Adds the message loaders of the feature to `src/messages/features.ts`, one per language (idempotent). */
@@ -1294,11 +1471,59 @@ const csv = (text: string): string[] =>
     .map((s) => s.trim())
     .filter((s) => s !== "");
 
-/** `generate feature <module> [--kind= --area= --icon= --spec=file --dry-run --defaults]`. */
+/** What the person answers about one screen (or the flags, with `--defaults`); `null` when an answer is not valid. */
+async function askSpec(
+  doc: OpenApiDoc,
+  target: FeatureTarget,
+  args: ReturnType<typeof parseArgs>,
+  io: CliIo,
+): Promise<FeatureSpec | null> {
+  let kind = typeof args.flags.kind === "string" ? args.flags.kind : "";
+  let area = typeof args.flags.area === "string" ? args.flags.area : "";
+  let operations: string[] = [];
+  let columns: string[] = [];
+  if (io.ask !== undefined && args.flags.yes === undefined && args.flags.defaults === undefined) {
+    const ops = operationsOf(doc, target.tag ?? target.module).filter(
+      (op) => target.tag === undefined || plain(tableOfPath(op.path)) === plain(target.module),
+    );
+    const rolesText = io.files.read(io.files.join(io.cwd, ".tenshi-frontend", "roles.json"));
+    const roles = rolesText === null ? null : (JSON.parse(rolesText) as RolesFile);
+    const report =
+      roles === null ? null : roleReport(ops.map((o) => o.permission).filter(Boolean), roles);
+    io.out(`Operations of ${target.module} (permission) [roles that hold it]:`);
+    for (const op of ops) {
+      const holders = report?.holders[op.permission];
+      io.out(
+        `  ${op.key}  ${op.permission}${holders === undefined ? "" : `  [${holders.join(", ") || "no role"}]`}`,
+      );
+    }
+    if (roles === null) io.out("(Run `tf roles` to see which roles hold each permission.)");
+    if (kind === "")
+      kind = (await io.ask(`What is the screen for? (${KINDS.join("/")}) [read-only]: `)).trim();
+    if (kind === "crud" || kind === "wizard" || kind === "")
+      operations = csv(await io.ask("Operations to include, comma separated [all]: "));
+    if (area === "") area = (await io.ask("Area (app/org/platform) [platform]: ")).trim();
+    columns = csv(await io.ask("Columns of the list, comma separated [first five]: "));
+  }
+  kind = kind === "" ? "read-only" : kind;
+  area = area === "" ? "platform" : area;
+  if (!KINDS.includes(kind as FeatureKind) || !["app", "org", "platform"].includes(area))
+    return null;
+  return {
+    module: target.module,
+    ...(target.tag === undefined ? {} : { tag: target.tag }),
+    kind: kind as FeatureKind,
+    area: area as Area,
+    ...(operations.length > 0 ? { operations } : {}),
+    ...(columns.length > 0 ? { list: { columns } } : {}),
+  };
+}
+
+/** `generate feature <module or table> [--kind= --area= --icon= --spec=file --dry-run --defaults]`. */
 export async function runGenerate(argv: readonly string[], io: CliIo): Promise<number> {
   const [what, module, ...rest] = argv;
   if (what !== "feature" || module === undefined) {
-    io.err("Usage: generate feature <module> [--kind= --area= --spec=<file> --dry-run]");
+    io.err("Usage: generate feature <module or table> [--kind= --area= --spec=<file> --dry-run]");
     return 2;
   }
   const args = parseArgs(rest);
@@ -1309,69 +1534,69 @@ export async function runGenerate(argv: readonly string[], io: CliIo): Promise<n
   }
   const doc = JSON.parse(raw) as OpenApiDoc;
   const specFile = typeof args.flags.spec === "string" ? args.flags.spec : null;
-  let spec: FeatureSpec;
+  const specs: FeatureSpec[] = [];
   if (specFile !== null) {
     const text = io.files.read(io.files.join(io.cwd, specFile));
     if (text === null) {
       io.err(`Spec file not found: ${specFile}`);
       return 1;
     }
-    spec = JSON.parse(text) as FeatureSpec;
+    specs.push(JSON.parse(text) as FeatureSpec);
   } else {
-    let kind = typeof args.flags.kind === "string" ? args.flags.kind : "";
-    let area = typeof args.flags.area === "string" ? args.flags.area : "";
-    let operations: string[] = [];
-    let columns: string[] = [];
-    const ops = operationsOf(doc, module);
-    if (ops.length === 0) {
-      io.err(`No operation has the tag "${module}" in contract/openapi.json.`);
+    const { targets, others, known } = targetsOf(doc, module);
+    if (targets.length === 0) {
+      io.err(
+        `Nothing is called "${module}" in contract/openapi.json. After a change of the backend run \`contract sync\` first. The names you can ask for: ${known.join(", ")}`,
+      );
       return 1;
     }
-    if (io.ask !== undefined && args.flags.yes === undefined && args.flags.defaults === undefined) {
-      const rolesText = io.files.read(io.files.join(io.cwd, ".tenshi-frontend", "roles.json"));
-      const roles = rolesText === null ? null : (JSON.parse(rolesText) as RolesFile);
-      const report =
-        roles === null ? null : roleReport(ops.map((o) => o.permission).filter(Boolean), roles);
-      io.out("Operations of the module (permission) [roles that hold it]:");
-      for (const op of ops) {
-        const holders = report?.holders[op.permission];
-        io.out(
-          `  ${op.key}  ${op.permission}${holders === undefined ? "" : `  [${holders.join(", ") || "no role"}]`}`,
-        );
+    if (targets.length > 1)
+      io.out(
+        `"${module}" has ${String(targets.length)} tables, so it gets one screen for each: ${targets.map((t) => t.module).join(", ")}`,
+      );
+    if (others.length > 0)
+      io.out(
+        `"${module}" also has: ${others.join(", ")} (each one is its own screen: \`generate feature <name>\`)`,
+      );
+    for (const target of targets) {
+      const spec = await askSpec(doc, target, args, io);
+      if (spec === null) {
+        io.err("Invalid --kind or --area.");
+        return 2;
       }
-      if (roles === null) io.out("(Run `tf roles` to see which roles hold each permission.)");
-      if (kind === "")
-        kind = (await io.ask(`What is the screen for? (${KINDS.join("/")}) [read-only]: `)).trim();
-      if (kind === "crud" || kind === "wizard" || kind === "")
-        operations = csv(await io.ask("Operations to include, comma separated [all]: "));
-      if (area === "") area = (await io.ask("Area (app/org/platform) [platform]: ")).trim();
-      columns = csv(await io.ask("Columns of the list, comma separated [first five]: "));
+      specs.push(spec);
     }
-    kind = kind === "" ? "read-only" : kind;
-    area = area === "" ? "platform" : area;
-    if (!KINDS.includes(kind as FeatureKind) || !["app", "org", "platform"].includes(area)) {
-      io.err("Invalid --kind or --area.");
-      return 2;
-    }
-    spec = {
-      module,
-      kind: kind as FeatureKind,
-      area: area as Area,
-      ...(operations.length > 0 ? { operations } : {}),
-      ...(columns.length > 0 ? { list: { columns } } : {}),
-    };
   }
   const languages = languagesToWrite(io);
-  let plan: PlannedFile[];
+  const plans: { spec: FeatureSpec; plan: PlannedFile[] }[] = [];
+  const dry = args.flags["dry-run"] === true;
   try {
-    plan = planFeature(doc, spec, languages);
+    // Every screen is planned before any is written: a mistake in one leaves nothing half done
+    for (const spec of specs) {
+      const plan = planFeature(doc, spec, languages);
+      const format = io.format;
+      if (!dry && format !== undefined)
+        for (const file of plan)
+          file.content = await format(io.files.join(io.cwd, file.path), file.content);
+      plans.push({ spec, plan });
+    }
   } catch (error) {
     io.err(error instanceof Error ? error.message : "Could not plan the feature.");
     return 1;
   }
+  for (const { spec, plan } of plans) writeFeature(spec, plan, languages, dry, io);
+  return 0;
+}
+
+function writeFeature(
+  spec: FeatureSpec,
+  plan: readonly PlannedFile[],
+  languages: readonly Language[],
+  dry: boolean,
+  io: CliIo,
+): void {
   const specPath = `.tenshi-frontend/specs/${spec.module}.json`;
   const specText = JSON.stringify(spec, null, 2) + "\n";
-  const dry = args.flags["dry-run"] === true;
   const marks: { language: Language; keys: readonly string[] }[] = [];
   const files: PlannedFile[] = [...plan, { path: specPath, content: specText, overwrite: true }];
   for (const file of files) {
@@ -1399,10 +1624,15 @@ export async function runGenerate(argv: readonly string[], io: CliIo): Promise<n
     const full = io.files.join(io.cwd, path);
     const before = io.files.read(full);
     if (before === null) continue;
-    const after = apply(before, spec.module);
-    if (after === before) continue;
+    // A clone on Windows has CRLF: the change is made on LF, and the file keeps the line endings it had
+    const lf = before.replace(/\r\n/g, "\n");
+    const after = apply(lf, spec.module);
+    if (after === lf) {
+      if (!lf.includes(spec.module) && !lf.includes(`${camel(spec.module)}Nav`))
+        io.err(`${path} was not changed: add "${spec.module}" to it by hand, as the others are.`);
+      continue;
+    }
     io.out(`${dry ? "[dry-run] " : ""}register  ${path}`);
-    if (!dry) io.files.write(full, after);
+    if (!dry) io.files.write(full, before === lf ? after : after.replace(/\n/g, "\r\n"));
   }
-  return 0;
 }

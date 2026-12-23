@@ -73,6 +73,8 @@ export { CountrySelect, countryOptions } from "./country-select";
 export { PhoneInput } from "./phone-input";
 export type { PhoneInputProps } from "./phone-input";
 export type { ComboboxProps } from "./combobox";
+export { RelatedSelect } from "./related-select";
+export type { RelatedSelectProps } from "./related-select";
 export { DatePicker } from "./date-picker";
 export { Tabs } from "./tabs";
 export type { TabItem } from "./tabs";

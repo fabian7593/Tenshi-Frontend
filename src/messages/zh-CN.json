@@ -226,6 +226,14 @@
       "number": "电话号码",
       "invalid": "请输入有效的{country}电话号码。"
     },
+    "related": {
+      "choose": "请选择",
+      "search": "按名称搜索",
+      "none": "无",
+      "nothing": "还没有可选择的内容。",
+      "noMatch": "没有符合搜索的内容。",
+      "failed": "无法加载列表，请稍后重试。"
+    },
     "pagination": {
       "label": "分页",
       "previous": "上一页",

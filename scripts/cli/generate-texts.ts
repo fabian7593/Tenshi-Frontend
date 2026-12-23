@@ -6,6 +6,8 @@ import type { CliIo } from "./io";
 /** The sentences every generated screen has (buttons, empty list, errors). `{name}` and `{feature}` are replaced. */
 const en = {
   description: "The {name} of the platform.",
+  descriptionOrg: "The {name} of your company.",
+  descriptionApp: "Your {name}.",
   screen: "The {name} of {feature}.",
   search: "Search",
   yes: "Yes",
@@ -35,6 +37,8 @@ const en = {
   unavailable: "The service did not answer. Try again in a moment.",
   backend: "The server refused the change.",
   notFound: "This record no longer exists.",
+  created: "Created",
+  updated: "Last change",
 };
 type Phrases = typeof en;
 
@@ -46,6 +50,8 @@ const PHRASES: Partial<Record<Language, Phrases>> = {
   en,
   es: {
     description: "Lo de {name} en la plataforma.",
+    descriptionOrg: "Lo de {name} en tu empresa.",
+    descriptionApp: "Lo de {name} en tu cuenta.",
     screen: "Lo de {name} en {feature}.",
     search: "Buscar",
     yes: "Sí",
@@ -75,9 +81,13 @@ const PHRASES: Partial<Record<Language, Phrases>> = {
     unavailable: "El servicio no respondió. Inténtalo de nuevo en un momento.",
     backend: "El servidor rechazó el cambio.",
     notFound: "Este registro ya no existe.",
+    created: "Creado",
+    updated: "Último cambio",
   },
   "pt-BR": {
     description: "Tudo sobre {name} na plataforma.",
+    descriptionOrg: "Tudo sobre {name} na sua empresa.",
+    descriptionApp: "Tudo sobre {name} na sua conta.",
     screen: "Tudo sobre {name} em {feature}.",
     search: "Buscar",
     yes: "Sim",
@@ -107,9 +117,13 @@ const PHRASES: Partial<Record<Language, Phrases>> = {
     unavailable: "O serviço não respondeu. Tente de novo em instantes.",
     backend: "O servidor recusou a alteração.",
     notFound: "Este registro não existe mais.",
+    created: "Criado em",
+    updated: "Última alteração",
   },
   "zh-CN": {
     description: "平台的 {name}。",
+    descriptionOrg: "你公司的 {name}。",
+    descriptionApp: "你的 {name}。",
     screen: "{feature} 的 {name}。",
     search: "搜索",
     yes: "是",
@@ -139,9 +153,13 @@ const PHRASES: Partial<Record<Language, Phrases>> = {
     unavailable: "服务没有响应，请稍后重试。",
     backend: "服务器拒绝了此更改。",
     notFound: "此记录已不存在。",
+    created: "创建时间",
+    updated: "最近更改",
   },
   ja: {
     description: "プラットフォームの{name}です。",
+    descriptionOrg: "あなたの会社の{name}です。",
+    descriptionApp: "あなたの{name}です。",
     screen: "{feature}の{name}です。",
     search: "検索",
     yes: "はい",
@@ -171,6 +189,8 @@ const PHRASES: Partial<Record<Language, Phrases>> = {
     unavailable: "サービスから応答がありません。しばらくしてからもう一度お試しください。",
     backend: "サーバーが変更を拒否しました。",
     notFound: "このレコードはもう存在しません。",
+    created: "作成日時",
+    updated: "最終更新",
   },
 };
 
@@ -187,6 +207,10 @@ const inSentence = (title: string): string =>
 /** The texts of a feature that come from its contract: they are in English, whatever the language of the file. */
 export interface ContractTexts {
   module: string;
+  /** Who the screen is for: the platform (when it is missing), a company or one person. */
+  area?: "app" | "org" | "platform";
+  /** The values of each `enum` in words, by field. */
+  values?: Record<string, Record<string, string>>;
   /** What the rows are called ("Credit packs"). */
   title: string;
   columns: Record<string, string>;
@@ -206,27 +230,49 @@ export interface GeneratedMessages {
   untranslated: string[];
 }
 
+/** The dates every table of the backend has: they are not words of the module, so they come translated. */
+const DATES_OF_EVERY_TABLE: Record<string, "created" | "updated"> = {
+  created_date: "created",
+  updated_date: "updated",
+};
+
+const labelsIn = (block: Record<string, string>, phrases: Phrases): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(block).map(([key, label]) => {
+      const phrase = DATES_OF_EVERY_TABLE[key];
+      return [key, phrase === undefined ? label : phrases[phrase]];
+    }),
+  );
+
 const keysOf = (path: string, block: Record<string, string>): string[] =>
-  Object.keys(block).map((key) => `${path}.${key}`);
+  Object.keys(block)
+    .filter((key) => DATES_OF_EVERY_TABLE[key] === undefined || !/^(columns|fields)$/.test(path))
+    .map((key) => `${path}.${key}`);
 
 /** The message file of a feature in one language: our sentences translated, the words of the contract in English. */
 export function featureMessages(texts: ContractTexts, language: Language): GeneratedMessages {
   const phrases = PHRASES[language] ?? en;
-  const { module, title, columns, pages } = texts;
+  const { module, title, columns, pages, values = {} } = texts;
+  const about = {
+    platform: phrases.description,
+    org: phrases.descriptionOrg,
+    app: phrases.descriptionApp,
+  }[texts.area ?? "platform"];
   const reasons = Object.entries(pages?.reasons ?? {});
   const tree = {
     nav: { title },
     title,
-    description: fill(phrases.description, { name: inSentence(title) }),
+    description: fill(about, { name: inSentence(title) }),
     search: phrases.search,
     yes: phrases.yes,
     no: phrases.no,
     empty: { title: phrases.emptyTitle, body: phrases.emptyBody },
-    columns,
+    columns: labelsIn(columns, phrases),
+    ...(Object.keys(values).length === 0 ? {} : { values }),
     ...(pages === undefined
       ? {}
       : {
-          fields: pages.fields,
+          fields: labelsIn(pages.fields, phrases),
           helpMore: phrases.helpMore,
           exampleWord: phrases.exampleWord,
           help: pages.help,
@@ -263,6 +309,7 @@ export function featureMessages(texts: ContractTexts, language: Language): Gener
     "nav.title",
     "title",
     ...keysOf("columns", columns),
+    ...Object.entries(values).flatMap(([field, block]) => keysOf(`values.${field}`, block)),
     ...(pages === undefined
       ? []
       : [

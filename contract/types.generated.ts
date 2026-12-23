@@ -1220,7 +1220,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise currency: the one currency of every price, pack and amount coupon, timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), timezone (the time zone of the dates people read), billing (null when the module billing is off, otherwise currency: the one currency of every price, pack and amount coupon, timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -16055,6 +16055,7 @@ export interface operations {
                      *           "google"
                      *         ],
                      *         "tenancy": "single",
+                     *         "timezone": "America/Costa_Rica",
                      *         "saas": {
                      *           "shape": "personal",
                      *           "signup_creates_organization": false,
@@ -16151,6 +16152,8 @@ export interface operations {
                             oauth_providers?: string[];
                             /** @enum {string} */
                             tenancy?: "single" | "multi";
+                            /** @description The time zone of the dates people read (PLANS.TIMEZONE), an IANA name: a web writes them with it, not with the one of its server */
+                            timezone?: string;
                             /** @description What kind of SaaS this is and the live switches of TENANCY (spec 110). Turning a switch off keeps the data. */
                             saas?: {
                                 /** @enum {string} */

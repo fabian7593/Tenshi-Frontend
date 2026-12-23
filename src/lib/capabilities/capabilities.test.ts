@@ -42,7 +42,12 @@ describe("resolveTimeZone", () => {
     expect(resolveTimeZone(parse({ timezone: "America/Costa_Rica" }))).toBe("America/Costa_Rica");
   });
 
-  it("is unknown without billing, with a name that is no time zone, or with no answer", () => {
+  it("is also known without billing", () => {
+    const off = capabilitiesWireSchema.parse({ timezone: "America/Bogota", billing: null });
+    expect(resolveTimeZone(off)).toBe("America/Bogota");
+  });
+
+  it("is unknown without billing in an older backend, with a name that is no time zone, or with no answer", () => {
     expect(resolveTimeZone(parse(null))).toBeUndefined();
     expect(resolveTimeZone(parse({ timezone: "Mars/Olympus" }))).toBeUndefined();
     expect(resolveTimeZone(null)).toBeUndefined();

@@ -226,6 +226,14 @@
       "number": "Número de teléfono",
       "invalid": "Escribe un teléfono válido para {country}."
     },
+    "related": {
+      "choose": "Elige una opción",
+      "search": "Buscar por nombre",
+      "none": "Ninguno",
+      "nothing": "Todavía no hay nada para elegir.",
+      "noMatch": "Nada coincide con tu búsqueda.",
+      "failed": "No se pudo cargar la lista. Inténtalo de nuevo en un momento."
+    },
     "pagination": {
       "label": "Paginación",
       "previous": "Página anterior",

@@ -7,9 +7,11 @@ export interface CliIo {
   nodeVersion: string;
   files: FileSystem;
   /** Downloads a text (http or https), with a deadline and a size cap. */
-  fetchText: (url: string) => Promise<string>;
+  fetchText: (url: string, headers?: Readonly<Record<string, string>>) => Promise<string>;
   /** Asks one question on the terminal; `secret` hides what is typed. Absent when there is no terminal. */
   ask?: (question: string, options?: { secret?: boolean }) => Promise<string>;
+  /** The text as the formatter of the project writes it. Absent when there is none: the text stays as it is. */
+  format?: (path: string, text: string) => Promise<string>;
   /** Reads everything that was piped into the process (for `--api-key-stdin`). */
   readStdin?: () => Promise<string>;
   /** Runs a program with extra environment variables (the rest of the environment is kept); returns its exit code. */

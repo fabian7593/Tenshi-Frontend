@@ -29,11 +29,28 @@ Desde el contrato escribe:
 - la página de lista con el `DataTable` estándar, la ruta, `nav.ts` con los permisos, mensajes en cada idioma activo (mira [Textos en cada idioma](#textos-en-cada-idioma)), y pruebas;
 - el registro de las entradas del menú y de los mensajes.
 
-Solo se reescriben los archivos `*.generated.*`; el resto se escribe solo si no existe. El resultado es determinista. Un módulo (tag) con varios recursos da una pantalla por recurso: el de su `get_all`.
+Solo se reescriben los archivos `*.generated.*`; el resto se escribe solo si no existe. Pasan por el formateador del proyecto. El resultado es determinista.
+
+### Un módulo con varias tablas
+
+Da **una pantalla por tabla**. `generate feature bookings`, con las tablas `Appointment` y `BarberService`, escribe `/org/appointment` y `/org/barber-service`, cada una con su entrada del menú; las dos se ocultan cuando el módulo `bookings` está apagado. Para una sola, nombra la tabla: `generate feature barber-service`. Con un nombre que no existe se detiene y muestra los del contrato.
+
+### En qué se convierte cada campo
+
+| En el backend                                           | En la pantalla                                                                                                                                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ManyToOne` a otra tabla (`x-relation` en el contrato) | Una lista para **elegir por nombre**, con búsqueda. La lista y el detalle muestran el nombre, nunca el id. Pide el permiso de listar esa tabla: quien no lo tiene no ve la lista |
+| `datetime`, `date`                                      | El calendario del navegador, con el reloj del proyecto (`PLANS.TIMEZONE` del backend)                                                                                            |
+| `decimal`                                               | Un número con decimales                                                                                                                                                          |
+| `text` (`x-multiline`)                                  | Un cuadro de varias líneas. No es una columna de la lista hasta que la agregas a `columns`                                                                                       |
+| `enum`                                                  | Una lista con sus valores en palabras (`values.<campo>.<valor>` en los mensajes)                                                                                                 |
+| `user_id`, `tenant_id`                                  | Nada: los escribe el backend                                                                                                                                                     |
+
+El nombre de la otra tabla es su `name`, `title` o `label`, o si no su primer texto. Para usar otro, escríbelo en el archivo de especificación: `{ "relationLabels": { "service_id": "code" } }`.
 
 ### Qué añaden `crud` y `detail`
 
-- **Formularios de crear y editar** (`components/<módulo>-form.generated.tsx`, rutas `/new` y `/[id]/edit`) hechos con el esquema `*Input` del contrato y los campos de `src/components/ui`, con el mismo estilo de los formularios de perfil y contraseña: texto, texto largo, número e interruptor; `required` y `maxLength` salen del contrato (también `allOf` con `required` extra). Los campos obligatorios vacíos se rechazan antes de llamar.
+- **Formularios de crear y editar** (`components/<módulo>-form.generated.tsx`, rutas `/new` y `/[id]/edit`) hechos con el esquema `*Input` del contrato y los campos de `src/components/ui`, con el mismo estilo de los formularios de perfil y contraseña: texto, texto largo, número, fecha, lista e interruptor; `required` y `maxLength` salen del contrato (también `allOf` con `required` extra). Los campos obligatorios vacíos se rechazan antes de llamar.
 - **Rechazos del backend**: una respuesta 4xx con `data.field` muestra su `info` bajo ese campo; con `data.reason` el texto sale de `errors.reasons.<reason>` en los mensajes (agrega los tuyos); sin motivo conocido, el `info` del backend se muestra arriba.
 - **Página de detalle** (`/[id]`) con la operación `GET .../get` por id: todos los campos de la fila, con Editar y Eliminar solo para quien puede.
 - **Confirmación de borrado** (`components/<módulo>-delete.generated.tsx`): el `ConfirmDialog` existente, texto claro, botón destructivo, estado cargando y mensaje si falla.
@@ -134,7 +151,7 @@ Crea la pantalla y su ruta dentro de un feature existente y añade su `title` y 
 
 ## Skills para agentes de IA
 
-En `.claude/skills/`: `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` y `tenshi-frontend-ui-check`. Cada paso es uno de los comandos de arriba; la skill pregunta a la persona cuando la decisión es suya. `AGENTS.md` guarda el estándar en corto.
+En `.claude/skills/`, y en cualquier proyecto con el plugin (`/plugin marketplace add fabian7593/Tenshi-Backend`, y después `/plugin install tenshi-frontend@tenshi`): `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` y `tenshi-frontend-ui-check`. Cada paso es uno de los comandos de arriba; la skill pregunta a la persona cuando la decisión es suya. `AGENTS.md` guarda el estándar en corto.
 
 ## Página de componentes (solo desarrollo)
 

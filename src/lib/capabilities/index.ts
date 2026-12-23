@@ -19,6 +19,8 @@ export const capabilitiesWireSchema = z.object({
   two_factor: z.boolean().optional(),
   oauth_providers: z.array(z.string()).optional(),
   tenancy: z.enum(["single", "multi"]).optional(),
+  /** The zone of the dates people read (`PLANS.TIMEZONE`), also without billing. An older backend only says it in `billing`. */
+  timezone: z.string().optional(),
   /** Backend 2.1j: what kind of SaaS this is and the live switches of `TENANCY` (spec 110, section 8). */
   saas: z
     .object({
@@ -198,12 +200,12 @@ export function resolveSaas(
 }
 
 /**
- * The time zone this web writes its dates in: the one of the billing dates, so a period does not end one day on the screen
- * and another one in the email. `undefined` (no billing, an older backend, a name this server does not know): the zone
- * of the server.
+ * The time zone this web writes its dates in: the one of the backend, so a period does not end one day on the screen and
+ * another one in the email. `undefined` (an older backend without billing, a name this server does not know): the zone of
+ * the server.
  */
 export function resolveTimeZone(capabilities: Capabilities | null): string | undefined {
-  const zone = capabilities?.billing?.timezone;
+  const zone = capabilities?.timezone ?? capabilities?.billing?.timezone;
   if (zone == null) return undefined;
   try {
     return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;

@@ -19,6 +19,13 @@ export interface ComboboxProps extends Partial<FieldControlProps> {
   searchPlaceholder: string;
   /** Said when nothing matches. */
   emptyText: string;
+  /**
+   * The options come from a search somewhere else (the backend): it gets what the person writes, and "" when the list
+   * opens. Without it the list filters its own options.
+   */
+  onSearch?: (text: string) => void;
+  /** The chosen option, for when a search left it out of `options`. */
+  current?: SelectOption;
   disabled?: boolean;
   className?: string;
 }
@@ -32,15 +39,23 @@ export function Combobox({
   placeholder,
   searchPlaceholder,
   emptyText,
+  onSearch,
+  current: chosen,
   disabled,
   className,
   id,
   ...aria
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
-  const current = options.find((option) => option.value === value);
+  const current = options.find((option) => option.value === value) ?? chosen;
   return (
-    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+    <PopoverPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next) onSearch?.("");
+        setOpen(next);
+      }}
+    >
       <PopoverPrimitive.Trigger
         id={id}
         type="button"
@@ -67,8 +82,9 @@ export function Combobox({
           align="start"
           className="z-50 w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-md border border-border bg-surface shadow-pop animate-[tw-pop-in_var(--duration)_var(--ease)]"
         >
-          <Command>
+          <Command shouldFilter={onSearch === undefined}>
             <Command.Input
+              onValueChange={onSearch}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
               className="h-11 w-full border-b border-border bg-transparent px-3 text-sm text-text outline-none placeholder:text-muted/80"
@@ -80,7 +96,8 @@ export function Combobox({
               {options.map((option) => (
                 <Command.Item
                   key={option.value}
-                  value={option.label}
+                  // Two rows of a table may have the same name: there each one goes by its id
+                  value={onSearch === undefined ? option.label : `${option.value} ${option.label}`}
                   onSelect={() => {
                     onValueChange(option.value);
                     setOpen(false);

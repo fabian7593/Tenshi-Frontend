@@ -21,7 +21,7 @@ npx tsx scripts/tf.ts generate feature <module> [--kind=read-only|detail|dashboa
   [--area=app|org|platform] [--spec=<file>] [--dry-run] [--defaults]
 ```
 
-On a terminal it asks first: what the screen is for, which operations, the area and the columns. It lists every operation with its `x-permission` and, when `roles.json` exists, the roles that hold it. A read-only screen uses only the `GET` operations. The answers are saved in `.tenshi-frontend/specs/<module>.json`; generate again with `--spec=` and no questions. `--defaults` skips the questions.
+On a terminal it asks first: what the screen is for, which operations, the area and the columns. It lists every operation with its `x-permission` and, when `roles.json` exists, the roles that hold it. A read-only screen uses only the `GET` operations. The answers are saved in `.tenshi-frontend/specs/<screen>.json`; generate again with `--spec=` and no questions. `--defaults` skips the questions, and so does a run without a terminal (a CI, an AI agent).
 
 It writes, from the contract:
 
@@ -29,11 +29,28 @@ It writes, from the contract:
 - the list page with the standard `DataTable`, the route, `nav.ts` with the permissions, messages in every active language (see [Texts in every language](#texts-in-every-language)), and tests;
 - the registration of the menu entries and messages.
 
-Only `*.generated.*` files are rewritten; the rest are written only when they do not exist. The result is deterministic. A module (tag) with several resources gives one screen per resource: the one of its `get_all`.
+Only `*.generated.*` files are rewritten; the rest are written only when they do not exist. They go through the formatter of the project. The result is deterministic.
+
+### A module with several tables
+
+It gives **one screen per table**. `generate feature bookings`, with the tables `Appointment` and `BarberService`, writes `/org/appointment` and `/org/barber-service`, each one with its menu entry; both hide when the module `bookings` is off. For only one, name the table: `generate feature barber-service`. A name that does not exist stops and lists the ones of the contract.
+
+### What each field becomes
+
+| In the backend                                               | On the screen                                                                                                                                                            |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@ManyToOne` to another table (`x-relation` in the contract) | A list to **choose by name**, with search. The list and the detail show the name, never the id. It asks for the permission to list that table: who lacks it sees no list |
+| `datetime`, `date`                                           | The calendar of the browser, on the clock of the project (`PLANS.TIMEZONE` of the backend)                                                                               |
+| `decimal`                                                    | A number with decimals                                                                                                                                                   |
+| `text` (`x-multiline`)                                       | A box of several lines. It is not a column of the list until you add it to `columns`                                                                                     |
+| `enum`                                                       | A list with its values in words (`values.<field>.<value>` in the messages)                                                                                               |
+| `user_id`, `tenant_id`                                       | Nothing: the backend writes them                                                                                                                                         |
+
+The name of the other table is its `name`, `title` or `label`, else its first text. To use another one, write it in the spec file: `{ "relationLabels": { "service_id": "code" } }`.
 
 ### What `crud` and `detail` add
 
-- **Create and edit forms** (`components/<module>-form.generated.tsx`, routes `/new` and `/[id]/edit`) built from the `*Input` schema of the contract with the `src/components/ui` fields, in the same style as the profile and password forms: text, long text, number and switch fields, `required` and `maxLength` from the contract (including `allOf` with extra `required`). Empty required fields are refused before the call.
+- **Create and edit forms** (`components/<module>-form.generated.tsx`, routes `/new` and `/[id]/edit`) built from the `*Input` schema of the contract with the `src/components/ui` fields, in the same style as the profile and password forms: text, long text, number, date, list and switch fields, `required` and `maxLength` from the contract (including `allOf` with extra `required`). Empty required fields are refused before the call.
 - **Backend refusals**: a 4xx answer with `data.field` shows its `info` under that field; with `data.reason` the text comes from `errors.reasons.<reason>` in the messages (add your own there), and without a known reason the backend `info` shows on top.
 - **Detail page** (`/[id]`) with the `GET .../get` operation by id: every field of the row, with Edit and Delete only for who can.
 - **Delete confirmation** (`components/<module>-delete.generated.tsx`): the existing `ConfirmDialog`, clear text, destructive button, loading state, and an error message if it fails.
@@ -134,7 +151,7 @@ Creates the screen and its route in an existing feature and adds its `title` and
 
 ## Skills for AI agents
 
-In `.claude/skills/`: `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` and `tenshi-frontend-ui-check`. Each step is one of the commands above; the skill asks the person when a decision is theirs. `AGENTS.md` holds the standard in short form.
+In `.claude/skills/`, and in any project with the plugin (`/plugin marketplace add fabian7593/Tenshi-Backend`, then `/plugin install tenshi-frontend@tenshi`): `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` and `tenshi-frontend-ui-check`. Each step is one of the commands above; the skill asks the person when a decision is theirs. `AGENTS.md` holds the standard in short form.
 
 ## Components page (development only)
 
