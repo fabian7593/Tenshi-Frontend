@@ -9,6 +9,19 @@ ofrece.
 - Un backend de Tenshi en marcha, 2.1 o más nuevo (tiene `GET /app/capabilities` y `GET /me/context`).
 - La llave de la API que el backend espera en `x-api-key` (su `SECRET_API_KEY`).
 
+## Con Claude Code: una frase
+
+¿Todavía no tienes nada? El plugin de Tenshi descarga el backend y esta web, los instala y los deja en marcha. En Claude
+Code:
+
+```
+/plugin marketplace add fabian7593/Tenshi-Backend
+/plugin install tenshi@tenshi
+```
+
+Después di lo que quieres: «quiero un SaaS para peluquerías». Para las pantallas de tus propias tablas instala también el
+segundo plugin, `/plugin install tenshi-frontend@tenshi` ([generator.md](generator.md#skills-para-agentes-de-ia)).
+
 ## Tres pasos
 
 ```bash
@@ -21,7 +34,7 @@ En PowerShell hay que poner el doble guion entre comillas: `npm run tf '--' init
 
 ### Qué hace `init`
 
-1. Pregunta el nombre del proyecto y la dirección del backend, y llama a `GET /app/capabilities` para mostrarte lo que
+1. Pregunta el nombre del proyecto, una frase sobre él (sale junto al inicio de sesión) y la dirección del backend, y llama a `GET /app/capabilities` para mostrarte lo que
    el backend ofrece.
 2. Pregunta la plantilla (`neon`, `halo`, `ink`) y, si quieres, un color de acento.
 3. Pregunta la navegación en el teléfono (`tabs` o `drawer`), el rastro de la página, la paleta de comandos y los
@@ -37,13 +50,16 @@ Sin preguntas (para un CI o un script):
 ```bash
 echo "$TENSHI_API_KEY" | npm run tf -- init --yes --api-key-stdin \
   --backend=http://localhost:3000 --template=halo --mobile-navigation=drawer --hide=REGISTRATION
+npm run tf -- init --yes --backend-env=../backend/.env     # toma solo la llave de la API de ese archivo, y nunca la muestra
 npm run tf -- init --yes --answers=answers.json   # el archivo de respuestas nunca lleva un secreto
 ```
 
-Todas las banderas: `--name`, `--backend`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
+Todas las banderas: `--name`, `--tagline`, `--backend`, `--backend-env`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
 `--command-palette`, `--theme-mode`, `--user-can-change-theme`, `--language-switcher`, `--hide` (lista de funciones
 separada por comas), `--locales`, `--default-locale`, `--force` (sobrescribe un `tenshi-frontend-config.json`
-existente).
+existente; el de ejemplo de un clon nuevo no necesita `--force`).
+
+Otro puerto: `--origin=http://localhost:3101`. Desde entonces `npm run dev` arranca ahí.
 
 ## Probar un aspecto antes de elegir
 

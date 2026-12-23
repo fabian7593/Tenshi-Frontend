@@ -1,7 +1,8 @@
 # Tries Tenshi end to end with one command: backend + MariaDB + web.
 #   cp .env.example .env     then fill the values marked REQUIRED (generate them; never commit .env)
 #   docker compose up --build
-# The backend image is built from ../tenshi (next to this repository) or taken from TENSHI_BACKEND_IMAGE.
+# The backend image is built from ../backend (next to this folder; another one: TENSHI_BACKEND_CONTEXT in
+# .env) or taken from TENSHI_BACKEND_IMAGE.
 # Names of the backend variables: see its docs; the values below are read from your .env.
 # In a server of your own, with your own address and its padlock: write APP_DOMAIN and ACME_EMAIL in .env and run the
 # same command (docs/en/deployment.md). That adds compose.https.yaml; without them this file works alone.
@@ -24,7 +25,7 @@ services:
 
   backend:
     build:
-      context: ${TENSHI_BACKEND_CONTEXT:-../tenshi}
+      context: ${TENSHI_BACKEND_CONTEXT:-../backend}
     image: ${TENSHI_BACKEND_IMAGE:-tenshi-backend:local}
     depends_on:
       db:
@@ -44,7 +45,7 @@ services:
     volumes:
       # The settings of the backend: its image does not start without them (its docs, "Path A: Docker")
       - type: bind
-        source: ${TENSHI_BACKEND_CONFIG:-../tenshi/tenshi-config.prod.json}
+        source: ${TENSHI_BACKEND_CONFIG:-../backend/tenshi-config.prod.json}
         target: /app/tenshi-config.prod.json
         read_only: true
         bind:

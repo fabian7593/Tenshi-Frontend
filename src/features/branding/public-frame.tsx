@@ -5,15 +5,17 @@ import { BrandStyle, DiamondMark, Logo, PublicControls } from "@/components/shel
 import { setPreferenceAction } from "@/features/auth";
 import { loadLocales } from "@/features/auth/server";
 import { brandCss } from "@/lib/design/brand";
+import { taglineOf } from "@/lib/frontend-config/tagline";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { THEME_COOKIE } from "@/lib/session/cookies";
-import { publicConfig } from "../../../tenshi-web.config";
+import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 import type { PublicBrand } from "./dal/public";
 
 /**
  * The frame of the auth pages: the brand panel at the left and the form at the right (it stacks on narrow screens).
  * With a `brand` (the sign-in page of a company with white label) the panel shows its logo, name and color instead of
- * the app's, and the app only appears as "powered by" unless the company hides it. Without one it is the app's frame.
+ * the app's, and the app only appears as "powered by" unless the company hides it. Without one it is the app's frame:
+ * its logo, its name and its own sentence (`BRAND.TAGLINE`). Only Tenshi itself speaks about the framework.
  */
 export async function PublicFrame({
   brand,
@@ -33,6 +35,10 @@ export async function PublicFrame({
   const saved = cookieStore.get(THEME_COOKIE)?.value;
   const theme = saved === "light" || saved === "dark" ? saved : "system";
   const name = brand?.displayName ?? publicConfig.brandName;
+  const tenshi = brand === null && publicConfig.isTenshi;
+  const logo = brand?.logoSrc ?? publicConfig.logo;
+  const tagline =
+    brand === null ? (taglineOf(frontendConfig, locale) ?? (tenshi ? t("tagline") : null)) : null;
   return (
     <div className="flex min-h-dvh flex-wrap bg-bg text-text">
       <BrandStyle
@@ -45,16 +51,16 @@ export async function PublicFrame({
         className="hidden flex-[1_1_520px] flex-col justify-between gap-10 border-e border-brand-border bg-brand-bg p-14 text-brand-text md:flex"
       >
         <span className="text-[13px] uppercase tracking-[0.12em] text-brand-faint">
-          {brand === null ? t("eyebrow") : ""}
+          {tenshi ? t("eyebrow") : ""}
         </span>
         <div className="flex flex-col items-center gap-7 text-center">
-          {brand?.logoSrc == null ? (
+          {logo === null ? (
             <DiamondMark size={176} glow="strong" tone="brand" />
           ) : (
             // The logo is served by this web, so the page keeps `img-src 'self'`
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={brand.logoSrc}
+              src={logo}
               alt=""
               width={176}
               height={176}
@@ -69,19 +75,21 @@ export async function PublicFrame({
             >
               {name}
             </span>
-            {brand === null ? (
+            {tenshi ? (
               <span lang="ja" className="text-xl text-brand-muted">
                 天使
               </span>
             ) : null}
           </div>
-          {brand === null ? (
-            <p className="max-w-sm text-base leading-relaxed text-brand-muted">{t("tagline")}</p>
-          ) : null}
+          {tagline === null ? null : (
+            <p className="max-w-sm text-base leading-relaxed text-brand-muted">{tagline}</p>
+          )}
         </div>
         <span className="text-[13px] text-brand-faint">
           {brand === null
-            ? t("openSource")
+            ? tenshi
+              ? t("openSource")
+              : ""
             : brand.hidePoweredBy
               ? ""
               : shell("poweredBy", { brand: publicConfig.brandName })}

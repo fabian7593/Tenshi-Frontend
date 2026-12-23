@@ -9,7 +9,20 @@ parallel project of Tenshi Backend and it **adapts to it**: it asks the backend 
 `GET /me/context`) and shows only that. Next.js talks to the backend only from its own server (backend-for-frontend),
 with sealed `httpOnly` session cookies, a strict Content-Security-Policy and no secret in the browser.
 
-> **Status: phases 1 to 4 are done:** the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). Next, phase 5: the landing and the launch. The specifications in [`specs/`](specs/README.md) are the source of truth.
+> **Status: 2.1.0, the first published version.** It goes with Tenshi Backend 2.1.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
+
+## Quick start with Claude Code
+
+You have nothing yet? The plugin of Tenshi downloads the backend and this web, installs them and leaves both running:
+
+```
+/plugin marketplace add fabian7593/Tenshi-Backend
+/plugin install tenshi@tenshi
+/plugin install tenshi-frontend@tenshi
+```
+
+Then say what you want to sell: "I want a SaaS for hair salons". The first plugin creates the project; the second one builds
+the screens of your own tables. By hand, or with another tool:
 
 ## Quick start (3 steps)
 

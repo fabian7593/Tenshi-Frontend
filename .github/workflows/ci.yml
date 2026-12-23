@@ -46,8 +46,6 @@ jobs:
         run: npm run contract:check
       - name: The configuration schema is up to date
         run: npm run tf -- config schema --check
-      - name: The gallery of templates is not older than the templates
-        run: npm run tf -- docs screenshots --check
       - name: Tests with coverage
         run: npm run test:coverage
       - name: Build with canary secrets and scan the output

@@ -42,7 +42,8 @@ hamburguesa en la cabecera que abre un menú a la izquierda). Las dos usan las m
 ## Galería
 
 Las capturas las toma un script (`npm run tf -- docs screenshots`, Playwright contra el backend falso), así que
-coinciden con el código. El CI falla si están más viejas que las plantillas (`docs screenshots --check`). Los nombres
+coinciden con el código. Se vuelven a tomar al cerrar una fase, y el lanzamiento falla si están más viejas que las plantillas
+(`docs screenshots --check`). Los nombres
 son `docs/assets/templates/<plantilla>-<navegación>-<dispositivo>-<tema>-<pantalla>.png`, con las pantallas `sign-in`,
 `users` y (teléfono con `drawer`) `menu`.
 

@@ -22,20 +22,21 @@ the path and never the value.
 
 ### `BRAND`
 
-| Key                                                                    | Values                                      | Meaning                                                                               |
-| ---------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `NAME`                                                                 | text, 1 to 60 characters (default `Tenshi`) | Name in the title, the logo and the sign-in page                                      |
-| `LOGO`                                                                 | `"diamond"` or a path in `/public`          | The Tenshi mark, or your own                                                          |
-| `TEMPLATE`                                                             | `neon` (default), `halo`, `ink`, `custom`   | Set of tokens, see [templates.md](templates.md)                                       |
-| `COLORS.DARK`, `.LIGHT`                                                | object                                      | Replaces single tokens of the template in that theme                                  |
-| `COLORS.*.ACCENT`                                                      | hex color                                   | The brand color (buttons, links, focus); hover and pressed shades are derived from it |
-| `COLORS.*.ACCENT_2`                                                    | hex color                                   | The second accent                                                                     |
-| `COLORS.*.ON_ACCENT`                                                   | `"auto"` (default) or a hex color           | Text on the accent: `auto` picks black or white by WCAG contrast; a color forces it   |
-| `COLORS.*.BACKGROUND`, `SURFACE`, `TEXT`, `MUTED`, `BORDER`, `SIDEBAR` | hex color                                   | Page, cards, text, secondary text, lines, sidebar                                     |
-| `RADIUS`                                                               | `none`, `sm`, `md`, `lg`, `full`            | Roundness of controls and cards; each template has its own default                    |
-| `DENSITY`                                                              | `comfortable` (default), `compact`          | Size of the text and the spacing                                                      |
-| `FONTS.SANS`                                                           | `inter`                                     | Font of the text                                                                      |
-| `FONTS.DISPLAY`                                                        | `unbounded` (default), `inter`              | Font of the titles                                                                    |
+| Key                                                                    | Values                                                                    | Meaning                                                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `NAME`                                                                 | text, 1 to 60 characters (default `Tenshi`)                               | Name in the title, the logo and the sign-in page                                               |
+| `LOGO`                                                                 | `"diamond"` or a path in `/public`                                        | The Tenshi mark, or your own (your name goes next to it)                                       |
+| `TAGLINE`                                                              | a text up to 160 characters, or one per language (`{ "en": …, "es": … }`) | The sentence next to the sign-in. With another `NAME` and no sentence, nothing of Tenshi shows |
+| `TEMPLATE`                                                             | `neon` (default), `halo`, `ink`, `custom`                                 | Set of tokens, see [templates.md](templates.md)                                                |
+| `COLORS.DARK`, `.LIGHT`                                                | object                                                                    | Replaces single tokens of the template in that theme                                           |
+| `COLORS.*.ACCENT`                                                      | hex color                                                                 | The brand color (buttons, links, focus); hover and pressed shades are derived from it          |
+| `COLORS.*.ACCENT_2`                                                    | hex color                                                                 | The second accent                                                                              |
+| `COLORS.*.ON_ACCENT`                                                   | `"auto"` (default) or a hex color                                         | Text on the accent: `auto` picks black or white by WCAG contrast; a color forces it            |
+| `COLORS.*.BACKGROUND`, `SURFACE`, `TEXT`, `MUTED`, `BORDER`, `SIDEBAR` | hex color                                                                 | Page, cards, text, secondary text, lines, sidebar                                              |
+| `RADIUS`                                                               | `none`, `sm`, `md`, `lg`, `full`                                          | Roundness of controls and cards; each template has its own default                             |
+| `DENSITY`                                                              | `comfortable` (default), `compact`                                        | Size of the text and the spacing                                                               |
+| `FONTS.SANS`                                                           | `inter`                                                                   | Font of the text                                                                               |
+| `FONTS.DISPLAY`                                                        | `unbounded` (default), `inter`                                            | Font of the titles                                                                             |
 
 ### `THEME`
 
@@ -162,7 +163,8 @@ padlock, and the domains of your companies with theirs: see [The padlock of your
 | `APP_DOMAIN`                             | The name of your app without `https://` (`app.example.com`). Empty: Compose runs the web alone, on the port 3001  |
 | `ACME_EMAIL`                             | Your email, for the authority that gives the certificates. Nobody sees it                                         |
 | `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR` | Already written in `.env.example`: they add `compose.https.yaml` when `APP_DOMAIN` has a value. Do not touch them |
-| `TENSHI_BACKEND_CONFIG`                  | Optional. The settings file of the backend (default `../tenshi/tenshi-config.prod.json`)                          |
+| `TENSHI_BACKEND_CONTEXT`                 | Optional. The folder of the backend, for Docker Compose (default `../backend`)                                    |
+| `TENSHI_BACKEND_CONFIG`                  | Optional. The settings file of the backend (default `../backend/tenshi-config.prod.json`)                         |
 
 The own domains of the companies have no variable in the web: the switch is `TENANCY.CUSTOM_DOMAINS` in the backend, and the web
 follows it.

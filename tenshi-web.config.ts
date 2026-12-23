@@ -28,6 +28,10 @@ export const publicConfig = {
   appName: frontendConfig.BRAND.NAME,
   /** Wordmark next to the logo (BRAND.NAME in tenshi-frontend-config.json). */
   brandName: frontendConfig.BRAND.NAME.toUpperCase(),
+  /** The logo of the project (`BRAND.LOGO`, a file of `/public`), or null for the diamond. */
+  logo: frontendConfig.BRAND.LOGO === "diamond" ? null : frontendConfig.BRAND.LOGO,
+  /** Still Tenshi itself: only then the sign-in page speaks about the framework. */
+  isTenshi: frontendConfig.BRAND.NAME === "Tenshi",
   defaultLocale: frontendConfig.I18N.DEFAULT_LOCALE,
   locales: frontendConfig.I18N.LOCALES,
   /** Areas of the application (specs/030-roles-and-navigation.md). */

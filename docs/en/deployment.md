@@ -27,10 +27,10 @@ The image is multi-stage, uses the standalone output, runs as a non-root user an
 ## Docker Compose
 
 `cp .env.example .env`, fill the required values and run `docker compose up --build`: backend, MariaDB and web. The
-backend image is built from `../tenshi` or `TENSHI_BACKEND_IMAGE`. Two things of the backend that Compose does not invent:
+backend image is built from `../backend` (another folder: `TENSHI_BACKEND_CONTEXT`) or taken from `TENSHI_BACKEND_IMAGE`. Two things of the backend that Compose does not invent:
 
 - **Its settings file.** The image of the backend brings none and does not start without one. Compose mounts
-  `../tenshi/tenshi-config.prod.json`, or the file you name in `TENSHI_BACKEND_CONFIG`.
+  `../backend/tenshi-config.prod.json`, or the file you name in `TENSHI_BACKEND_CONFIG`.
 - **Its tables, the first time.** Run `docker compose run --rm backend npm run setup:prod -- --yes` once: it creates the tables
   and the first administrator, with the password you wrote in `TENSHI_SUPER_ADMIN_PASSWORD`.
 

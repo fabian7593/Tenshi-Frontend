@@ -22,20 +22,21 @@ nombra la ruta y nunca el valor.
 
 ### `BRAND`
 
-| Clave                                                                  | Valores                                           | Significado                                                                                     |
-| ---------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `NAME`                                                                 | texto de 1 a 60 caracteres (por defecto `Tenshi`) | Nombre en el título, el logo y la página de entrada                                             |
-| `LOGO`                                                                 | `"diamond"` o una ruta dentro de `/public`        | La marca de Tenshi, o la tuya                                                                   |
-| `TEMPLATE`                                                             | `neon` (por defecto), `halo`, `ink`, `custom`     | Juego de tokens, ver [templates.md](templates.md)                                               |
-| `COLORS.DARK`, `.LIGHT`                                                | objeto                                            | Reemplaza tokens sueltos de la plantilla en ese tema                                            |
-| `COLORS.*.ACCENT`                                                      | color hexadecimal                                 | El color de la marca (botones, enlaces, foco); los tonos de hover y presionado se derivan de él |
-| `COLORS.*.ACCENT_2`                                                    | color hexadecimal                                 | El segundo acento                                                                               |
-| `COLORS.*.ON_ACCENT`                                                   | `"auto"` (por defecto) o un color hexadecimal     | Texto sobre el acento: `auto` elige negro o blanco por contraste WCAG; un color lo fuerza       |
-| `COLORS.*.BACKGROUND`, `SURFACE`, `TEXT`, `MUTED`, `BORDER`, `SIDEBAR` | color hexadecimal                                 | Página, tarjetas, texto, texto secundario, líneas, barra lateral                                |
-| `RADIUS`                                                               | `none`, `sm`, `md`, `lg`, `full`                  | Redondez de controles y tarjetas; cada plantilla trae la suya                                   |
-| `DENSITY`                                                              | `comfortable` (por defecto), `compact`            | Tamaño del texto y de los espacios                                                              |
-| `FONTS.SANS`                                                           | `inter`                                           | Fuente del texto                                                                                |
-| `FONTS.DISPLAY`                                                        | `unbounded` (por defecto), `inter`                | Fuente de los títulos                                                                           |
+| Clave                                                                  | Valores                                                                     | Significado                                                                                     |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `NAME`                                                                 | texto de 1 a 60 caracteres (por defecto `Tenshi`)                           | Nombre en el título, el logo y la página de entrada                                             |
+| `LOGO`                                                                 | `"diamond"` o una ruta dentro de `/public`                                  | La marca de Tenshi, o la tuya (tu nombre va al lado)                                            |
+| `TAGLINE`                                                              | un texto de hasta 160 caracteres, o uno por idioma (`{ "en": …, "es": … }`) | La frase junto al inicio de sesión. Con otro `NAME` y sin frase, no se ve nada de Tenshi        |
+| `TEMPLATE`                                                             | `neon` (por defecto), `halo`, `ink`, `custom`                               | Juego de tokens, ver [templates.md](templates.md)                                               |
+| `COLORS.DARK`, `.LIGHT`                                                | objeto                                                                      | Reemplaza tokens sueltos de la plantilla en ese tema                                            |
+| `COLORS.*.ACCENT`                                                      | color hexadecimal                                                           | El color de la marca (botones, enlaces, foco); los tonos de hover y presionado se derivan de él |
+| `COLORS.*.ACCENT_2`                                                    | color hexadecimal                                                           | El segundo acento                                                                               |
+| `COLORS.*.ON_ACCENT`                                                   | `"auto"` (por defecto) o un color hexadecimal                               | Texto sobre el acento: `auto` elige negro o blanco por contraste WCAG; un color lo fuerza       |
+| `COLORS.*.BACKGROUND`, `SURFACE`, `TEXT`, `MUTED`, `BORDER`, `SIDEBAR` | color hexadecimal                                                           | Página, tarjetas, texto, texto secundario, líneas, barra lateral                                |
+| `RADIUS`                                                               | `none`, `sm`, `md`, `lg`, `full`                                            | Redondez de controles y tarjetas; cada plantilla trae la suya                                   |
+| `DENSITY`                                                              | `comfortable` (por defecto), `compact`                                      | Tamaño del texto y de los espacios                                                              |
+| `FONTS.SANS`                                                           | `inter`                                                                     | Fuente del texto                                                                                |
+| `FONTS.DISPLAY`                                                        | `unbounded` (por defecto), `inter`                                          | Fuente de los títulos                                                                           |
 
 ### `THEME`
 
@@ -162,7 +163,8 @@ candado, y los dominios de tus empresas con el suyo: mira [El candado de tu domi
 | `APP_DOMAIN`                             | El nombre de tu app sin `https://` (`app.ejemplo.com`). Vacío: Compose corre la web sola, en el puerto 3001      |
 | `ACME_EMAIL`                             | Tu correo, para la autoridad que da los certificados. Nadie lo ve                                                |
 | `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR` | Ya están escritas en `.env.example`: agregan `compose.https.yaml` cuando `APP_DOMAIN` tiene valor. No las toques |
-| `TENSHI_BACKEND_CONFIG`                  | Opcional. El archivo de configuración del backend (por defecto `../tenshi/tenshi-config.prod.json`)              |
+| `TENSHI_BACKEND_CONTEXT`                 | Opcional. La carpeta del backend, para Docker Compose (por defecto `../backend`)                                 |
+| `TENSHI_BACKEND_CONFIG`                  | Opcional. El archivo de configuración del backend (por defecto `../backend/tenshi-config.prod.json`)             |
 
 Los dominios propios de las empresas no tienen variable en la web: el interruptor es `TENANCY.CUSTOM_DOMAINS` en el backend, y la web
 lo sigue.

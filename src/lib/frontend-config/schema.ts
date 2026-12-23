@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LANGUAGES } from "../i18n/languages";
+import { taglineSchema } from "./tagline";
 import { legalProblem, legalSchema } from "./legal";
 import { paymentsSchema } from "./payments";
 
@@ -67,6 +68,7 @@ export const frontendConfigSchema = z
           .string()
           .regex(/^(diamond|\/[A-Za-z0-9._/-]+)$/, 'must be "diamond" or a path in /public')
           .default("diamond"),
+        TAGLINE: taglineSchema,
         TEMPLATE: z.enum(TEMPLATES).default("neon"),
         COLORS: z
           .object({ DARK: themeColors.default({}), LIGHT: themeColors.default({}) })
@@ -190,9 +192,7 @@ export type FrontendConfigResult =
   | { ok: false; issues: ConfigIssue[] };
 
 /** The default configuration: every key with its value. */
-export function defaultConfig(): FrontendConfig {
-  return frontendConfigSchema.parse({});
-}
+export const defaultConfig = (): FrontendConfig => frontendConfigSchema.parse({});
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json =>

@@ -46,6 +46,10 @@ export function readConfig(io: CliIo) {
   return resolveFrontendConfig(layers, io.env);
 }
 
+/** The header a backend asks for in every call (`SERVER.VALIDATE_API_KEY`), or nothing without a key. */
+export const apiKeyHeader = (key: string | undefined): Record<string, string> | undefined =>
+  key === undefined || key.trim() === "" ? undefined : { "x-api-key": key.trim() };
+
 /**
  * `config check --backend[=<address>]`: asks the backend what it offers (`GET /app/capabilities`) and warns about what the
  * configuration asks for and the backend lacks. The address is the flag, or `TENSHI_API_URL` of the environment or of
@@ -55,9 +59,9 @@ export async function checkBackend(argv: readonly string[], io: CliIo): Promise<
   const args = parseArgs(argv);
   const flag = args.flags.backend;
   if (flag === undefined) return;
-  const fromFile = /^TENSHI_API_URL=["']?([^"'\r\n]*)/m.exec(
-    io.files.read(io.files.join(io.cwd, ".env.local")) ?? "",
-  )?.[1];
+  const envFile = io.files.read(io.files.join(io.cwd, ".env.local")) ?? "";
+  const fromFile = /^TENSHI_API_URL=["']?([^"'\r\n]*)/m.exec(envFile)?.[1];
+  const keyFromFile = /^TENSHI_API_KEY=["']?([^"'\r\n]*)/m.exec(envFile)?.[1];
   const base = typeof flag === "string" ? flag : (io.env.TENSHI_API_URL ?? fromFile);
   if (base === undefined || !/^https?:\/\//i.test(base)) {
     io.out("  WARNING  --backend needs an http(s) address (or TENSHI_API_URL)");
@@ -67,12 +71,15 @@ export async function checkBackend(argv: readonly string[], io: CliIo): Promise<
   if (!result.ok) return;
   let capabilities;
   try {
-    const text = await io.fetchText(`${base.replace(/\/+$/, "")}/app/capabilities`);
+    const text = await io.fetchText(
+      `${base.replace(/\/+$/, "")}/app/capabilities`,
+      apiKeyHeader(io.env.TENSHI_API_KEY ?? keyFromFile),
+    );
     const body = JSON.parse(text) as { data?: unknown };
     capabilities = capabilitiesWireSchema.parse(body.data);
   } catch {
     io.out(
-      "  WARNING  the backend did not answer GET /app/capabilities (older backend or not running)",
+      "  WARNING  the backend did not answer GET /app/capabilities (not running, older, or another API key)",
     );
     return;
   }

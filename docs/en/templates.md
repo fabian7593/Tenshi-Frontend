@@ -39,7 +39,8 @@ in the header that opens a menu on the left). Both use the same entries of the m
 ## Gallery
 
 The screenshots are taken by a script (`npm run tf -- docs screenshots`, Playwright against the mock backend), so they
-match the code. The CI fails when they are older than the templates (`docs screenshots --check`). File names are
+match the code. They are taken again when a phase closes, and the release fails when they are older than the templates
+(`docs screenshots --check`). File names are
 `docs/assets/templates/<template>-<navigation>-<device>-<theme>-<screen>.png`, with screens `sign-in`, `users` and
 (phone with `drawer`) `menu`.
 

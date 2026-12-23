@@ -32,6 +32,34 @@
           "type": "string",
           "pattern": "^(diamond|\\/[A-Za-z0-9._/-]+)$"
         },
+        "TAGLINE": {
+          "description": "One sentence under the name in the sign-in page: a text, or one per language ({ en, es }). Without it a project with its own name shows none",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "es",
+                  "pt-BR",
+                  "zh-CN",
+                  "ja"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            }
+          ]
+        },
         "TEMPLATE": {
           "default": "neon",
           "type": "string",

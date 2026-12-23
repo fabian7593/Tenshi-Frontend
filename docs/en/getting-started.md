@@ -9,6 +9,19 @@ offers.
 - A running Tenshi backend, 2.1 or newer (it has `GET /app/capabilities` and `GET /me/context`).
 - The API key the backend expects in `x-api-key` (its `SECRET_API_KEY`).
 
+## With Claude Code: one sentence
+
+You have nothing yet? The plugin of Tenshi downloads the backend and this web, installs them and leaves both running. In
+Claude Code:
+
+```
+/plugin marketplace add fabian7593/Tenshi-Backend
+/plugin install tenshi@tenshi
+```
+
+Then say what you want: "I want a SaaS for hair salons". For the screens of your own tables install the second plugin too,
+`/plugin install tenshi-frontend@tenshi` ([generator.md](generator.md#skills-for-ai-agents)).
+
 ## Three steps
 
 ```bash
@@ -21,7 +34,7 @@ On PowerShell, quote the double dash: `npm run tf '--' init`.
 
 ### What `init` does
 
-1. Asks the name of the project and the address of the backend, and calls `GET /app/capabilities` to show what the
+1. Asks the name of the project, one sentence about it (it shows next to the sign-in) and the address of the backend, and calls `GET /app/capabilities` to show what the
    backend offers.
 2. Asks the template (`neon`, `halo`, `ink`) and, if you want, an accent color.
 3. Asks the mobile navigation (`tabs` or `drawer`), the breadcrumb, the command palette, and the theme and language
@@ -37,12 +50,16 @@ Without questions (for a CI or a script):
 ```bash
 echo "$TENSHI_API_KEY" | npm run tf -- init --yes --api-key-stdin \
   --backend=http://localhost:3000 --template=halo --mobile-navigation=drawer --hide=REGISTRATION
+npm run tf -- init --yes --backend-env=../backend/.env     # takes only the API key from that file, and never shows it
 npm run tf -- init --yes --answers=answers.json   # the answers file never holds a secret
 ```
 
-Every flag: `--name`, `--backend`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
+Every flag: `--name`, `--tagline`, `--backend`, `--backend-env`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
 `--command-palette`, `--theme-mode`, `--user-can-change-theme`, `--language-switcher`, `--hide` (comma list of
-features), `--locales`, `--default-locale`, `--force` (overwrite an existing `tenshi-frontend-config.json`).
+features), `--locales`, `--default-locale`, `--force` (overwrite an existing `tenshi-frontend-config.json`; the sample one of a
+fresh clone needs no `--force`).
+
+Another port: `--origin=http://localhost:3101`. `npm run dev` starts there from then on.
 
 ## Try a look before you choose
 

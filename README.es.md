@@ -10,7 +10,20 @@ proyecto paralelo de Tenshi Backend y **se adapta a él**: le pregunta al backen
 (backend-for-frontend), con cookies de sesión selladas y `httpOnly`, una Content-Security-Policy estricta y ningún
 secreto en el navegador.
 
-> **Estado: las fases 1 a 4 están terminadas:** la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Sigue la fase 5: la página de inicio y el lanzamiento. Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
+> **Estado: 2.1.0, la primera versión publicada.** Va con Tenshi Backend 2.1.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
+
+## Inicio rápido con Claude Code
+
+¿Todavía no tienes nada? El plugin de Tenshi descarga el backend y esta web, los instala y los deja en marcha:
+
+```
+/plugin marketplace add fabian7593/Tenshi-Backend
+/plugin install tenshi@tenshi
+/plugin install tenshi-frontend@tenshi
+```
+
+Después di qué quieres vender: «quiero un SaaS para peluquerías». El primer plugin crea el proyecto; el segundo hace las
+pantallas de tus propias tablas. A mano, o con otra herramienta:
 
 ## Inicio rápido (3 pasos)
 

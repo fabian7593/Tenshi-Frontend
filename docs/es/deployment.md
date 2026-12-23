@@ -27,10 +27,10 @@ La imagen es multi-etapa, usa la salida standalone, corre con un usuario sin pri
 ## Docker Compose
 
 `cp .env.example .env`, completa los valores obligatorios y corre `docker compose up --build`: backend, MariaDB y web.
-La imagen del backend se construye desde `../tenshi` o `TENSHI_BACKEND_IMAGE`. Dos cosas del backend que Compose no inventa:
+La imagen del backend se construye desde `../backend` (otra carpeta: `TENSHI_BACKEND_CONTEXT`) o se toma de `TENSHI_BACKEND_IMAGE`. Dos cosas del backend que Compose no inventa:
 
 - **Su archivo de configuración.** La imagen del backend no trae ninguno y no arranca sin él. Compose monta
-  `../tenshi/tenshi-config.prod.json`, o el archivo que nombres en `TENSHI_BACKEND_CONFIG`.
+  `../backend/tenshi-config.prod.json`, o el archivo que nombres en `TENSHI_BACKEND_CONFIG`.
 - **Sus tablas, la primera vez.** Corre una vez `docker compose run --rm backend npm run setup:prod -- --yes`: crea las tablas y
   el primer administrador, con la contraseña que escribiste en `TENSHI_SUPER_ADMIN_PASSWORD`.
 

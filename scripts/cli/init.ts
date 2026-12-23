@@ -8,7 +8,7 @@ import {
   type FrontendConfigInput,
 } from "../../src/lib/frontend-config/schema";
 import { parseArgs, stringFlag, type ParsedArgs } from "./args";
-import { checkBackend, runConfig } from "./config";
+import { apiKeyHeader, checkBackend, runConfig } from "./config";
 import type { CliIo } from "./io";
 
 const CONFIG_FILE = "tenshi-frontend-config.json";
@@ -26,6 +26,7 @@ const FEATURE_KEYS = [
 /** What the person answers (section 5 of specs/090). Every answer is optional: the config has a default for each. */
 export interface Answers {
   name?: string;
+  tagline?: string;
   backend?: string;
   origin?: string;
   template?: string;
@@ -84,6 +85,7 @@ export function readAnswers(args: ParsedArgs, io: CliIo): Answers | string {
     if (value !== undefined) answers[key] = value;
   };
   set("name", text(pick("name")));
+  set("tagline", text(pick("tagline")));
   set("backend", text(pick("backend")));
   set("origin", text(pick("origin")));
   set("template", text(pick("template")));
@@ -117,6 +119,8 @@ async function askMissing(
     return reply === "" ? fallback : reply.startsWith("y");
   };
   result.name = await choose("Name of the project", result.name, "Tenshi");
+  result.tagline ??=
+    (await ask("One sentence for the sign-in page (Enter for none): ")).trim() || undefined;
   result.backend = await choose(
     "Address of the Tenshi backend",
     result.backend,
@@ -177,6 +181,7 @@ export function buildConfig(answers: Answers): FrontendConfigInput {
   const config: Record<string, Record<string, unknown>> = {};
   const section = (name: string) => (config[name] ??= {});
   if (answers.name !== undefined && answers.name !== "Tenshi") section("BRAND").NAME = answers.name;
+  if (answers.tagline !== undefined) section("BRAND").TAGLINE = answers.tagline;
   if (answers.template !== undefined && answers.template !== "neon")
     section("BRAND").TEMPLATE = answers.template;
   if (answers.accent !== undefined) {
@@ -229,22 +234,50 @@ function writeEnv(io: CliIo, values: Record<(typeof ENV_ORDER)[number], string>)
   return added;
 }
 
-async function readApiKey(args: ParsedArgs, io: CliIo): Promise<string> {
+/** The name of the key in the `.env` of the backend (its installer writes it there). */
+const BACKEND_KEY = /^\s*TENSHI_SECRET_API_KEY\s*=\s*["']?([^"'\r\n]+?)["']?\s*$/m;
+
+/** The key from the `.env` of a backend on the same machine (`--backend-env=../backend/.env`): only that line is used. */
+function keyOfBackendEnv(args: ParsedArgs, io: CliIo): string | null {
+  const file = stringFlag(args, "backend-env");
+  if (file === undefined) return null;
+  const absolute = /^([A-Za-z]:|[\\/])/.test(file);
+  const content = io.files.read(absolute ? file : io.files.join(io.cwd, file));
+  const key = content === null ? undefined : BACKEND_KEY.exec(content)?.[1]?.trim();
+  if (key === undefined) {
+    io.out(`  WARNING  ${file} has no TENSHI_SECRET_API_KEY (or does not exist).`);
+    return null;
+  }
+  io.out(`Read the API key from ${file} (not shown).`);
+  return key;
+}
+
+/** The key that needs no question: the `.env` of the backend, stdin or the environment. */
+async function givenApiKey(args: ParsedArgs, io: CliIo): Promise<string> {
+  const shared = keyOfBackendEnv(args, io);
+  if (shared !== null) return shared;
   if (args.flags["api-key-stdin"] === true && io.readStdin !== undefined) {
     return (await io.readStdin()).trim();
   }
   const fromEnv = io.env.TENSHI_API_KEY?.trim();
-  if (fromEnv !== undefined && fromEnv !== "") return fromEnv;
+  return fromEnv ?? "";
+}
+
+async function askApiKey(args: ParsedArgs, io: CliIo): Promise<string> {
   if (io.ask !== undefined && args.flags.yes !== true) {
     return (await io.ask("API key of the backend (not shown): ", { secret: true })).trim();
   }
   return "";
 }
 
-async function loadCapabilities(io: CliIo, backend: string): Promise<Capabilities | null> {
+async function loadCapabilities(
+  io: CliIo,
+  backend: string,
+  apiKey: string,
+): Promise<Capabilities | null> {
   try {
     const body = JSON.parse(
-      await io.fetchText(`${backend.replace(/\/+$/, "")}/app/capabilities`),
+      await io.fetchText(`${backend.replace(/\/+$/, "")}/app/capabilities`, apiKeyHeader(apiKey)),
     ) as {
       data?: unknown;
     };
@@ -252,6 +285,29 @@ async function loadCapabilities(io: CliIo, backend: string): Promise<Capabilitie
   } catch {
     return null;
   }
+}
+
+/** The file that comes with the project, or any other that only repeats the defaults: replacing it loses nothing. */
+function onlyDefaults(text: string): boolean {
+  try {
+    const values = { ...(JSON.parse(text) as Record<string, unknown>), $schema: undefined };
+    const empty = validateFrontendConfig({ $schema: undefined });
+    const current = validateFrontendConfig(values);
+    return (
+      current.ok && empty.ok && JSON.stringify(current.config) === JSON.stringify(empty.config)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the JSON can be written: it is new, it only has defaults, or the person said yes (`--force` or the question). */
+async function mayWriteConfig(args: ParsedArgs, io: CliIo, path: string): Promise<boolean> {
+  const existing = io.files.read(path);
+  if (existing === null || args.flags.force === true || onlyDefaults(existing)) return true;
+  if (io.ask === undefined || args.flags.yes === true) return false;
+  const reply = await io.ask(`${CONFIG_FILE} already has your settings. Replace it? (y/n) [n]: `);
+  return reply.trim().toLowerCase().startsWith("y");
 }
 
 /** `init`: questions (or flags, or an answers file), then the JSON and `.env.local`, then `config check`. */
@@ -263,18 +319,19 @@ export async function runInit(argv: readonly string[], io: CliIo): Promise<numbe
     return 2;
   }
   const configPath = io.files.join(io.cwd, CONFIG_FILE);
-  if (io.files.exists(configPath) && args.flags.force !== true) {
+  if (!(await mayWriteConfig(args, io, configPath))) {
     io.err(`${CONFIG_FILE} already exists. Edit it, or run init again with --force.`);
     return 1;
   }
 
   const backendGuess = parsed.backend ?? io.env.TENSHI_API_URL ?? "http://localhost:3000";
+  const given = await givenApiKey(args, io);
   const offered = /^https?:\/\//i.test(backendGuess)
-    ? await loadCapabilities(io, backendGuess)
+    ? await loadCapabilities(io, backendGuess, given)
     : null;
   if (offered === null)
     io.out(
-      `Could not read ${backendGuess}/app/capabilities (backend off or older): continuing without it.`,
+      `Could not read ${backendGuess}/app/capabilities (backend off, older, or it needs its API key): continuing without it.`,
     );
   else io.out(`The backend offers: ${offeredNames(offered).join(", ") || "no optional features"}.`);
 
@@ -289,7 +346,7 @@ export async function runInit(argv: readonly string[], io: CliIo): Promise<numbe
   io.files.write(configPath, `${JSON.stringify(config, null, 2)}\n`);
   io.out(`Wrote ${CONFIG_FILE}.`);
 
-  const apiKey = await readApiKey(args, io);
+  const apiKey = given !== "" ? given : await askApiKey(args, io);
   const written = writeEnv(io, {
     TENSHI_API_URL: answers.backend ?? backendGuess,
     TENSHI_API_KEY: apiKey,
@@ -303,7 +360,7 @@ export async function runInit(argv: readonly string[], io: CliIo): Promise<numbe
   );
   if (!/^\s*TENSHI_API_KEY\s*=\s*\S/m.test(io.files.read(io.files.join(io.cwd, ENV_FILE)) ?? "")) {
     io.out(
-      "  WARNING  TENSHI_API_KEY is not set: add it to .env.local (run init with --api-key-stdin, or edit the file).",
+      "  WARNING  TENSHI_API_KEY is not set: add it to .env.local (run init with --backend-env=<the .env of the backend>, with --api-key-stdin, or edit the file).",
     );
   }
 

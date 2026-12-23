@@ -7,7 +7,10 @@ export interface CheckStep {
   npm: readonly string[];
 }
 
-/** What the CI runs, in the same order (typecheck first: cheap and loud). */
+/**
+ * What the CI runs, in the same order (typecheck first: cheap and loud). The gallery of templates is not here: it is
+ * checked when a phase closes and when a version is published (`release.yml`).
+ */
 export const CHECK_STEPS: readonly CheckStep[] = [
   { name: "audit", npm: ["audit", "--audit-level=high"] },
   { name: "licenses", npm: ["run", "licenses"] },
@@ -16,7 +19,6 @@ export const CHECK_STEPS: readonly CheckStep[] = [
   { name: "messages", npm: ["run", "messages"] },
   { name: "contract", npm: ["run", "contract:check"] },
   { name: "config schema", npm: ["run", "tf", "--", "config", "schema", "--check"] },
-  { name: "gallery", npm: ["run", "tf", "--", "docs", "screenshots", "--check"] },
   { name: "map", npm: ["run", "tf", "--", "map", "--check"] },
   { name: "tests", npm: ["run", "test:coverage"] },
   { name: "build and secret scan", npm: ["run", "secret-scan"] },

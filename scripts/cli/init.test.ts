@@ -57,6 +57,31 @@ describe("init", () => {
     expect([...out, ...err].join("\n")).not.toContain(secret);
   });
 
+  it("reads the API key from the .env of the backend next to it, only that line, and never prints it", async () => {
+    const secret = "b".repeat(40);
+    const env = `TENSHI_DB_PASSWORD=db-pass\r\nTENSHI_SECRET_API_KEY=${secret}\r\nTENSHI_JWT_MAIN_SECRET=jwt\r\n`;
+    const sent: unknown[] = [];
+    const fetchText = (_url: string, headers?: unknown) => {
+      sent.push(headers);
+      return Promise.resolve(capabilities);
+    };
+    const { io, store, out, err } = fakeIo({ "/backend/.env": env }, { fetchText });
+    expect(await runInit(["--yes", "--backend-env=../backend/.env"], io)).toBe(0);
+    const written = store.get("/project/.env.local") ?? "";
+    expect(written).toMatch(new RegExp(`^TENSHI_API_KEY=${secret}$`, "m"));
+    expect(written).not.toMatch(/db-pass|jwt/);
+    // The backend answers nothing without its key: both questions of init carry it
+    expect(sent).toEqual([{ "x-api-key": secret }, { "x-api-key": secret }]);
+    expect([...out, ...err].join("\n")).not.toMatch(new RegExp(`${secret}|db-pass`));
+  });
+
+  it("says when that file has no key, and goes on without it", async () => {
+    const { io, store, out } = fakeIo({ "/backend/.env": "TENSHI_DB_PASSWORD=x\n" }, online);
+    expect(await runInit(["--yes", "--backend-env=/backend/.env"], io)).toBe(0);
+    expect(out.join("\n")).toContain("has no TENSHI_SECRET_API_KEY");
+    expect(store.get("/project/.env.local")).not.toContain("TENSHI_API_KEY=");
+  });
+
   it("asks what was not answered, and the key without showing it", async () => {
     const asked: { question: string; secret: boolean }[] = [];
     const replies = new Map<RegExp, string>([
@@ -88,7 +113,7 @@ describe("init", () => {
 
   it("refuses to overwrite without --force, and adds only the missing names to .env.local", async () => {
     const existing = {
-      "/project/tenshi-frontend-config.json": "{}",
+      "/project/tenshi-frontend-config.json": '{"BRAND":{"NAME":"Acme"}}',
       "/project/.env.local": "TENSHI_API_KEY=already-there\nTENSHI_API_URL=http://x.test\n",
     };
     const first = fakeIo(existing, online);
@@ -100,6 +125,33 @@ describe("init", () => {
     expect(env).toContain("TENSHI_API_KEY=already-there");
     expect(env.match(/TENSHI_API_URL=/g)).toHaveLength(1);
     expect(env).toContain("TENSHI_FRONTEND_SESSION_KEYS=v1:");
+  });
+
+  it("replaces the file that comes with the project without --force: it only has the defaults", async () => {
+    const sample = JSON.stringify({
+      $schema: "./tenshi-frontend-config.schema.json",
+      BRAND: { NAME: "Tenshi", LOGO: "diamond", TEMPLATE: "neon" },
+      THEME: { MODE: "system", USER_CAN_CHANGE: true },
+      LAYOUT: { MOBILE_NAVIGATION: "tabs" },
+      I18N: { DEFAULT_LOCALE: "en", LOCALES: ["en", "es", "pt-BR", "zh-CN", "ja"] },
+    });
+    const { io, store } = fakeIo({ "/project/tenshi-frontend-config.json": sample }, online);
+    expect(await runInit(["--yes", "--name=Acme"], io)).toBe(0);
+    expect(store.get("/project/tenshi-frontend-config.json")).toContain("Acme");
+  });
+
+  it("with questions, asks before it replaces settings of the person", async () => {
+    const mine = { "/project/tenshi-frontend-config.json": '{"BRAND":{"NAME":"Mine"}}' };
+    const answering = (reply: string) => ({
+      ...online,
+      ask: (question: string) => Promise.resolve(/Replace it/.test(question) ? reply : ""),
+    });
+    const no = fakeIo(mine, answering(""));
+    expect(await runInit([], no.io)).toBe(1);
+    expect(no.store.get("/project/tenshi-frontend-config.json")).toContain("Mine");
+    const yes = fakeIo(mine, answering("y"));
+    expect(await runInit([], yes.io)).toBe(0);
+    expect(yes.store.get("/project/tenshi-frontend-config.json")).not.toContain("Mine");
   });
 
   it("reads an answers file, and refuses one that holds a secret", async () => {

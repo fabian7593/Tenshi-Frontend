@@ -1,0 +1,35 @@
+name: Release
+
+# What only has to be right when a version is published (or when a phase closes: run it by hand). Uses no secret.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (npm ci)
+        run: npm ci
+      - name: The tag is the version of the package and of the plugin
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          for file in package.json .claude/.claude-plugin/plugin.json; do
+            version="v$(node -p "require('./$file').version")"
+            if [ "$version" != "$TAG" ]; then echo "$file says $version and the tag is $TAG"; exit 1; fi
+          done
+      - name: The gallery of templates is not older than the templates
+        run: npm run tf -- docs screenshots --check
