@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { WebConfig } from "../config/schema";
+import { ADDRESS_LANGUAGE_HEADER, languageOfAddress } from "../i18n/address";
 import { chooseLocale } from "../i18n/locale";
 import { doorFor, DRAWN_FOR_HEADER, markOf, PAYS_HEADER } from "../drawn-for";
 import { clientIpFrom } from "../security/client-ip";
@@ -52,6 +53,8 @@ export interface ProxyDeps {
   providers?: () => Promise<readonly OfferedProvider[]>;
   /** Whose address the request came to (specs/020-security.md, section 8). Missing: every address is the main one. */
   site?: (headers: Headers) => Promise<Site>;
+  /** The project has a public landing page (`LANDING.ENABLED`): it has an address per language (specs/150-landing.md). */
+  landing?: boolean;
   /**
    * Spec 130 (5.10): the pages of the chat for the customers of a company may be framed by its websites, and its script
    * loaded by them. Null: the strict headers stay. Missing or failing: the strict headers stay.
@@ -70,6 +73,7 @@ const OWN_HEADERS = [
   SITE_HEADER,
   DRAWN_FOR_HEADER,
   PAYS_HEADER,
+  ADDRESS_LANGUAGE_HEADER,
   "x-middleware-subrequest",
 ];
 const LOCALE_MAX_AGE = 365 * 24 * 60 * 60;
@@ -239,6 +243,11 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
   )
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 
+  // `/es` is the landing in Spanish. A Server Action of that page comes to the same address, so the method does not matter
+  const addressLanguage =
+    deps.landing === true && site.kind === "main" ? languageOfAddress(pathname) : null;
+  if (addressLanguage !== null) requestHeaders.set(ADDRESS_LANGUAGE_HEADER, addressLanguage);
+
   const session = await stepSession(request, deps);
   const now = markOf(session.data);
   const drawnFor = drawnForOf(request);
@@ -271,7 +280,11 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
       ? // 303: the next request is a plain GET. The address is the one of the same site, never one read from the request
         NextResponse.redirect(new URL(`${SIGN_IN_PATH}?support=${notice}`, origin), 303)
       : (refusalOf(door, request, { requestHeaders, origin }) ??
-        NextResponse.next({ request: { headers: requestHeaders } }));
+        (addressLanguage === null
+          ? NextResponse.next({ request: { headers: requestHeaders } })
+          : NextResponse.rewrite(new URL("/", request.url), {
+              request: { headers: requestHeaders },
+            })));
   if (session.notice !== undefined && !page)
     response.cookies.set(
       ended,
@@ -287,6 +300,7 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
   const currentLocale = request.cookies.get(LOCALE_COOKIE)?.value;
   const locale = chooseLocale({
     preference: session.data?.locale,
+    address: addressLanguage,
     cookie: currentLocale,
     acceptLanguage: request.headers.get("accept-language"),
   });

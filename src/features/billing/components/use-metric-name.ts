@@ -11,11 +11,13 @@ export function useMetricName(): (
   period?: LimitPeriod,
   /** The name the backend sent (what a module of the app declares). */
   name?: string,
+  /** How many there are, for "1 person" and "3 people". Many when it is not said. */
+  count?: number,
 ) => string {
   const t = useTranslations("billing.card");
-  return (metric, period, name) => {
+  return (metric, period, name, count = 2) => {
     const key = `metrics.${metric}`;
-    if (t.has(key)) return t(key);
+    if (t.has(key)) return t(key, { count });
     if (name !== undefined) return name.charAt(0).toLowerCase() + name.slice(1);
     return humanize(period === undefined ? metric : metricBase(metric, period)).toLowerCase();
   };

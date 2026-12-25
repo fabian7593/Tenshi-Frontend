@@ -1,0 +1,288 @@
+/* Security, questions, the form and the end of the page. */
+.lp-vault {
+  --text: var(--brand-text);
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  margin-block: var(--lp-gap);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+  scroll-margin-top: 4rem;
+}
+/* On a dark page the band of the brand would not be seen: there it is one step lighter */
+:root[data-theme="dark"] .lp-vault {
+  background: var(--surface-2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .lp-vault {
+    background: var(--surface-2);
+  }
+}
+.lp-vault ul {
+  display: grid;
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.lp-vault li {
+  border-top: 1px solid color-mix(in srgb, var(--brand-muted) 28%, transparent);
+  padding-block: 1.5rem;
+}
+.lp-vault h3 {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.lp-vault h3::before {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-inline-end: 0.75rem;
+  background: var(--brand-accent);
+  content: "";
+  vertical-align: 0.12em;
+}
+.lp-vault p {
+  max-width: 30rem;
+  margin-top: 0.5rem;
+  color: var(--brand-muted);
+}
+@media (min-width: 48rem) {
+  .lp-vault ul {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4rem;
+  }
+}
+.lp-questions details {
+  border-top: 1px solid var(--border);
+}
+.lp-questions details:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.lp-questions summary {
+  display: flex;
+  min-height: 3.5rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.15rem;
+  list-style: none;
+}
+.lp-questions summary::-webkit-details-marker {
+  display: none;
+}
+.lp-questions summary:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+/* A plus that turns into a minus */
+.lp-questions summary span {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.lp-questions summary span::before,
+.lp-questions summary span::after {
+  position: absolute;
+  top: calc(50% - 1px);
+  width: 100%;
+  height: 2px;
+  background: var(--text);
+  content: "";
+  inset-inline-start: 0;
+  transition: transform var(--duration) var(--ease);
+}
+.lp-questions summary span::after {
+  transform: rotate(90deg);
+}
+.lp-questions [open] summary span::after {
+  transform: none;
+}
+.lp-questions p {
+  max-width: 40rem;
+  padding-bottom: 1.5rem;
+  color: var(--text-muted);
+}
+/* In the page of the AI the questions are bubbles, like the one that opens it */
+.lp[data-look="notes"] .lp-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.lp[data-look="notes"] .lp-questions details {
+  border: 0;
+}
+.lp[data-look="notes"] .lp-questions summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  border-radius: 1.4rem 1.4rem 1.4rem 0.35rem;
+  background: var(--surface-2);
+  padding: 0.9rem 1.35rem;
+}
+.lp[data-look="notes"] .lp-questions p {
+  padding: 1rem 1.35rem 1rem;
+}
+
+.lp-contact {
+  display: grid;
+  gap: 2.5rem;
+}
+.lp-contact > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.lp[data-look="sheet"] .lp-contact .lp-h2 {
+  --lp-size: clamp(2.1rem, 1.2rem + 3.8vw, 4.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+}
+@media (min-width: 64rem) {
+  .lp-contact {
+    --lp-room: calc((100cqi - 6rem) * 0.52);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 6rem;
+  }
+}
+.lp-form .lp-submit {
+  min-height: 3.25rem;
+  border-radius: var(--radius-full);
+  padding-inline: 1.75rem;
+}
+.lp-purpose {
+  max-width: 34rem;
+  color: var(--text-muted);
+}
+.lp-purpose a {
+  color: inherit;
+}
+/* Out of the screen, not `display: none`: a robot skips what is plainly hidden */
+.lp-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lp-line {
+  display: grid;
+  gap: 0.9rem;
+}
+.lp-line .lp-submit {
+  min-height: 3.5rem;
+}
+.lp-line input {
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+  padding-inline: 1.5rem;
+  font-size: 1.0625rem;
+}
+@media (min-width: 40rem) {
+  .lp-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  /* The button stays by the field when an error opens under it */
+  .lp-line .lp-submit {
+    margin-top: 1.75rem;
+    align-self: start;
+  }
+}
+.lp-on-accent .lp-form input:not([type="hidden"]) {
+  border: 2px solid var(--accent-contrast);
+  background: transparent;
+  color: var(--accent-contrast);
+}
+.lp-on-accent .lp-form input[aria-invalid] {
+  border-style: dashed;
+}
+.lp-on-accent .lp-form [role="alert"] {
+  color: var(--accent-contrast);
+}
+.lp-on-accent .lp-form > [role="alert"] {
+  border-color: var(--accent-contrast);
+  background: transparent;
+}
+.lp-thanks-title {
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+  line-height: 1.2;
+}
+
+.lp-band {
+  position: relative;
+  overflow: clip;
+  margin-top: var(--lp-gap);
+  padding-block: clamp(4rem, 10vw, 9rem);
+}
+.lp-band .lp-orb {
+  inset-inline: -12% auto;
+  top: auto;
+  bottom: -62%;
+  width: min(52rem, 100%);
+}
+.lp-band > .lp-wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2rem;
+}
+.lp-band .lp-h2 {
+  --lp-size: clamp(2rem, 1rem + 4.2vw, 5rem);
+  line-height: 1.08;
+}
+.lp-band .lp-wrap > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+@media (min-width: 56rem) {
+  .lp-band > .lp-wrap {
+    --lp-room: calc((100cqi - 4rem) * 0.62);
+    align-items: end;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+}
+/* The box where the first question is written */
+.lp-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+.lp-ask-box {
+  --lp-room: calc(100cqi - 4rem);
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2rem;
+  border: 2px solid var(--accent);
+  border-radius: 2rem;
+  background: var(--surface);
+  padding: 1.75rem 1.5rem 1.5rem;
+  text-align: start;
+}
+.lp-ask-box .lp-h2::after {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.95em;
+  margin-inline-start: 0.12em;
+  background: var(--accent);
+  content: "";
+  vertical-align: -0.12em;
+}
+@media (min-width: 56rem) {
+  .lp-ask-box {
+    --lp-room: calc(100cqi - 24rem);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 3.5rem;
+    padding: 1.75rem 1.75rem 1.75rem 3rem;
+  }
+  .lp-ask-box .lp-main-button {
+    flex: none;
+    min-height: 3.75rem;
+  }
+}

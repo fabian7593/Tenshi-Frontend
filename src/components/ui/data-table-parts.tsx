@@ -27,14 +27,17 @@ export function SearchBox({
   onSearch: (q: string) => void;
 }) {
   const [draft, setDraft] = useState(value);
-  const first = useRef(true);
+  // The last text that was searched, by this box or by the address (the Back button): it is not searched again
+  const sent = useRef(value.trim());
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    sent.current = value.trim();
+  }, [value]);
+  useEffect(() => {
+    const q = draft.trim();
+    if (q === sent.current) return;
     const timer = setTimeout(() => {
-      onSearch(draft.trim());
+      sent.current = q;
+      onSearch(q);
     }, 350);
     return () => {
       clearTimeout(timer);

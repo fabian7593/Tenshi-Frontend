@@ -1,0 +1,37 @@
+{
+  "landing": {
+    "nav": {
+      "benefits": "Benefits",
+      "steps": "How it works",
+      "example": "Example",
+      "audience": "For whom",
+      "plans": "Prices",
+      "security": "Security",
+      "questions": "Questions"
+    },
+    "menu": "Menu",
+    "skip": "Skip to the content",
+    "action": {
+      "demo": "Ask for a demo",
+      "waitlist": "Join the list",
+      "register": "Create your account",
+      "signIn": "Sign in"
+    },
+    "example": "Example",
+    "windowPicture": "Example of a screen of {name}, {title}: {rows}.",
+    "accessPicture": "Example of who can do what in {name}. {rows}.",
+    "levels": {
+      "full": "Can change",
+      "view": "Can see",
+      "none": "No access"
+    },
+    "source": "Source",
+    "answer": "{name}'s answer",
+    "footer": {
+      "prices": "Prices",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "languages": "Languages"
+    }
+  }
+}

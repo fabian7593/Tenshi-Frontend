@@ -18,7 +18,7 @@ Todos los comandos funcionan a mano. En PowerShell de Windows `npm run` se come 
 
 ```
 npx tsx scripts/tf.ts generate feature <módulo> [--kind=read-only|detail|dashboard|crud|wizard]
-  [--area=app|org|platform] [--spec=<archivo>] [--dry-run] [--defaults]
+  [--area=app|org|platform] [--icon=<nombre>] [--spec=<archivo>] [--dry-run] [--defaults]
 ```
 
 En una terminal pregunta antes: para qué es la pantalla, qué operaciones, el área y las columnas. Lista cada operación con su `x-permission` y, si existe `roles.json`, los roles que la tienen. Una pantalla de solo lectura usa solo las operaciones `GET`. Las respuestas quedan en `.tenshi-frontend/specs/<módulo>.json`; se regenera con `--spec=` sin preguntar. `--defaults` salta las preguntas.
@@ -31,20 +31,46 @@ Desde el contrato escribe:
 
 Solo se reescriben los archivos `*.generated.*`; el resto se escribe solo si no existe. Pasan por el formateador del proyecto. El resultado es determinista.
 
+### Dónde va la pantalla
+
+| Área       | Quién la abre                | Para qué                                                |
+| ---------- | ---------------------------- | ------------------------------------------------------- |
+| `app`      | la gente que usa tu producto | su trabajo diario: pacientes, pedidos, notas            |
+| `org`      | quien maneja una empresa     | los ajustes de la empresa, junto a sus miembros y roles |
+| `platform` | tú, que manejas el SaaS      | lo que es igual para todos, y la operación              |
+
+Sin `--area`, una tabla donde cada empresa o cada persona tiene sus propias filas (`x-rows` en el contrato) va a `app`, y las
+demás a `platform`. Una entrada del menú solo la ve quien tiene el permiso de su lista.
+
+### El ícono y la tarjeta del inicio
+
+`--icon=` le da a la entrada su ícono en el menú y en el inicio; sin él, todas tus tablas tienen el mismo. Para las cosas de un
+negocio están `box`, `calendar`, `camera`, `cart`, `health`, `heart`, `note`, `paw`, `phone`, `pin`, `school`, `star`, `truck` y
+`wrench`, además de los que usa la app. Un nombre que no existe responde con la lista completa. Para agregar uno, una línea en
+`src/components/shell/icons.tsx`.
+
+La tarjeta del inicio dice la `description` de los mensajes de la pantalla: escribe ahí para qué sirve, en una frase.
+
 ### Un módulo con varias tablas
 
 Da **una pantalla por tabla**. `generate feature bookings`, con las tablas `Appointment` y `BarberService`, escribe `/org/appointment` y `/org/barber-service`, cada una con su entrada del menú; las dos se ocultan cuando el módulo `bookings` está apagado. Para una sola, nombra la tabla: `generate feature barber-service`. Con un nombre que no existe se detiene y muestra los del contrato.
 
 ### En qué se convierte cada campo
 
-| En el backend                                           | En la pantalla                                                                                                                                                                   |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ManyToOne` a otra tabla (`x-relation` en el contrato) | Una lista para **elegir por nombre**, con búsqueda. La lista y el detalle muestran el nombre, nunca el id. Pide el permiso de listar esa tabla: quien no lo tiene no ve la lista |
-| `datetime`, `date`                                      | El calendario del navegador, con el reloj del proyecto (`PLANS.TIMEZONE` del backend)                                                                                            |
-| `decimal`                                               | Un número con decimales                                                                                                                                                          |
-| `text` (`x-multiline`)                                  | Un cuadro de varias líneas. No es una columna de la lista hasta que la agregas a `columns`                                                                                       |
-| `enum`                                                  | Una lista con sus valores en palabras (`values.<campo>.<valor>` en los mensajes)                                                                                                 |
-| `user_id`, `tenant_id`                                  | Nada: los escribe el backend                                                                                                                                                     |
+| En el backend                                           | En la pantalla                                                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ManyToOne` a otra tabla (`x-relation` en el contrato) | Una lista para **elegir por nombre**, con búsqueda. La lista y el detalle muestran el nombre, nunca el id. Pide el permiso de listar esa tabla: quien no lo tiene no ve la lista                          |
+| `date`                                                  | Un calendario sin hora: el mismo día en todos los países                                                                                                                                                  |
+| `datetime`                                              | Un calendario con la hora, con el reloj del proyecto (`PLANS.TIMEZONE` del backend)                                                                                                                       |
+| `decimal`                                               | Un número con decimales                                                                                                                                                                                   |
+| `text` (`x-multiline`)                                  | Un cuadro de varias líneas. No es una columna de la lista hasta que la agregas a `columns`                                                                                                                |
+| `options` (`enum` en el contrato)                       | Una lista con sus valores en palabras (`values.<campo>.<valor>` en los mensajes). Solo cambian con una versión nueva de la app                                                                            |
+| `list` (`x-list` en el contrato)                        | Una lista con las opciones que quien opera el SaaS edita en **Plataforma › Listas**. La pantalla siempre muestra el nombre, también el de una opción que se quitó. Ver [las listas de opciones](lists.md) |
+| `user_id`, `tenant_id`                                  | Nada: los escribe el backend                                                                                                                                                                              |
+
+¿Dudas entre `options`, `list` y otra tabla? Pregunta quién cambia las opciones: [¿Cuál elijo?](lists.md#cuál-elijo).
+
+La lista de la pantalla también filtra por los campos `options` y `list` que el backend acepta como parámetros de consulta.
 
 El nombre de la otra tabla es su `name`, `title` o `label`, o si no su primer texto. Para usar otro, escríbelo en el archivo de especificación: `{ "relationLabels": { "service_id": "code" } }`.
 
@@ -151,7 +177,7 @@ Crea la pantalla y su ruta dentro de un feature existente y añade su `title` y 
 
 ## Skills para agentes de IA
 
-En `.claude/skills/`, y en cualquier proyecto con el plugin (`/plugin marketplace add fabian7593/Tenshi-Backend`, y después `/plugin install tenshi-frontend@tenshi`): `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` y `tenshi-frontend-ui-check`. Cada paso es uno de los comandos de arriba; la skill pregunta a la persona cuando la decisión es suya. `AGENTS.md` guarda el estándar en corto.
+En `.claude/skills/`, y en cualquier proyecto con el plugin (`/plugin marketplace add fabian7593/Tenshi-Backend`, y después `/plugin install tenshi-frontend@tenshi`): `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-landing`, `tenshi-frontend-review` y `tenshi-frontend-ui-check`. Cada paso es uno de los comandos de arriba; la skill pregunta a la persona cuando la decisión es suya. `AGENTS.md` guarda el estándar en corto.
 
 ## Página de componentes (solo desarrollo)
 

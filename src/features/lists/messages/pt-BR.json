@@ -1,0 +1,64 @@
+{
+  "lists": {
+    "nav": {
+      "title": "Listas"
+    },
+    "title": "Listas de opções",
+    "description": "As opções que as pessoas escolhem nos formulários do seu app, como tipos ou categorias. Você decide quais existem, e os formulários as oferecem na hora.",
+    "count": "{count, plural, =0 {Ainda sem opções} one {# opção} other {# opções}}",
+    "unused": "Nenhum formulário usa",
+    "empty": {
+      "title": "Não há listas",
+      "body": "Uma lista aparece aqui quando um formulário do seu app permite escolher uma das opções dela."
+    },
+    "options": {
+      "description": "O que as pessoas podem escolher nos formulários que usam esta lista.",
+      "unused": "Nenhum formulário usa esta lista no momento, então ninguém vê as opções dela. Mesmo assim, você pode alterá-las.",
+      "label": "Opções da lista",
+      "orderHint": "As pessoas veem as opções nesta ordem. Use as setas para movê-las.",
+      "orderNote": "As pessoas veem as opções nesta ordem.",
+      "add": "Adicionar opção",
+      "up": "Mover {name} para cima",
+      "down": "Mover {name} para baixo",
+      "edit": "Editar",
+      "editNamed": "Editar {name}",
+      "remove": "Remover",
+      "removeNamed": "Remover {name}",
+      "cancel": "Cancelar",
+      "moved": "{name} agora é a número {place} de {total}.",
+      "orderFailed": "A ordem não foi salva",
+      "removeTitle": "Remover {name}?",
+      "removeBody": "Os formulários deixam de oferecer esta opção. O que já a tem continua com ela e ainda mostra o nome. Se você a adicionar de novo com o mesmo nome, ela volta.",
+      "removed": "{name} foi removida",
+      "empty": {
+        "title": "Esta lista ainda não tem opções",
+        "body": "Enquanto você não adicionar uma, os formulários que usam esta lista não têm nada a oferecer."
+      }
+    },
+    "form": {
+      "addTitle": "Adicionar uma opção",
+      "editTitle": "Editar opção",
+      "editBody": "O que já tem esta opção também mostra o novo nome.",
+      "name": "Nome",
+      "description": "Descrição",
+      "add": "Adicionar",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "added": "A opção foi adicionada",
+      "saved": "A opção foi salva",
+      "taken": "Esta lista já tem uma opção com esse nome."
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Exemplo",
+      "name": {
+        "text": "O que as pessoas leem ao escolher. Use um nome curto e diferente das outras opções.",
+        "example": "Cachorro"
+      },
+      "description": {
+        "text": "Uma nota para você e para quem administra a plataforma. Quem preenche os formulários não a vê. Pode ficar vazia.",
+        "example": "Inclui filhotes"
+      }
+    }
+  }
+}

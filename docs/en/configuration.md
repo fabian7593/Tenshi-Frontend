@@ -114,6 +114,16 @@ See [Paying](checkout.md#terms-and-privacy). The payment providers ask for the a
 
 See [Paying](checkout.md#coupons) and [bank transfer](checkout.md#paying-by-bank-transfer).
 
+### `LANDING`
+
+| Key                         | Values                                             | Meaning                                                                  |
+| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
+| `ENABLED`                   | `true` or `false` (default)                        | `/` shows the public page to who has no session                          |
+| `TYPE`                      | `self-service` (default), `demo`, `ai`, `waitlist` | Its kind                                                                 |
+| `HERO`, `SECTIONS`, `IMAGE` |                                                    | How it opens, its sections in order, and the picture of the shared links |
+
+The words are in `content/landing/<language>.json`. See [The landing page](landing.md).
+
 ### `I18N`
 
 | Key              | Values                                                         | Meaning                                                                |
@@ -128,6 +138,7 @@ How each person gets theirs, how to leave only one and how to add another: [Lang
 | Command                                 | What it does                                                                                                                      |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run tf -- config check`            | Validates the file, the secrets rule and the contrast of the template in both themes; shows the text color it picks on the accent |
+| `npm run tf -- landing --type=<kind>`   | Turns the public page on, with the files of its words ([the landing page](landing.md)); `--off` turns it off                      |
 | `npm run tf -- config check --backend`  | The same, plus a warning for what you ask and the backend does not offer                                                          |
 | `npm run tf -- config schema [--check]` | Writes (or verifies) the JSON Schema                                                                                              |
 

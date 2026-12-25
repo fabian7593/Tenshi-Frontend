@@ -14,15 +14,31 @@ import {
   toast,
 } from "@/components/ui";
 import { languageName } from "@/lib/i18n/languages";
+import { openWholePage } from "@/lib/whole-page";
 import type { ShellActions } from "./types";
 
-/** Chooses a language: saved, and the page renders again in it. */
-export function useLanguageChoice(locale: string, setPreference: ShellActions["setPreference"]) {
+/** The address of the page in each language, where it has one (the landing, `lib/i18n/address`). */
+export type LanguageLinks = Readonly<Record<string, string>>;
+
+/**
+ * Chooses a language: saved, and the page renders again in it. With `links` it goes to the address of the page in that
+ * language, which keeps the choice by itself.
+ */
+export function useLanguageChoice(
+  locale: string,
+  setPreference: ShellActions["setPreference"],
+  links?: LanguageLinks,
+) {
   const t = useTranslations("shell");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const choose = (value: string) => {
     if (value === locale) return;
+    const address = links?.[value];
+    if (address !== undefined) {
+      openWholePage(address);
+      return;
+    }
     startTransition(async () => {
       const saved = await setPreference({ language: value });
       if (!saved.ok) toast({ title: t("preferenceNotSaved"), tone: "danger" });
@@ -41,14 +57,16 @@ export function LanguageMenu({
   locales,
   setPreference,
   compact = false,
+  links,
 }: {
   locale: string;
   locales: readonly string[];
   setPreference: ShellActions["setPreference"];
   compact?: boolean;
+  links?: LanguageLinks;
 }) {
   const t = useTranslations("shell");
-  const { choose, pending } = useLanguageChoice(locale, setPreference);
+  const { choose, pending } = useLanguageChoice(locale, setPreference, links);
   if (locales.length < 2) return null;
   const [name, region] = languageName(locale).split(" (");
 

@@ -624,7 +624,7 @@
       }
     },
     "card": {
-      "featured": "一番人気",
+      "featured": "おすすめ",
       "everyone": "全員が利用可能",
       "free": "無料",
       "once": "買い切り",
@@ -667,14 +667,14 @@
         "ai": "AI"
       },
       "metrics": {
-        "members": "人数",
-        "client_workspaces": "クライアントスペース",
-        "exports_per_month": "エクスポート",
+        "members": "{count, plural, other {人数}}",
+        "client_workspaces": "{count, plural, other {クライアントスペース}}",
+        "exports_per_month": "{count, plural, other {エクスポート}}",
         "rag": {
-          "documents": "ソースのファイル",
+          "documents": "{count, plural, other {ソースのファイル}}",
           "storage_mb": "MB のファイル容量"
         },
-        "customer_chat_conversations_per_month": "件のサイトのチャットの会話"
+        "customer_chat_conversations_per_month": "{count, plural, other {件のサイトのチャットの会話}}"
       },
       "features": {
         "branding": "独自のロゴとカラー",

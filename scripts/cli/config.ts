@@ -8,6 +8,7 @@ import {
 import { capabilitiesWireSchema, capabilityWarnings } from "../../src/lib/capabilities";
 import { parseArgs } from "./args";
 import type { CliIo } from "./io";
+import { checkLanding } from "./landing";
 
 const CONFIG_FILE = "tenshi-frontend-config.json";
 const SCHEMA_FILE = "tenshi-frontend-config.schema.json";
@@ -130,7 +131,7 @@ export function runConfig(argv: readonly string[], io: CliIo): number {
   for (const warning of result.warnings) io.out(`  WARNING  ${warning.path}: ${warning.problem}`);
 
   const theme = resolveTheme(BRAND);
-  let failed = false;
+  let failed = !checkLanding(result.config, io);
   for (const name of ["dark", "light"] as const) {
     const setting = BRAND.COLORS[name === "dark" ? "DARK" : "LIGHT"].ON_ACCENT;
     const tokens = theme[name];

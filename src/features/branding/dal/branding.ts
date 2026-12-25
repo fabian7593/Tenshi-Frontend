@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import { logoSrc } from "@/lib/design/brand";
 import { envelope, tenshi, type ApiError, type HttpMethod, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
@@ -10,7 +11,8 @@ import { brandingWire, type BrandingView } from "../schemas";
 
 const wireData = envelope(brandingWire);
 
-function call(
+/** With the language of the page: the answer names the plan of the company. */
+async function call(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -21,6 +23,7 @@ function call(
     path,
     accessToken: session.at,
     body: options.body,
+    headers: await languageHeader(),
     schema: wireData,
   });
 }

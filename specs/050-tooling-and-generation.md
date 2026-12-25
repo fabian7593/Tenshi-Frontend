@@ -47,7 +47,10 @@ the files that do not exist yet; hand-written files are never overwritten. `--dr
 | `x-permission`             | `requires` of the menu entry, the check in the Server Action, the buttons shown |
 | Request schema             | Form fields, zod validation, required marks, limits                             |
 | Response schema            | Table columns, detail fields, types                                             |
+| `enum`, `x-list`, `x-relation` | A choice: fixed in the code, edited in Platform › Lists, or a row of another table |
+| `format: date` / `date-time` | A day of the calendar, or a moment on the clock of the project |
 | `page`, `size` parameters  | Server pagination of the DataTable                                              |
+| Other query parameters | Filters of the list, for the fields with `enum` or `x-list` |
 | Error responses            | Entries of `errors.ts`                                                          |
 
 ### Spec files (like the backend's `generate --spec`)
@@ -73,6 +76,7 @@ icon, the area, which actions need a typed confirmation.
 | `tenshi-frontend-feature`  | Builds the screens of a backend module: reads the map and the contract, runs `generate feature`, adjusts with a spec file, adds hand-written pieces only where needed, runs `check` |
 | `tenshi-frontend-screen`   | Adds or changes one screen following the design system                                                                                                                              |
 | `tenshi-frontend-contract` | Syncs the contract after a backend change and lists what broke                                                                                                                      |
+| `tenshi-frontend-landing`  | Asks what the SaaS sells, recommends a kind of public page, writes its words and turns it on ([150](150-landing.md))                                                                |
 | `tenshi-frontend-review`   | Reviews a phase against the specs and the constitution (independent reviewer)                                                                                                       |
 | `tenshi-frontend-ui-check` | Takes screenshots at the tested widths in both themes and runs the accessibility checks                                                                                             |
 

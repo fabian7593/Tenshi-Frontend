@@ -114,6 +114,16 @@ Ver [Pagar](checkout.md#términos-y-privacidad). Los proveedores de pago piden l
 
 Ver [Pagar](checkout.md#cupones) y [transferencia](checkout.md#pagar-por-transferencia).
 
+### `LANDING`
+
+| Clave                       | Valores                                               | Qué significa                                                            |
+| --------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `ENABLED`                   | `true` o `false` (de fábrica)                         | `/` muestra la página pública a quien no tiene sesión                    |
+| `TYPE`                      | `self-service` (de fábrica), `demo`, `ai`, `waitlist` | Su tipo                                                                  |
+| `HERO`, `SECTIONS`, `IMAGE` |                                                       | Cómo abre, sus secciones en orden y la imagen de los enlaces compartidos |
+
+Los textos están en `content/landing/<idioma>.json`. Mira [La landing](landing.md).
+
 ### `I18N`
 
 | Clave            | Valores                                                              | Significado                                                              |
@@ -128,6 +138,7 @@ Cómo recibe cada persona el suyo, cómo dejar solo uno y cómo agregar otro: [I
 | Comando                                 | Qué hace                                                                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `npm run tf -- config check`            | Valida el archivo, la regla de secretos y el contraste de la plantilla en ambos temas; muestra el color de texto que elige sobre el acento |
+| `npm run tf -- landing --type=<tipo>`   | Enciende la página pública, con los archivos de sus textos ([la landing](landing.md)); `--off` la apaga                                    |
 | `npm run tf -- config check --backend`  | Lo mismo, y un aviso por lo que pides y el backend no ofrece                                                                               |
 | `npm run tf -- config schema [--check]` | Escribe (o verifica) el JSON Schema                                                                                                        |
 

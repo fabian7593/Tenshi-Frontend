@@ -245,6 +245,11 @@ export function runCapOf(
 export interface PendingCall {
   tool: string;
   lines: readonly { name: string; value: string }[];
+  /**
+   * What the AI read before it asked (3.2.6): `suspicious`, a text that tries to give it orders; `outside`, a text of other
+   * people (the web, another service). `null`: nothing to warn about.
+   */
+  warning: "suspicious" | "outside" | null;
 }
 
 const shown = (value: unknown): string => {
@@ -273,12 +278,14 @@ export function pendingCallOf(pause: RunPause | null): PendingCall | null {
   );
   const named = new Map(texts);
   const defaults = texts.filter(([name]) => !entries.some(([given]) => given === name));
+  const { warning } = pause.detail;
   return {
     tool: pause.detail.tool,
     lines: [
       ...entries.map(([name, value]) => ({ name, value: named.get(name) ?? shown(value) })),
       ...defaults.map(([name, value]) => ({ name, value })),
     ],
+    warning: warning === "suspicious" || warning === "outside" ? warning : null,
   };
 }
 

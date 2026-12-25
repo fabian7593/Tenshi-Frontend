@@ -280,6 +280,23 @@ describe("the chat uses the app (P16)", () => {
     expect(actions.reload).not.toHaveBeenCalled();
   });
 
+  it("an approval says when the AI read a text of other people first, and nothing when it did not", () => {
+    const { pause } = waitingRun();
+    const warned = (warning?: string) =>
+      runMessage(
+        waitingRun({ pause: pause && { ...pause, detail: { ...pause.detail, warning } } }),
+      );
+    const { unmount } = draw(conversation([warned("suspicious")]));
+    const notice = screen.getByTestId("ai-run-warning");
+    expect(notice).toHaveTextContent("It read a suspicious text");
+    // It is said before the buttons, and announced at once
+    expect(notice.closest('[role="alert"]')).not.toBeNull();
+    unmount();
+    draw(conversation([warned()]));
+    expect(screen.getByTestId("ai-run-approve")).toBeInTheDocument();
+    expect(screen.queryByTestId("ai-run-warning")).not.toBeInTheDocument();
+  });
+
   it("an approval never shows the route of the API, and a change asked in it goes back to the AI", async () => {
     actions.decide.mockResolvedValue({ ok: true, run: waitingRun() });
     draw(conversation([runMessage(waitingRun())]));

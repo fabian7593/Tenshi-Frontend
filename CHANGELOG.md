@@ -2,6 +2,40 @@
 
 All notable changes to Tenshi Frontend are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). A version of this web goes with the same version of [Tenshi Backend](https://github.com/fabian7593/Tenshi-Backend).
 
+## [2.2.0] - 2026-12-25
+
+It needs Tenshi Backend 2.2.0.
+
+### Added
+
+- **The landing page of your SaaS** (`LANDING`, off by default). `/` shows it to who has no session: four kinds, each with its own look (people buy alone, ask for a demo, try the AI, or join a waiting list), with your brand, your real plans, light and dark, and an address per language for the search engines. The words are in `content/landing/`. `npm run tf -- landing --type=<kind>` turns it on, and `init` asks for it (`--landing=`). ([The landing page](docs/en/landing.md))
+- **The skill `tenshi-frontend-landing`** asks what you sell and to whom, recommends a kind and writes the words with you. It never invents customers, numbers or opinions.
+- **Platform › Contacts.** Who asked for a demo or joined the waiting list, with a status and notes. It needs the module `leads` of the backend.
+- **Platform › Lists.** Whoever runs the SaaS edits the options that the forms offer (the kinds of a pet, the reasons of a visit) without a new version: add one with only its name, say it in each language, move it with the arrows or the keyboard, rename it and remove it. What already has a removed option keeps it and still shows its name. ([The lists of options](docs/en/lists.md), with "Which one do I choose?")
+- **The generator draws a field of a list** (`kind:list=PET_KIND` in the backend, `x-list` in the contract): the form chooses by name, and the list, the detail and the filter show the name in the language of the reader, never the code.
+- **The generator proposes where a screen goes.** A table where each company or each person has its own rows goes to the work area, not to the one of the platform (`x-rows` in the contract).
+- **A generated screen has its own icon** (`--icon=paw`), with 14 new ones for the things of a business, and its card in the home says what it is for.
+- **The generated lists filter** by the fields with options, fixed or of a list, that the backend lets them filter by.
+- **An approval says what the AI read before it asked**: a text from outside (the web, another service), or one that tries to give it orders. The warning is over the exact action and its values, in the five languages.
+
+### Fixed
+
+- A field called like something of the generated form (`state`, `action`, `top`) no longer gives a screen that does not compile.
+- A generated list shows its five columns from 1280 px. On a laptop it hid two of them with room to spare.
+- What is empty in a generated list shows a line (—) instead of a gap, and the date of the last change is not one of its first columns.
+- The title of a generated detail is never a code or an id: when the first column is one, it takes the first text.
+- A plan with one of something says "Up to 1 person", not "1 people". Your own limits do it too: write their name in `billing.card.metrics` with its singular and its plural.
+- `npm run messages` no longer takes a word of a plural (`one {person}`) for an argument, and an argument inside an option counts.
+- The plan that stands out says **Recommended**, not "Most chosen": a SaaS that has just opened has nobody who chose it.
+- A side panel gives the focus to its first field, like the windows already did: the help of the first (i) no longer opens by itself over what you came to read. When it closes, the focus goes back to what opened it, and not to the top of the page.
+- Escape closes the window at the first press, also right after passing over an (i) with the Tab key: its note no longer takes that press while it fades away.
+- **With the module `preferences` of the backend off, changing the language always said that it could not be saved**, and the next sign-in brought the old one back. The language is kept in the account now, and the theme in the browser.
+- After changing the language in Preferences, the kinds of notices stayed in the old one until the page was opened again.
+- The events of the webhooks, the history of credits and the name of the plan in the brand and in the storage come in the language of the page. They came in English.
+- A payment that the provider refuses says that nothing was charged and offers another way of paying. It said that there was no answer and that the payment might have gone through.
+- The search box of the lists searches only when what is typed changes. In development every list asked the backend twice and went dim for half a second when it opened.
+- A generated form that the backend does not accept says "It was not saved. Check the data and try again." instead of a sentence about the server.
+
 ## [2.1.0] - 2026-12-22
 
 The first published version. It needs Tenshi Backend 2.1.0.

@@ -1,0 +1,107 @@
+{
+  "leads": {
+    "nav": {
+      "title": "Contacts"
+    },
+    "title": "Contacts",
+    "description": "Who wrote from your public page, newest first.",
+    "search": "Search by name, email or company",
+    "failed": "It could not be done. Try again in a moment.",
+    "saved": "Saved",
+    "deleted": "Contact deleted",
+    "save": "Save",
+    "cancel": "Cancel",
+    "notes": "Notes",
+    "language": "Language",
+    "columns": {
+      "who": "Who",
+      "company": "Company",
+      "kind": "Asked for",
+      "status": "Status",
+      "when": "When"
+    },
+    "kinds": {
+      "demo": "A demo",
+      "waitlist": "The waiting list"
+    },
+    "statuses": {
+      "new": "New",
+      "contacted": "Contacted",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "actions": {
+      "open": "Open",
+      "write": "Write an email",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "Nobody has written yet",
+      "body": "When somebody asks for a demo or joins the waiting list, you will see them here."
+    },
+    "delete": {
+      "title": "Delete {name}?",
+      "body": "Their email and everything they wrote are deleted for good. This cannot be undone."
+    },
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "status": {
+        "text": "How far you got with this person. Only your team sees it."
+      },
+      "notes": {
+        "text": "What you talked about and what comes next. Only your team sees it.",
+        "example": "Demo on Thursday at 10. Wants to see the invoices."
+      }
+    },
+    "form": {
+      "labels": {
+        "email": "Your email",
+        "name": "Your name",
+        "company": "Company",
+        "message": "What would you like to see?"
+      },
+      "help": {
+        "label": "More about {field}",
+        "example": "Example",
+        "email": {
+          "text": "Where we answer you. Nobody else sees it."
+        },
+        "name": {
+          "text": "So that we know what to call you."
+        },
+        "company": {
+          "text": "Optional. Where you work."
+        },
+        "message": {
+          "text": "Optional. What you do today and what you want to solve.",
+          "example": "We are six people and we plan the week on a whiteboard."
+        }
+      },
+      "fields": {
+        "required": "Write it to continue.",
+        "invalidEmail": "That email is not complete. Check it, please.",
+        "tooLong": "That is too long. Write a shorter one."
+      },
+      "errors": {
+        "tooManyRequests": "There were too many attempts. Wait a minute and try again.",
+        "unavailable": "It could not be sent. Try again in a moment.",
+        "refused": "It could not be sent. Check what you wrote and try again."
+      },
+      "purpose": {
+        "demo": "We use your email only to answer you. <privacy>How we treat your data</privacy>",
+        "waitlist": "We use your email only to tell you when it opens. <privacy>How we treat your data</privacy>"
+      },
+      "done": {
+        "demo": {
+          "title": "Got it. Thank you.",
+          "body": "We will write to you at {email}."
+        },
+        "waitlist": {
+          "title": "You are on the list.",
+          "body": "We will write to {email} the day it opens."
+        }
+      }
+    }
+  }
+}

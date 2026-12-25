@@ -6,7 +6,7 @@ offers.
 ## What you need
 
 - Node.js 22.13 or newer.
-- A running Tenshi backend, 2.1 or newer (it has `GET /app/capabilities` and `GET /me/context`).
+- A running Tenshi backend, 2.2 or newer (it has `GET /app/capabilities` and `GET /me/context`).
 - The API key the backend expects in `x-api-key` (its `SECRET_API_KEY`).
 
 ## With Claude Code: one sentence
@@ -39,7 +39,8 @@ On PowerShell, quote the double dash: `npm run tf '--' init`.
 2. Asks the template (`neon`, `halo`, `ink`) and, if you want, an accent color.
 3. Asks the mobile navigation (`tabs` or `drawer`), the breadcrumb, the command palette, and the theme and language
    switchers.
-4. Asks which features to hide even if the backend offers them.
+4. Asks which features to hide even if the backend offers them, and if you want a public page, a [landing](landing.md)
+   (an internal system does not need one).
 5. Writes `tenshi-frontend-config.json` (only what differs from the defaults) and `.env.local` (the address, the API
    key that you type without seeing it, a generated session key and the origin). It never overwrites names that
    `.env.local` already has.
@@ -56,7 +57,7 @@ npm run tf -- init --yes --answers=answers.json   # the answers file never holds
 
 Every flag: `--name`, `--tagline`, `--backend`, `--backend-env`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
 `--command-palette`, `--theme-mode`, `--user-can-change-theme`, `--language-switcher`, `--hide` (comma list of
-features), `--locales`, `--default-locale`, `--force` (overwrite an existing `tenshi-frontend-config.json`; the sample one of a
+features), `--landing` (`none`, `self-service`, `demo`, `ai` or `waitlist`), `--locales`, `--default-locale`, `--force` (overwrite an existing `tenshi-frontend-config.json`; the sample one of a
 fresh clone needs no `--force`).
 
 Another port: `--origin=http://localhost:3101`. `npm run dev` starts there from then on.

@@ -133,7 +133,11 @@ export function NeedSheetHost({
       // Which limit and how much: "Your plan allows 3 client workspaces and you already use 3."
       body = joinSentences(
         [
-          t("upgrade.limit", { name: metrics(metric), limit: need.limit, used: need.used }),
+          t("upgrade.limit", {
+            name: metrics(metric, { count: need.limit }),
+            limit: need.limit,
+            used: need.used,
+          }),
           canChangePlan ? t("upgrade.more") : t("upgrade.askOwnerLimit"),
         ],
         locale,

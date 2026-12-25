@@ -24,6 +24,8 @@ export function Tooltip({ content, children, side = "bottom" }: TooltipProps) {
             className={cn(
               "z-50 max-w-[min(20rem,calc(100vw-1.5rem))] [overflow-wrap:anywhere] rounded-sm border border-border bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-text shadow-card",
               "animate-[tw-fade-in_var(--duration)_var(--ease)]",
+              // It leaves at once, as the note of the (i): while it fades it would take the Escape of the window behind it
+              "data-[state=closed]:animate-none",
             )}
           >
             {content}

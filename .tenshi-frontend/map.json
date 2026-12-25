@@ -324,8 +324,7 @@
       "POST /forgot_password",
       "POST /me/organization",
       "POST /privacy/consents/batch",
-      "PUT /me/plan_intent",
-      "PUT /me/preferences"
+      "PUT /me/plan_intent"
     ],
     "tests": [
       "auth/actions/actions.test.ts",
@@ -618,6 +617,44 @@
     ]
   },
   {
+    "name": "landing",
+    "routes": [
+      "/page.tsx"
+    ],
+    "permissions": [],
+    "operations": [],
+    "tests": [
+      "landing/metadata.test.ts",
+      "landing/plan.test.ts",
+      "landing/texts.test.ts",
+      "landing/title-width.test.ts",
+      "landing/weight.test.ts"
+    ]
+  },
+  {
+    "name": "leads",
+    "routes": [
+      "/platform/leads"
+    ],
+    "permissions": [
+      "lead.delete",
+      "lead.get_all",
+      "lead.update"
+    ],
+    "operations": [
+      "DELETE /leads/delete",
+      "GET /leads/get_all",
+      "POST /leads",
+      "PUT /leads/edit"
+    ],
+    "tests": [
+      "leads/actions/leads.test.ts",
+      "leads/components/leads.test.tsx",
+      "leads/dal/leads.test.ts",
+      "leads/schemas.test.ts"
+    ]
+  },
+  {
     "name": "legal",
     "routes": [
       "/privacy",
@@ -629,6 +666,32 @@
       "legal/components/consent-boxes.test.tsx",
       "legal/gate-text.test.ts",
       "legal/legal.test.ts"
+    ]
+  },
+  {
+    "name": "lists",
+    "routes": [
+      "/platform/lists",
+      "/platform/lists/[type]"
+    ],
+    "permissions": [
+      "unit_dynamic_central.get_all"
+    ],
+    "operations": [
+      "DELETE /udc/delete",
+      "GET /udc/get_all",
+      "GET /udc/lists",
+      "GET /udc/options",
+      "POST /udc/add",
+      "PUT /udc/edit",
+      "PUT /udc/order"
+    ],
+    "tests": [
+      "lists/actions.test.ts",
+      "lists/components/option-list.test.tsx",
+      "lists/dal/lists.test.ts",
+      "lists/dal/options.test.ts",
+      "lists/rules.test.ts"
     ]
   },
   {

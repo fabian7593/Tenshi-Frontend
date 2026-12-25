@@ -3,6 +3,7 @@ import { LANGUAGES } from "../i18n/languages";
 import { taglineSchema } from "./tagline";
 import { legalProblem, legalSchema } from "./legal";
 import { paymentsSchema } from "./payments";
+import { landingProblem, landingSchema } from "./landing";
 
 /**
  * `tenshi-frontend-config.json` (specs/090-configuration-and-templates.md, section 1).
@@ -160,6 +161,7 @@ export const frontendConfigSchema = z
       .default({ SHAPE: "auto" }),
     LEGAL: legalSchema,
     PAYMENTS: paymentsSchema,
+    LANDING: landingSchema,
     I18N: z
       .object({
         DEFAULT_LOCALE: z
@@ -300,15 +302,14 @@ export function validateFrontendConfig(raw: unknown): FrontendConfigResult {
     };
   }
   const warnings: ConfigIssue[] = [];
-  const legal = legalProblem(parsed.data.LEGAL);
-  if (legal !== null) return { ok: false, issues: [legal] };
-  const { LOCALES, DEFAULT_LOCALE } = parsed.data.I18N;
-  if (!LOCALES.includes(DEFAULT_LOCALE)) {
-    return {
-      ok: false,
-      issues: [{ path: "I18N.DEFAULT_LOCALE", problem: "must be one of I18N.LOCALES" }],
-    };
-  }
+  const { LEGAL, LANDING, I18N } = parsed.data;
+  const problem =
+    legalProblem(LEGAL) ??
+    landingProblem(LANDING) ??
+    (I18N.LOCALES.includes(I18N.DEFAULT_LOCALE)
+      ? null
+      : { path: "I18N.DEFAULT_LOCALE", problem: "must be one of I18N.LOCALES" });
+  if (problem !== null) return { ok: false, issues: [problem] };
   if (!parsed.data.THEME.USER_CAN_CHANGE && parsed.data.THEME.MODE === "system") {
     warnings.push({
       path: "THEME",

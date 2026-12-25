@@ -1,8 +1,10 @@
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { LoadError } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { hasModule, shownRole } from "@/lib/session";
+import { THEME_COOKIE } from "@/lib/session/cookies";
 import { setPreferenceAction } from "@/features/auth";
 import {
   loadFeatures,
@@ -102,6 +104,12 @@ export async function ConnectedPage({
   return <ConnectedList identities={identities.value} available={available} notice={notice} />;
 }
 
+/** The theme this browser keeps: the only one there is when the backend has the module `preferences` off. */
+async function themeHere(): Promise<"light" | "dark" | "system"> {
+  const saved = (await cookies()).get(THEME_COOKIE)?.value;
+  return saved === "light" || saved === "dark" ? saved : "system";
+}
+
 /** `/account/preferences`: language, theme and which notices to receive. */
 export async function PreferencesPage() {
   const { session, context } = await requireContext();
@@ -112,15 +120,22 @@ export async function PreferencesPage() {
     loadLocales(),
     hasModule(context, "notification") ? loadNoticeTopics(session) : null,
   ]);
+  const everywhere = hasModule(context, "preferences");
   return (
     <>
       <PreferencesForm
         locale={locale}
         locales={locales}
-        theme={context.theme}
+        theme={everywhere ? context.theme : await themeHere()}
+        everywhere={everywhere}
         setPreference={setPreferenceAction}
       />
-      {topics === null ? null : topics.ok ? <NoticeChoices topics={topics.value} /> : <LoadError />}
+      {/* Its names come from the backend in the language of the page: with another language it starts again */}
+      {topics === null ? null : topics.ok ? (
+        <NoticeChoices key={locale} topics={topics.value} />
+      ) : (
+        <LoadError />
+      )}
       {profile.ok && features.NEWS_PREFERENCES ? (
         <NewsSwitch status={profile.value.emailStatus} enabled={profile.value.newsEmails} />
       ) : null}

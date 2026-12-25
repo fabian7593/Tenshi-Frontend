@@ -13,8 +13,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
-# The legal texts of the project (content/legal/*.md) are read when a page is asked for; the folder may be empty
-RUN mkdir -p content/legal
+# The legal texts and the words of the landing (content/) are read when a page is asked for; the folders may be empty
+RUN mkdir -p content/legal content/landing
 
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production \

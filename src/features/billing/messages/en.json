@@ -624,7 +624,7 @@
       }
     },
     "card": {
-      "featured": "Most chosen",
+      "featured": "Recommended",
       "everyone": "Included for everyone",
       "free": "Free",
       "once": "one-time payment",
@@ -667,14 +667,14 @@
         "ai": "AI"
       },
       "metrics": {
-        "members": "people",
-        "client_workspaces": "client workspaces",
-        "exports_per_month": "exports",
+        "members": "{count, plural, one {person} other {people}}",
+        "client_workspaces": "{count, plural, one {client workspace} other {client workspaces}}",
+        "exports_per_month": "{count, plural, one {export} other {exports}}",
         "rag": {
-          "documents": "files in your sources",
+          "documents": "{count, plural, one {file in your sources} other {files in your sources}}",
           "storage_mb": "MB of files"
         },
-        "customer_chat_conversations_per_month": "conversations in the chat of your website"
+        "customer_chat_conversations_per_month": "{count, plural, one {conversation in the chat of your website} other {conversations in the chat of your website}}"
       },
       "features": {
         "branding": "Your logo and colors",

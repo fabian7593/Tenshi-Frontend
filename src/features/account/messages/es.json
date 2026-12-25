@@ -144,6 +144,7 @@
     "preferences": {
       "title": "Preferencias",
       "description": "Se aplican al instante y te siguen a todos tus dispositivos.",
+      "descriptionHere": "Se aplican al instante. El idioma te sigue a todos tus dispositivos; el tema es de este.",
       "language": "Idioma",
       "theme": "Tema",
       "saved": "Preferencia guardada."

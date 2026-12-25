@@ -1,0 +1,167 @@
+/* The header, the menu of a phone and the footer. */
+.lp-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+.lp-header.lp-on-accent {
+  position: relative;
+  background: var(--accent);
+  backdrop-filter: none;
+}
+/* The menus of language and theme are drawn for a page of the app: on the brand color they are only a line */
+.lp-header.lp-on-accent button {
+  border-color: var(--lp-line);
+  background: transparent;
+  color: var(--accent-contrast);
+}
+.lp-header.lp-on-accent button:hover {
+  border-color: var(--accent-contrast);
+}
+.lp-header-row {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: 1.5rem;
+}
+.lp-nav,
+.lp-header-end {
+  display: none;
+}
+.lp-header a:not(.lp-main-button),
+.lp-footer a {
+  color: var(--text);
+  text-decoration: none;
+}
+.lp-header a:not(.lp-main-button):hover,
+.lp-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.lp-menu {
+  margin-inline-start: auto;
+}
+.lp-menu > summary {
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  cursor: pointer;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  list-style: none;
+}
+.lp-on-accent .lp-menu > summary {
+  border-color: var(--lp-line);
+  background: transparent;
+}
+.lp-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.lp-menu-close,
+.lp-menu[open] .lp-menu-open {
+  display: none;
+}
+.lp-menu[open] .lp-menu-close {
+  display: block;
+}
+.lp-menu-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  padding: 0.5rem var(--lp-gutter) 2rem;
+  box-shadow: var(--shadow-lg);
+}
+.lp-on-accent .lp-menu-panel {
+  border-color: var(--lp-line);
+  background: var(--accent);
+}
+.lp-menu-panel:has(> .lp-main-button) > .lp-main-button {
+  order: 1;
+}
+.lp-menu-panel > div {
+  order: 2;
+}
+.lp-menu-links {
+  display: flex;
+  flex-direction: column;
+}
+.lp-menu-links a {
+  border-bottom: 1px solid var(--border);
+  padding-block: 0.95rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.lp-on-accent .lp-menu-links a {
+  border-color: var(--lp-line);
+}
+@media (min-width: 64rem) {
+  .lp-menu {
+    display: none;
+  }
+  .lp-nav {
+    display: flex;
+    gap: 1.75rem;
+    margin-inline: auto;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .lp-header-end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .lp-nav:empty + .lp-header-end {
+    margin-inline-start: auto;
+  }
+  .lp-sign-in {
+    white-space: nowrap;
+  }
+}
+
+.lp-footer {
+  margin-top: auto;
+  font-size: 0.875rem;
+}
+.lp-footer-row {
+  display: flex;
+  min-height: 6.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  padding-block: 1.75rem;
+}
+.lp-footer:not(.lp-on-accent) {
+  border-top: 1px solid var(--border);
+}
+.lp-footer-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.lp-footer-name span {
+  color: var(--text-muted);
+}
+.lp-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.lp-footer-links a {
+  display: inline-block;
+  padding-block: 0.35rem;
+}
+.lp-footer-links a[aria-current] {
+  font-weight: 700;
+}

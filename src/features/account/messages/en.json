@@ -144,6 +144,7 @@
     "preferences": {
       "title": "Preferences",
       "description": "They apply at once and follow you to every device.",
+      "descriptionHere": "They apply at once. The language follows you to every device; the theme is of this one.",
       "language": "Language",
       "theme": "Theme",
       "saved": "Preference saved."

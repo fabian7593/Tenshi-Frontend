@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { capabilitiesWireSchema, type Capabilities } from "../../src/lib/capabilities";
+import { LANDING_TYPES } from "../../src/lib/frontend-config/landing";
 import {
   MOBILE_NAVIGATIONS,
   TEMPLATES,
@@ -10,6 +11,7 @@ import {
 import { parseArgs, stringFlag, type ParsedArgs } from "./args";
 import { apiKeyHeader, checkBackend, runConfig } from "./config";
 import type { CliIo } from "./io";
+import { isLandingType, writeLandingWords } from "./landing";
 
 const CONFIG_FILE = "tenshi-frontend-config.json";
 const ENV_FILE = ".env.local";
@@ -40,6 +42,8 @@ export interface Answers {
   hide?: string[];
   locales?: string[];
   defaultLocale?: string;
+  /** The kind of public page, or "none": the address of the app goes to the sign-in. */
+  landing?: string;
 }
 
 const SECRETISH = /(key|secret|token|password)/i;
@@ -99,6 +103,7 @@ export function readAnswers(args: ParsedArgs, io: CliIo): Answers | string {
   set("hide", list(pick("hide")));
   set("locales", list(pick("locales")));
   set("defaultLocale", text(pick("defaultLocale", "default-locale")));
+  set("landing", text(pick("landing")));
   return answers;
 }
 
@@ -137,6 +142,11 @@ async function askMissing(
     `Mobile navigation (${MOBILE_NAVIGATIONS.join(", ")})`,
     result.mobileNavigation,
     "tabs",
+  );
+  result.landing = await choose(
+    `Public page before the sign-in (none, ${LANDING_TYPES.join(", ")})`,
+    result.landing,
+    "none",
   );
   result.breadcrumb = await yes("Show the breadcrumb", result.breadcrumb, true);
   result.commandPalette = await yes(
@@ -204,6 +214,8 @@ export function buildConfig(answers: Answers): FrontendConfigInput {
       section("FEATURES")[feature.toUpperCase()] = false;
     }
   }
+  if (answers.landing !== undefined && answers.landing !== "none")
+    config.LANDING = { ENABLED: true, TYPE: answers.landing };
   if (answers.locales !== undefined) section("I18N").LOCALES = answers.locales;
   if (answers.defaultLocale !== undefined) section("I18N").DEFAULT_LOCALE = answers.defaultLocale;
   return { $schema: "./tenshi-frontend-config.schema.json", ...config };
@@ -345,6 +357,10 @@ export async function runInit(argv: readonly string[], io: CliIo): Promise<numbe
   }
   io.files.write(configPath, `${JSON.stringify(config, null, 2)}\n`);
   io.out(`Wrote ${CONFIG_FILE}.`);
+  if (answers.landing !== undefined && isLandingType(answers.landing)) {
+    const words = writeLandingWords(io, answers.landing, checked.config.I18N.LOCALES);
+    if (words.length > 0) io.out(`Wrote the sample words of the landing: ${words.join(", ")}.`);
+  }
 
   const apiKey = given !== "" ? given : await askApiKey(args, io);
   const written = writeEnv(io, {

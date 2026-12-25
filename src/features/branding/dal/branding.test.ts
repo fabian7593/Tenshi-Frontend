@@ -6,6 +6,7 @@ import { resetTenshiForTests } from "@/lib/tenshi/server";
 import { getBranding } from "./branding";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("es") }));
 
 const fetchMock = vi.fn<(input: URL | string, init?: RequestInit) => Promise<Response>>();
 const session = () => createSessionData({ accessToken: "at-1", refreshToken: "rt-1" }, Date.now());

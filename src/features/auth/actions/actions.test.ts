@@ -155,6 +155,18 @@ describe("signInAction", () => {
     expect(await redirectOf(signInAction({}, form(credentials)))).toBe("REDIRECT /platform");
   });
 
+  it("leaves the theme of this browser alone when the backend keeps none", async () => {
+    mocks.signIn.mockResolvedValue({ ok: true, value: { step: "tokens", tokens } });
+    const loaded = asRole("super_admin");
+    mocks.loadSessionContext.mockResolvedValue({
+      ok: true,
+      value: { ...loaded, modules: new Set(["users"]) },
+    });
+    await redirectOf(signInAction({}, form(credentials)));
+    expect(mocks.write.writeLocaleCookie).toHaveBeenCalled();
+    expect(mocks.write.writeThemeCookie).not.toHaveBeenCalled();
+  });
+
   it("goes back to a safe return path and ignores an external one", async () => {
     mocks.signIn.mockResolvedValue({ ok: true, value: { step: "tokens", tokens } });
     expect(await redirectOf(signInAction({}, form({ ...credentials, returnTo: "/account" })))).toBe(

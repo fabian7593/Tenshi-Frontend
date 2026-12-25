@@ -1,0 +1,176 @@
+/* The page, the color it stands on, the type and the buttons. */
+.lp {
+  --lp-gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --lp-gap: clamp(2.75rem, 5.6vw, 5.25rem);
+  /* A second tone of the brand color for large shapes: away from the color of the text over it, never towards it */
+  --lp-tone: var(--accent);
+  --lp-line: color-mix(in srgb, var(--accent-contrast) 34%, transparent);
+  --lp-faint: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+@supports (color: oklch(from red l c h)) {
+  .lp {
+    /* The mix loses part of the color: it gets it back, or a light tone would look dusty */
+    --lp-tone: oklch(
+      from
+        color-mix(
+          in oklab,
+          var(--accent) 74%,
+          oklch(from var(--accent-contrast) clamp(0, (0.5 - l) * 100, 1) 0 0)
+        )
+        l calc(c * 1.3) h
+    );
+  }
+}
+.lp main {
+  flex: 1 0 auto;
+}
+.lp-wrap {
+  width: 100%;
+  max-width: calc(77.5rem + 2 * var(--lp-gutter));
+  margin-inline: auto;
+  padding-inline: var(--lp-gutter);
+}
+.lp-section {
+  padding-block: var(--lp-gap);
+  scroll-margin-top: 4rem;
+}
+/* `:where` weighs nothing: any class of the page wins over it */
+.lp :where(h1, h2, h3, p, ul, ol, dl, blockquote, figure) {
+  margin: 0;
+}
+.lp :is(p, li, dd) {
+  text-wrap: pretty;
+}
+/* Japanese has no spaces: the line ends between phrases, not in the middle of a word */
+.lp:lang(ja) {
+  word-break: auto-phrase;
+}
+.lp :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.lp-skip {
+  position: fixed;
+  z-index: 60;
+  top: 0.75rem;
+  inset-inline-start: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--text);
+  padding: 0.6rem 1rem;
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.lp-skip:not(:focus-visible) {
+  transform: translateY(-200%);
+}
+
+/* On the brand color: the text, the lines, the logo and the errors take the color that reads on it */
+.lp-on-accent {
+  --text: var(--accent-contrast);
+  --text-muted: var(--accent-contrast);
+  --danger: var(--accent-contrast);
+  --focus: var(--accent-contrast);
+  --logo-line: var(--accent-contrast);
+  --logo-glow: transparent;
+  --logo-halo: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.lp-h1,
+.lp-h2 {
+  font-family: var(--display-stack);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  /* `--lp-wide`: the longest word, for letters of size 1 (title.tsx). `--lp-room`: the width of the column, when the
+     title does not have the whole of its section. So a long word makes the title smaller, and it is never cut in two */
+  font-size: min(
+    var(--lp-size),
+    calc(var(--lp-room, 100cqi) / (var(--lp-wide, 1) * var(--lp-face, 1)))
+  );
+}
+.lp-hero-text,
+.lp main .lp-wrap {
+  container-type: inline-size;
+}
+.lp-h1 {
+  --lp-size: clamp(1.8rem, 1rem + 3.4vw, 3.9rem);
+  line-height: 1.1;
+}
+.lp-h2 {
+  --lp-size: clamp(1.5rem, 1rem + 2.1vw, 2.75rem);
+  line-height: 1.16;
+}
+.lp h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lp-lead {
+  max-width: 36rem;
+  color: var(--text-muted);
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.lp-note {
+  max-width: 22rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.lp:is(:lang(ja), :lang(zh)) :is(.lp-h1, .lp-h2) {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.lp[data-look="sheet"] :is(.lp-h1, .lp-h2) {
+  /* The letters of the text font are narrower */
+  --lp-face: 0.74;
+  font-family: var(--sans-stack);
+  font-weight: 500;
+}
+.lp[data-look="sheet"] .lp-h1 {
+  --lp-size: clamp(2.35rem, 0.9rem + 6.3vw, 6.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+.lp[data-look="sheet"] .lp-h2 {
+  --lp-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.35rem);
+  letter-spacing: -0.035em;
+}
+.lp[data-look="notes"] .lp-h1 {
+  --lp-size: clamp(1.7rem, 1rem + 2.7vw, 3.3rem);
+}
+
+.lp-main-button {
+  min-height: 3.25rem;
+  border-radius: var(--radius-full);
+  padding-inline: 1.6rem;
+  white-space: normal;
+}
+.lp-header .lp-main-button {
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+}
+.lp .lp-inverse,
+.lp-on-accent .lp-submit {
+  border-color: transparent;
+  background: var(--accent-contrast);
+  box-shadow: none;
+  color: var(--accent);
+}
+.lp .lp-inverse:hover,
+.lp-on-accent .lp-submit:hover {
+  box-shadow: 0 0 0 4px var(--lp-line);
+}

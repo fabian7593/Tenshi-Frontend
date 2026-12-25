@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui";
+import { landingMessages } from "@/features/landing/server";
 import { currentSite } from "@/features/site/server";
 import { themeCss } from "@/lib/design/theme-css";
 import { DRAWN_FOR_HEADER, PAYS_HEADER } from "@/lib/drawn-for";
@@ -48,10 +49,11 @@ const templateCss = themeCss(frontendConfig.BRAND);
 
 /** Root of every page: language, theme and template of the visitor, fonts, and the toast queue. */
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const [locale, cookieStore, requestHeaders] = await Promise.all([
+  const [locale, cookieStore, requestHeaders, ofLanding] = await Promise.all([
     getLocale(),
     cookies(),
     headers(),
+    landingMessages(),
   ]);
   const { THEME } = frontendConfig;
   const saved = cookieStore.get(THEME_COOKIE)?.value;
@@ -83,7 +85,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         )}
       </head>
       <body>
-        <NextIntlClientProvider>
+        {/* Every page gets the texts of the whole app; the landing, only its own */}
+        <NextIntlClientProvider {...(ofLanding === null ? {} : { messages: ofLanding })}>
           {children}
           <Toaster />
         </NextIntlClientProvider>

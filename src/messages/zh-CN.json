@@ -77,6 +77,8 @@
       "payment_not_manual": "只有转账付款才需要手动批准或拒绝。",
       "refund_not_open": "该退款已关闭。请刷新页面。",
       "provider_error": "支付服务商没有响应。没有任何更改，请稍后重试。",
+      "provider_refused": "支付服务商未接受，没有产生扣款。请换一种支付方式，或稍后再试。",
+      "provider_not_configured": "此支付方式尚未就绪，没有产生扣款。请选择其他方式。",
       "coupon_code_taken": "已有使用该代码的优惠券。请换一个代码。",
       "coupon_already_archived": "该优惠券已归档。",
       "coupon_in_use": "该优惠券已被使用，无法删除。请改为归档。",
@@ -233,6 +235,13 @@
       "nothing": "还没有可选择的内容。",
       "noMatch": "没有符合搜索的内容。",
       "failed": "无法加载列表，请稍后重试。"
+    },
+    "list": {
+      "choose": "请选择",
+      "none": "无",
+      "unknown": "名称不可用",
+      "empty": "此列表还没有选项，由平台管理者添加。",
+      "unavailable": "目前无法显示选项，请稍后重试。如果仍然如此，请告知平台管理者。"
     },
     "pagination": {
       "label": "分页",
@@ -506,6 +515,7 @@
       "platform-ai": "由哪些 AI 模型回答，以及表现如何。",
       "platform-email": "邮件是否正常发出，以及给大家的公告。",
       "platform-audit": "谁在什么时候做了什么。",
+      "platform-leads": "预约演示或加入等候名单的人。",
       "platform-logs": "服务器上发生的事：错误和拒绝。",
       "platform-jobs": "应用后台运行的任务，以及失败的任务。",
       "platform-roles": "每类人员能做什么。",
@@ -516,6 +526,7 @@
       "platform-files": "文件占用多少空间，谁用得最多。",
       "platform-cache": "为加快页面加载而保留的数据。",
       "platform-flags": "哪些功能已开启，对谁开启。",
+      "platform-lists": "表单提供的选项，例如类型或类别。",
       "platform-modules": "应用的各个部分以及是否开启。",
       "platform-webhooks": "有事发生时自动通知其他工具。",
       "platform-mcp": "AI 可以使用的其他系统的工具。"

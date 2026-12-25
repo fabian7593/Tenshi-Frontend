@@ -212,6 +212,7 @@ export async function getMyHistory(
       order: "desc",
       ...(query.type === undefined ? { holds: "false" } : { type: query.type }),
     },
+    headers: await languageHeader(),
     schema: historyWire,
   });
   if (!result.ok) return result;

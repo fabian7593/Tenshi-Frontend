@@ -1,0 +1,302 @@
+/* Opening `window`: the product on a field of the brand color. Its pieces are also the ones of the benefits. */
+.lp-hero-window {
+  display: grid;
+  gap: clamp(2.5rem, 7vw, 4rem);
+  padding-top: clamp(1.75rem, 5vw, 3rem);
+}
+.lp-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-inline: var(--lp-gutter);
+}
+.lp-hero-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.5rem;
+}
+.lp-field {
+  position: relative;
+  overflow: clip;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  padding: 2.5rem var(--lp-gutter) 5.25rem;
+}
+.lp-orb {
+  position: absolute;
+  z-index: 0;
+  inset-inline-end: -14%;
+  top: -22%;
+  width: min(46rem, 88%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lp-tone);
+}
+.lp-orb::after {
+  position: absolute;
+  border: 1.5px solid var(--lp-line);
+  border-radius: 50%;
+  content: "";
+  inset: -11%;
+}
+.lp-stage {
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 64rem) {
+  .lp-hero-window {
+    min-height: min(50rem, calc(100dvh - 4.5rem));
+    /* On a wide screen the text keeps its width: what is left goes to the field */
+    grid-template-columns: max(46.2%, calc((100vw - 77.5rem) / 2 + 36.25rem)) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    padding-top: 0;
+  }
+  .lp-hero-window[data-alone] {
+    grid-template-columns: minmax(0, 60rem);
+  }
+  .lp-hero-text {
+    justify-content: center;
+    gap: 1.75rem;
+    /* The text starts where the logo does, on any screen */
+    padding-block: 3rem;
+    padding-inline: max(var(--lp-gutter), calc((100vw - 77.5rem) / 2)) clamp(5rem, 9vw, 9rem);
+  }
+  .lp-field {
+    display: grid;
+    overflow: visible;
+    align-items: center;
+    border-start-start-radius: 3.5rem;
+    border-end-start-radius: 3.5rem;
+    margin-block: 0.5rem 1.5rem;
+    padding: 4rem max(var(--lp-gutter), calc((100vw - 90rem) / 2)) 4rem 0;
+    clip-path: inset(0 0 0 -8rem);
+  }
+  .lp-field .lp-orb {
+    /* The field lets the window out at its side, so the circle is cut by its own box */
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at 88% 8%,
+      var(--lp-tone) 0 min(26rem, 46%),
+      transparent calc(min(26rem, 46%) + 1px)
+    );
+  }
+  .lp-field .lp-orb::after {
+    display: none;
+  }
+  .lp-field .lp-stage {
+    margin-inline-start: clamp(-4.5rem, -5vw, -3rem);
+  }
+}
+
+/* The window */
+.lp-window {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.lp-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 1.1rem;
+  font-weight: 600;
+}
+.lp-window-bar em,
+.lp-tag,
+.lp-board-legend em {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 0.1rem 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.lp-window-bar em {
+  margin-inline-start: auto;
+}
+.lp-window-body {
+  display: grid;
+}
+.lp-window-menu {
+  display: none;
+}
+.lp-window-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.1rem;
+}
+.lp-window-main > strong {
+  font-family: var(--display-stack);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.lp-window-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  padding: 0.9rem 1rem;
+}
+.lp-window-card small {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+@media (min-width: 40rem) {
+  .lp-window-body {
+    grid-template-columns: minmax(8.5rem, 0.32fr) minmax(0, 1fr);
+  }
+  .lp-window-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    border-inline-end: 1px solid var(--border);
+    padding: 1rem 0.65rem;
+  }
+  .lp-window-menu span {
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.65rem;
+    color: var(--text-muted);
+  }
+  .lp-window-menu span[data-current] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .lp-window-main {
+    padding: 1.4rem;
+  }
+}
+.lp-rows {
+  display: flex;
+  flex-direction: column;
+}
+.lp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-block: 0.7rem;
+}
+.lp-row:first-child {
+  border-top: 0;
+}
+.lp-row-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.lp-row-text b {
+  overflow-wrap: break-word;
+  font-weight: 600;
+}
+.lp-row-text span {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.lp-mark {
+  display: grid;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+}
+.lp-mark[data-tone="done"] {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--surface);
+}
+.lp-mark[data-tone="active"] {
+  border-color: var(--accent);
+  background: radial-gradient(var(--accent) 0 32%, transparent 36%);
+}
+.lp-chart {
+  display: grid;
+  height: 6.5rem;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(0.35rem, 1.2vw, 0.75rem);
+}
+.lp-chart > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  text-align: center;
+}
+.lp-chart i {
+  min-height: 0;
+  flex: 0 1 auto;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface-2));
+  transform-origin: bottom;
+}
+.lp-chart [data-today] i {
+  background: var(--accent);
+}
+.lp-chart b {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.lp-chart [data-today] b {
+  color: var(--text);
+  font-weight: 700;
+}
+.lp-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.lp-notice-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.lp-float {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: -0.4rem;
+  /* From the edge of the window down: a notice of two lines does not cover the last row */
+  top: calc(100% - 1.1rem);
+  width: min(19rem, 88%);
+}
+@media (min-width: 64rem) {
+  .lp-float {
+    inset-inline-end: -1.75rem;
+    top: calc(100% - 1.35rem);
+  }
+}

@@ -1,0 +1,78 @@
+/* Opening `poster`: one sentence and one field on the brand color. */
+.lp-hero-poster {
+  position: relative;
+  display: grid;
+  min-height: max(34rem, calc(100dvh - 4.5rem - 6.5rem));
+  padding-block: clamp(1.5rem, 6vh, 5rem) clamp(2rem, 7vh, 5rem);
+}
+/* The page ends with the footer on the same color: the disc goes on behind it. With more sections it stops here */
+.lp:has(> .lp-footer.lp-on-accent) {
+  overflow: clip;
+  background: var(--accent);
+}
+.lp > .lp-footer.lp-on-accent {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.lp:not(:has(> .lp-footer.lp-on-accent)) .lp-hero-poster {
+  overflow: clip;
+}
+.lp-poster-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+.lp-hero-poster .lp-h1 {
+  --lp-size: clamp(1.9rem, 0.55rem + 5.9vw, 7rem);
+  max-width: max(13ch, calc(var(--lp-wide) * 1em));
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+.lp:is(:lang(ja), :lang(zh)) .lp-hero-poster .lp-h1 {
+  max-width: 11em;
+  line-height: 1.25;
+}
+.lp-poster-form {
+  display: flex;
+  width: min(100%, 33rem);
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: auto;
+  padding-top: 2.5rem;
+}
+.lp-disc {
+  position: absolute;
+  z-index: 0;
+  inset-inline-end: max(-22vw, -18rem);
+  bottom: max(-34vw, -30rem);
+  width: clamp(30rem, 74vw, 76rem);
+  aspect-ratio: 1;
+}
+/* On a phone the footer is tall and the form fills the width: the disc only looks out from under the page */
+@media (max-width: 40rem) {
+  .lp:has(> .lp-footer.lp-on-accent) .lp-disc {
+    bottom: calc(-34vw - 11rem);
+  }
+}
+.lp-disc i {
+  position: absolute;
+  border-radius: 50%;
+  inset: 0;
+}
+.lp-disc i:first-child {
+  background: var(--lp-tone);
+  inset: 13%;
+}
+.lp-disc i:nth-child(2) {
+  border: 1.5px solid var(--lp-line);
+  inset: 6%;
+}
+.lp-disc i:nth-child(3) {
+  border: 1.5px solid color-mix(in srgb, var(--accent-contrast) 18%, transparent);
+  inset: -3%;
+}

@@ -157,6 +157,27 @@ describe("generate feature (command)", () => {
     expect(store.size).toBe(before);
   });
 
+  it("takes the icon of the menu by its name, and says the names when there is none like that", async () => {
+    const files = {
+      "/project/contract/openapi.json": JSON.stringify(openapi),
+      "/project/src/components/shell/icons.tsx":
+        "const icons: Record<string, LucideIcon> = {\n  home: Home,\n  // yours\n  paw: PawPrint,\n};\n",
+    };
+    const wrong = fakeIo(files);
+    expect(await runGenerate(["feature", "thing", "--icon=dragon", "--defaults"], wrong.io)).toBe(
+      2,
+    );
+    expect(wrong.err).toEqual(['There is no icon called "dragon". Choose one: home, paw.']);
+    const right = fakeIo(files);
+    expect(await runGenerate(["feature", "thing", "--icon=paw", "--defaults"], right.io)).toBe(0);
+    expect(right.store.get("/project/src/features/thing/nav.generated.ts")).toContain(
+      'icon: "paw"',
+    );
+    expect(
+      JSON.parse(right.store.get("/project/.tenshi-frontend/specs/thing.json") ?? ""),
+    ).toMatchObject({ icon: "paw" });
+  });
+
   it("reports a feature that cannot be planned (no list operation)", async () => {
     const { io, err } = fakeIo({ "/project/contract/openapi.json": JSON.stringify(openapi) });
     expect(await runGenerate(["feature", "orphan"], io)).toBe(1);

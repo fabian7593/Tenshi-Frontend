@@ -654,6 +654,10 @@
         "approval": {
           "title": "It needs your approval",
           "text": "This is exactly what it will do:",
+          "suspiciousTitle": "It read a suspicious text",
+          "suspicious": "Something it read tries to give orders to the AI. Approve only if it is what you asked for: check who receives it and the amounts.",
+          "outsideTitle": "It read something from outside",
+          "outside": "It read text of other people (the web or another service) before proposing this. Check that it is what you asked for.",
           "action": "Action",
           "approve": "Approve",
           "reject": "Reject",

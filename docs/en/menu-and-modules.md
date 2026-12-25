@@ -8,13 +8,13 @@ anything that is off is simply not there.
 The platform menu (the super admin) has five groups. Each one folds, and the menu remembers it for each person (a
 cookie, for one year):
 
-| Group        | What is inside                                                                               |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| People       | Users, roles, companies                                                                      |
-| Business     | Plans, subscriptions, payments, coupons, credits, metrics                                    |
-| AI           | The AI, its prompts, its usage, the search                                                   |
-| Operations   | Background tasks, files, email and notifications, audit, logs, cache, feature flags, modules |
-| Integrations | Webhooks, AI tools                                                                           |
+| Group        | What is inside                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| People       | Users, roles, companies                                                                                        |
+| Business     | Plans, subscriptions, payments, coupons, credits, metrics                                                      |
+| AI           | The AI, its prompts, its usage, the search                                                                     |
+| Operations   | Background tasks, files, lists of options, email and notifications, audit, logs, cache, feature flags, modules |
+| Integrations | Webhooks, AI tools                                                                                             |
 
 Three rules keep it calm:
 

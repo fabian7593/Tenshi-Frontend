@@ -10,7 +10,7 @@ proyecto paralelo de Tenshi Backend y **se adapta a él**: le pregunta al backen
 (backend-for-frontend), con cookies de sesión selladas y `httpOnly`, una Content-Security-Policy estricta y ningún
 secreto en el navegador.
 
-> **Estado: 2.1.0, la primera versión publicada.** Va con Tenshi Backend 2.1.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
+> **Estado: 2.2.0.** Va con Tenshi Backend 2.2.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
 
 ## Inicio rápido con Claude Code
 
@@ -27,7 +27,7 @@ pantallas de tus propias tablas. A mano, o con otra herramienta:
 
 ## Inicio rápido (3 pasos)
 
-Necesitas Node.js 22.13 o más nuevo y un backend de Tenshi en marcha (2.1 o más nuevo).
+Necesitas Node.js 22.13 o más nuevo y un backend de Tenshi en marcha (2.2 o más nuevo).
 
 ```bash
 npm ci                          # 1. instalar

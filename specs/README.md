@@ -35,6 +35,8 @@ constitution ─► spec (what and why) ─► plan (how) ─► tasks ─► co
 | [090-configuration-and-templates.md](090-configuration-and-templates.md) | One config file, templates, the installer, the name Tenshi Frontend |
 | [phases/phase-1.md](phases/phase-1.md)                         | Phase 1 in detail: stories and acceptance criteria            |
 | [120-phase-3-ai.md](120-phase-3-ai.md)                         | Phase 3: the AI screens, step by step, and how each is turned on |
+| [150-landing.md](150-landing.md)                               | The public page of a SaaS: kinds, words, forms, contacts      |
+| [160-postgres-and-sql-server.md](160-postgres-and-sql-server.md) | Planned: the other databases, and what is missing           |
 
 ## Are the specs part of the product?
 

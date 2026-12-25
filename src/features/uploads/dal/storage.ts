@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 
@@ -36,6 +37,7 @@ export async function loadStorage(session: SessionData): Promise<Result<StorageV
   const result = await tenshi().request({
     path: "/uploads/storage",
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: envelope(storageWire),
   });
   return result.ok ? { ok: true, value: result.value.data } : result;

@@ -68,7 +68,16 @@ function methodOf(input: CheckoutInput): Method | null {
 }
 
 /** An answer that never came (no network, a timeout, a 5xx): the attempt may be repeated with the SAME key. */
-const isLost = (error: ApiError): boolean => error.kind !== "http" || error.status >= 500;
+/** What the provider answered when it is CERTAIN that nothing was charged (`data.reason` of a 502 or a 503 of the backend). */
+const NOT_CHARGED = ["provider_refused", "provider_not_configured"] as const;
+const notCharged = (error: ApiError): string | undefined => {
+  if (error.kind !== "http" || error.status < 500) return undefined;
+  const reason = (error.body as { data?: { reason?: unknown } | null } | null | undefined)?.data
+    ?.reason;
+  return NOT_CHARGED.find((known) => known === reason);
+};
+const isLost = (error: ApiError): boolean =>
+  (error.kind !== "http" || error.status >= 500) && notCharged(error) === undefined;
 
 /** What may cost nothing today: a plan or a next period the balance covers, and a free trial with no card. */
 const MAY_BE_FREE: readonly CheckoutKind[] = ["buy", "trial", "renew"];
@@ -135,6 +144,8 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
 
 function stateOfError(error: ApiError): CheckoutState {
   if (isLost(error)) return { lost: true, view: errorViewOf(error) };
+  const refusal = notCharged(error);
+  if (refusal !== undefined) return { view: { kind: "refused", reason: refusal } };
   const failure = failureOf(error);
   if (error.kind === "http" && error.status === 409) {
     if (failure.view.reason === "trial_not_available") return { trialUnavailable: true };

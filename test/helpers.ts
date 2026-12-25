@@ -40,7 +40,7 @@ export function makeContext(overrides: Partial<SessionContext> = {}): SessionCon
     consentsMissing: [],
     permissions: new Map([["user.get_all", "all"] as const, ["document.get_one", "own"] as const]),
     ui: new Set(["ui.users"]),
-    modules: new Set(["users", "documents"]),
+    modules: new Set(["users", "documents", "preferences"]),
     tenancy: "single",
     sessions: { maxPerUser: 0, onLimit: "close_oldest" },
     locale: "en",

@@ -48,15 +48,18 @@ export function parseAcceptLanguage(header: string | null | undefined): Locale[]
 export interface LocaleSources {
   /** Saved preference of the signed-in user. */
   preference?: string | null;
+  /** The language of the address, only on the landing (`address.ts`). */
+  address?: string | null;
   /** Value of the locale cookie. */
   cookie?: string | null;
   acceptLanguage?: string | null;
 }
 
-/** The locale of a request: preference of the person, then the cookie, then the browser, then the default. */
+/** The locale of a request: preference of the person, the address, the cookie, the browser, the default. */
 export function chooseLocale(sources: LocaleSources): Locale {
   return (
     resolveLocale(sources.preference) ??
+    resolveLocale(sources.address) ??
     resolveLocale(sources.cookie) ??
     parseAcceptLanguage(sources.acceptLanguage)[0] ??
     DEFAULT_LOCALE

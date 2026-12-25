@@ -1,0 +1,105 @@
+/* Motion: once, and none for who asks for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hero-window .lp-window {
+    animation: lp-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .lp-hero-window .lp-row {
+    animation: lp-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .lp-hero-window .lp-row:nth-child(1) {
+    animation-delay: 0.45s;
+  }
+  .lp-hero-window .lp-row:nth-child(2) {
+    animation-delay: 0.55s;
+  }
+  .lp-hero-window .lp-row:nth-child(3) {
+    animation-delay: 0.65s;
+  }
+  .lp-hero-window .lp-row:nth-child(n + 4) {
+    animation-delay: 0.75s;
+  }
+  .lp-hero-window .lp-chart i {
+    animation: lp-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .lp-float {
+    animation: lp-land 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 1.25s backwards;
+  }
+  .lp-board-cell i {
+    animation: lp-draw 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  }
+  .lp-hero-conversation .lp-question {
+    animation: lp-land 0.6s cubic-bezier(0.3, 1.2, 0.5, 1) 0.1s backwards;
+  }
+  .lp-hero-conversation .lp-answer {
+    animation: lp-write 1.1s ease-out 0.7s backwards;
+  }
+  .lp-hero-conversation .lp-source {
+    animation: lp-slide 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s backwards;
+  }
+  .lp-hero-conversation .lp-source mark {
+    animation: lp-light 0.8s ease-out 1.9s backwards;
+  }
+  .lp-disc {
+    animation: lp-dawn 1.6s cubic-bezier(0.15, 0.75, 0.2, 1) backwards;
+  }
+  .lp-ask-box .lp-h2::after {
+    animation: lp-blink 1.1s steps(2, jump-none) 6;
+  }
+  html:has(.lp) {
+    scroll-behavior: smooth;
+  }
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes lp-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes lp-land {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.94);
+  }
+}
+@keyframes lp-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes lp-write {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes lp-slide {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) rotate(4deg);
+  }
+}
+@keyframes lp-light {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes lp-dawn {
+  from {
+    transform: translateY(34%);
+  }
+}
+@keyframes lp-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

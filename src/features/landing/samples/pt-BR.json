@@ -1,0 +1,292 @@
+{
+  "self-service": {
+    "seo": {
+      "title": "{name}: o seu dia em um só lugar",
+      "description": "Veja o que vem a seguir e resolva. {name} abre no navegador do seu computador e do seu celular."
+    },
+    "hero": {
+      "title": "Tudo o que você precisa fazer hoje, em um só lugar.",
+      "body": "Abra o {name}, veja o que vem a seguir e resolva.",
+      "note": "Abre no navegador do seu computador e do seu celular."
+    },
+    "preview": {
+      "title": "Hoje",
+      "menu": ["Hoje", "Calendário", "Clientes", "Relatórios"],
+      "chart": "Esta semana",
+      "rows": [
+        {
+          "title": "Responder às novas solicitações",
+          "detail": "Antes das 10:00",
+          "state": "Pronto",
+          "tone": "done"
+        },
+        {
+          "title": "Enviar o orçamento para a oficina",
+          "detail": "11:30",
+          "state": "Em andamento",
+          "tone": "active"
+        },
+        {
+          "title": "Preparar a reunião de segunda-feira",
+          "detail": "Hoje à tarde",
+          "state": "A seguir",
+          "tone": "next"
+        },
+        {
+          "title": "Fechar o mês",
+          "detail": "Sexta-feira",
+          "state": "A seguir",
+          "tone": "next"
+        }
+      ]
+    },
+    "benefits": {
+      "title": "Menos tempo procurando. Mais coisas concluídas.",
+      "items": [
+        {
+          "title": "Você vê o que vem a seguir",
+          "body": "Cada dia começa com uma lista curta, na ordem em que precisa ser feita.",
+          "piece": "list"
+        },
+        {
+          "title": "Você sabe como está indo",
+          "body": "A semana inteira em uma imagem, sem pedir um relatório a ninguém.",
+          "piece": "chart"
+        },
+        {
+          "title": "Nada passa despercebido",
+          "body": "Um aviso chega quando algo precisa de você.",
+          "piece": "notice"
+        }
+      ]
+    },
+    "steps": {
+      "title": "Do zero ao trabalho em três passos.",
+      "items": [
+        {
+          "title": "Crie a sua conta",
+          "body": "Com o seu e-mail. É só isso que pedimos."
+        },
+        {
+          "title": "Anote o que você tem hoje",
+          "body": "Comece pelo que está na sua mesa neste momento."
+        },
+        {
+          "title": "Trabalhe de onde estiver",
+          "body": "O seu computador e o seu celular mostram a mesma coisa."
+        }
+      ]
+    },
+    "plans": {
+      "title": "Escolha como você quer começar.",
+      "body": "Você pode mudar de plano depois."
+    },
+    "questions": {
+      "title": "Antes de começar",
+      "items": [
+        {
+          "question": "Preciso instalar alguma coisa?",
+          "answer": "Não. Abre no navegador de um computador ou de um celular."
+        },
+        {
+          "question": "Posso mudar de plano depois?",
+          "answer": "Sim. Você escolhe outro na sua conta quando precisar."
+        },
+        {
+          "question": "O que acontece com os meus dados se eu sair?",
+          "answer": "Eles são seus. Você pode baixá-los e excluir a sua conta no seu perfil."
+        }
+      ]
+    },
+    "closing": {
+      "title": "Hoje é um bom dia para começar.",
+      "body": "Crie a sua conta e veja como é por dentro."
+    }
+  },
+  "demo": {
+    "seo": {
+      "title": "{name}: cada pessoa vê a sua parte",
+      "description": "{name} dá a cada pessoa o acesso de que ela precisa e mostra o todo para você. Peça uma demonstração com o seu próprio caso."
+    },
+    "hero": {
+      "title": "Cada pessoa vê a sua parte. Você vê o todo.",
+      "body": "{name} reúne o trabalho de várias equipes em um só lugar, com o acesso de que cada uma precisa. Mostramos a você com o seu próprio caso."
+    },
+    "access": {
+      "title": "Quem pode fazer o quê",
+      "areas": ["Vendas", "Faturas", "Relatórios"],
+      "roles": [
+        {
+          "name": "Administração",
+          "levels": ["full", "full", "full"]
+        },
+        {
+          "name": "Contabilidade",
+          "levels": ["view", "full", "full"]
+        },
+        {
+          "name": "Vendas",
+          "levels": ["full", "view", "none"]
+        },
+        {
+          "name": "Convidado",
+          "levels": ["view", "none", "none"]
+        }
+      ]
+    },
+    "steps": {
+      "title": "Como começamos",
+      "items": [
+        {
+          "title": "Conversamos",
+          "body": "Você conta como trabalha hoje e o que quer mudar."
+        },
+        {
+          "title": "Mostramos a você",
+          "body": "Uma demonstração com o seu caso, não com slides."
+        },
+        {
+          "title": "Você decide",
+          "body": "Com as suas perguntas respondidas e sem pressa."
+        }
+      ]
+    },
+    "audience": {
+      "title": "Para quem é",
+      "items": [
+        {
+          "title": "Operações",
+          "body": "Quem precisa saber onde está cada coisa sem ligar para ninguém."
+        },
+        {
+          "title": "Finanças",
+          "body": "Quem precisa de cada valor com o motivo ao lado."
+        },
+        {
+          "title": "Direção",
+          "body": "Quem precisa ver o todo e o detalhe por trás dele."
+        }
+      ]
+    },
+    "security": {
+      "title": "Segurança",
+      "items": [
+        {
+          "title": "Acesso por função",
+          "body": "Cada função vê e altera somente o que você decide."
+        },
+        {
+          "title": "Um registro de cada mudança",
+          "body": "Fica escrito o que foi feito, por quem e quando."
+        },
+        {
+          "title": "Sessões à vista",
+          "body": "Cada pessoa vê onde a sua conta está aberta e a encerra ali mesmo."
+        },
+        {
+          "title": "Os seus dados são seus",
+          "body": "Eles podem ser baixados e podem ser excluídos."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Perguntas",
+      "items": [
+        {
+          "question": "Do que preciso para a demonstração?",
+          "answer": "De nada. Venha com a pergunta mais importante para você."
+        },
+        {
+          "question": "Quem deveria participar?",
+          "answer": "Quem vai usar todos os dias e quem decide."
+        },
+        {
+          "question": "Várias pessoas podem trabalhar ao mesmo tempo?",
+          "answer": "Sim. Cada uma entra com a sua própria conta e vê o que a sua função permite."
+        }
+      ]
+    },
+    "form": {
+      "title": "Vamos ver o seu caso.",
+      "body": "Escreva para nós e combinamos um dia."
+    },
+    "closing": {
+      "title": "Vamos ver o seu caso."
+    }
+  },
+  "ai": {
+    "seo": {
+      "title": "{name}: respostas com a fonte",
+      "description": "Pergunte ao {name} sobre os seus documentos. Cada resposta mostra a frase de onde veio."
+    },
+    "hero": {
+      "title": "Pergunte. E veja de onde vem a resposta.",
+      "body": "{name} lê os seus documentos e mostra a frase por trás de cada resposta."
+    },
+    "example": {
+      "question": "Um cliente pode devolver um pedido depois de um mês?",
+      "answer": "Sim. O cliente tem 45 dias a partir da entrega, desde que não tenha usado o produto.",
+      "source": {
+        "title": "Política de devoluções",
+        "before": "Um pedido pode ser alterado até sair do depósito.",
+        "quote": "O cliente pode devolver um produto sem uso em até 45 dias após a entrega.",
+        "after": "O reembolso vai para a mesma forma de pagamento."
+      }
+    },
+    "benefits": {
+      "title": "Feito para ser conferido, não para acreditar às cegas.",
+      "items": [
+        {
+          "title": "Cada resposta tem a sua fonte",
+          "body": "Você abre e lê a frase de onde ela veio."
+        },
+        {
+          "title": "Você escolhe o que ela lê",
+          "body": "Você adiciona os documentos e os troca quando quiser."
+        },
+        {
+          "title": "A última palavra é sua",
+          "body": "A IA propõe. Você lê, corrige e decide."
+        }
+      ]
+    },
+    "plans": {
+      "title": "Escolha quanto você vai perguntar.",
+      "body": "Você pode mudar de plano depois."
+    },
+    "questions": {
+      "title": "Talvez você se pergunte",
+      "items": [
+        {
+          "question": "O que posso dar para ela ler?",
+          "answer": "Os seus próprios documentos e textos. Você os adiciona e os remove no app."
+        },
+        {
+          "question": "Ela pode errar?",
+          "answer": "Sim, como qualquer IA. Por isso cada resposta mostra de onde vem: confira antes de uma decisão importante."
+        },
+        {
+          "question": "Onde ficam as minhas conversas?",
+          "answer": "Na sua conta. Você pode voltar a elas e excluí-las."
+        }
+      ]
+    },
+    "closing": {
+      "title": "O que você perguntaria primeiro?",
+      "body": "Crie a sua conta e experimente com um documento seu."
+    }
+  },
+  "waitlist": {
+    "seo": {
+      "title": "{name}: abrimos em breve",
+      "description": "Deixe o seu e-mail e escreveremos para você no dia em que o {name} abrir."
+    },
+    "hero": {
+      "title": "Em breve, uma preocupação a menos."
+    },
+    "form": {
+      "title": "Entre na lista",
+      "body": "Deixe o seu e-mail e escreveremos para você no dia em que o {name} abrir."
+    }
+  }
+}

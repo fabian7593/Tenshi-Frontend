@@ -1,0 +1,64 @@
+{
+  "lists": {
+    "nav": {
+      "title": "Listas"
+    },
+    "title": "Listas de opciones",
+    "description": "Las opciones que la gente elige en los formularios de tu app, como tipos o categorías. Tú decides cuáles hay, y los formularios las ofrecen de inmediato.",
+    "count": "{count, plural, =0 {Sin opciones todavía} one {# opción} other {# opciones}}",
+    "unused": "Ningún formulario la usa",
+    "empty": {
+      "title": "No hay listas",
+      "body": "Una lista aparece aquí cuando un formulario de tu app deja elegir una de sus opciones."
+    },
+    "options": {
+      "description": "Lo que la gente puede elegir en los formularios que usan esta lista.",
+      "unused": "Ningún formulario usa esta lista por ahora, así que nadie ve sus opciones. De todos modos puedes cambiarlas.",
+      "label": "Opciones de la lista",
+      "orderHint": "La gente ve las opciones en este orden. Usa las flechas para moverlas.",
+      "orderNote": "La gente ve las opciones en este orden.",
+      "add": "Agregar opción",
+      "up": "Subir {name}",
+      "down": "Bajar {name}",
+      "edit": "Editar",
+      "editNamed": "Editar {name}",
+      "remove": "Quitar",
+      "removeNamed": "Quitar {name}",
+      "cancel": "Cancelar",
+      "moved": "{name} ahora es la número {place} de {total}.",
+      "orderFailed": "No se guardó el orden",
+      "removeTitle": "¿Quitar {name}?",
+      "removeBody": "Los formularios dejan de ofrecer esta opción. Lo que ya la tiene la conserva y sigue mostrando su nombre. Si la agregas otra vez con el mismo nombre, vuelve.",
+      "removed": "Se quitó {name}",
+      "empty": {
+        "title": "Esta lista todavía no tiene opciones",
+        "body": "Mientras no agregues una, los formularios que usan esta lista no tienen nada que ofrecer."
+      }
+    },
+    "form": {
+      "addTitle": "Agregar una opción",
+      "editTitle": "Editar opción",
+      "editBody": "Lo que ya tiene esta opción también muestra el nombre nuevo.",
+      "name": "Nombre",
+      "description": "Descripción",
+      "add": "Agregar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "added": "Se agregó la opción",
+      "saved": "Se guardó la opción",
+      "taken": "Esta lista ya tiene una opción con ese nombre."
+    },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "name": {
+        "text": "Lo que la gente lee al elegir. Que sea corto y distinto de las otras opciones.",
+        "example": "Perro"
+      },
+      "description": {
+        "text": "Una nota para ti y para quien administra la plataforma. Quien llena los formularios no la ve. Puedes dejarla vacía.",
+        "example": "Incluye cachorros"
+      }
+    }
+  }
+}

@@ -144,6 +144,7 @@
     "preferences": {
       "title": "偏好设置",
       "description": "立即生效，并同步到你的所有设备。",
+      "descriptionHere": "立即生效。语言会同步到您的所有设备；主题只用于当前设备。",
       "language": "语言",
       "theme": "主题",
       "saved": "偏好设置已保存。"

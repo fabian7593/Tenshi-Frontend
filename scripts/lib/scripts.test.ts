@@ -28,6 +28,11 @@ describe("messages", () => {
       ["count", "name"],
     );
     expect(placeholders("plain")).toEqual([]);
+    // The text of an option is not an argument; an argument inside an option is
+    expect(placeholders("{count, plural, one {person} other {people}}")).toEqual(["count"]);
+    expect(
+      placeholders("{on, select, true {Until {date, date, medium}} other {{who} stops it}}"),
+    ).toEqual(["date", "on", "who"]);
   });
 
   it("compares languages: missing, empty and different arguments", () => {

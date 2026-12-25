@@ -19,11 +19,14 @@ export function PreferencesForm({
   locale,
   locales,
   theme: initialTheme,
+  everywhere = true,
   setPreference,
 }: {
   locale: string;
   locales: readonly string[];
   theme: Theme;
+  /** Whether the backend keeps the theme too: without the module `preferences` it is only of this browser. */
+  everywhere?: boolean;
   setPreference: Save;
 }) {
   const t = useTranslations("account.preferences");
@@ -44,7 +47,7 @@ export function PreferencesForm({
     });
   };
   return (
-    <SectionCard title={t("title")} description={t("description")}>
+    <SectionCard title={t("title")} description={t(everywhere ? "description" : "descriptionHere")}>
       <div className="grid max-w-xl gap-5 md:grid-cols-2">
         {locales.length < 2 ? null : (
           <Field label={t("language")} {...help("language", t("language"))}>

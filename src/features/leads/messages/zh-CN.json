@@ -1,0 +1,107 @@
+{
+  "leads": {
+    "nav": {
+      "title": "联系人"
+    },
+    "title": "联系人",
+    "description": "从你的公开页面写信来的人，最新的在前。",
+    "search": "按姓名、邮箱或公司搜索",
+    "failed": "操作没有成功。请稍后再试。",
+    "saved": "已保存",
+    "deleted": "联系人已删除",
+    "save": "保存",
+    "cancel": "取消",
+    "notes": "备注",
+    "language": "语言",
+    "columns": {
+      "who": "谁",
+      "company": "公司",
+      "kind": "想要",
+      "status": "状态",
+      "when": "时间"
+    },
+    "kinds": {
+      "demo": "预约演示",
+      "waitlist": "等候名单"
+    },
+    "statuses": {
+      "new": "新",
+      "contacted": "已联系",
+      "won": "已成交",
+      "lost": "未成交"
+    },
+    "actions": {
+      "open": "打开",
+      "write": "写邮件",
+      "delete": "删除"
+    },
+    "empty": {
+      "title": "还没有人写信",
+      "body": "有人预约演示或加入等候名单时，你会在这里看到。"
+    },
+    "delete": {
+      "title": "删除 {name}？",
+      "body": "对方的邮箱和写下的所有内容都会永久删除，无法恢复。"
+    },
+    "help": {
+      "label": "关于{field}的说明",
+      "example": "示例",
+      "status": {
+        "text": "你和这个人进展到哪一步。只有你的团队能看到。"
+      },
+      "notes": {
+        "text": "聊了什么，下一步是什么。只有你的团队能看到。",
+        "example": "周四 10 点演示，想看发票部分。"
+      }
+    },
+    "form": {
+      "labels": {
+        "email": "你的邮箱",
+        "name": "你的姓名",
+        "company": "公司",
+        "message": "你想看什么？"
+      },
+      "help": {
+        "label": "关于{field}的说明",
+        "example": "示例",
+        "email": {
+          "text": "我们回复你的地方，别人看不到。"
+        },
+        "name": {
+          "text": "让我们知道怎么称呼你。"
+        },
+        "company": {
+          "text": "选填。你在哪里工作。"
+        },
+        "message": {
+          "text": "选填。你现在怎样做，想解决什么。",
+          "example": "我们有六个人，现在用白板安排每周工作。"
+        }
+      },
+      "fields": {
+        "required": "请填写后继续。",
+        "invalidEmail": "这个邮箱不完整，请检查一下。",
+        "tooLong": "太长了，请写短一点。"
+      },
+      "errors": {
+        "tooManyRequests": "尝试次数太多。请等一分钟再试。",
+        "unavailable": "没有发送成功。请稍后再试。",
+        "refused": "没有发送成功。请检查填写的内容后再试。"
+      },
+      "purpose": {
+        "demo": "我们只用你的邮箱来回复你。<privacy>我们如何处理你的数据</privacy>",
+        "waitlist": "我们只用你的邮箱在开放时通知你。<privacy>我们如何处理你的数据</privacy>"
+      },
+      "done": {
+        "demo": {
+          "title": "收到了，谢谢。",
+          "body": "我们会写信到 {email}。"
+        },
+        "waitlist": {
+          "title": "你已在名单上。",
+          "body": "开放的那天，我们会写信到 {email}。"
+        }
+      }
+    }
+  }
+}

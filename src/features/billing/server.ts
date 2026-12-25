@@ -1,5 +1,9 @@
 /** What other features may use from billing: the public price list (used by the sign-up to name the chosen plan). */
 export { loadPublicPlans } from "./dal/plans";
+/** The same list ready for its cards, and the cards: the section of the prices of the landing. */
+export { loadPricing } from "./public-pricing";
+export { PricingGrid } from "./components/pricing-grid";
+export type { PricingData } from "./components/pricing-grid";
 /** What one more seat costs, where the next person does not fit (the component is `SeatOffer`). */
 export { loadSeatOffer } from "./dal/seat-offer";
 /** The card "Plan" of the page of a company in the platform console. */

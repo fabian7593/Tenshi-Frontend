@@ -9,6 +9,7 @@ import { runMap } from "./map";
 import { runRoles } from "./roles";
 import { runGenerateScreen } from "./screen";
 import { runInit } from "./init";
+import { runLanding } from "./landing";
 import { runPreview } from "./preview";
 import type { CliIo } from "./io";
 
@@ -16,9 +17,13 @@ const HELP = `Tenshi Frontend CLI: npm run tf -- <command>  (tw is a temporary a
 
   init [--yes] [--force] [--answers=<file>] [--api-key-stdin] [--name= --backend= --origin= --template= --accent=
         --mobile-navigation= --breadcrumb= --command-palette= --theme-mode= --user-can-change-theme=
-        --language-switcher= --hide=<FEATURES> --locales= --default-locale=]
+        --language-switcher= --hide=<FEATURES> --locales= --default-locale=
+        --landing=<none|self-service|demo|ai|waitlist>]
                                               asks the questions (or takes flags / an answers file), writes
                                               tenshi-frontend-config.json and .env.local, then runs config check
+  landing --type=<self-service|demo|ai|waitlist> [--hero= --sections=]
+                                              the public page of the SaaS: turns it on and writes the files of its words
+                                              (content/landing), never over yours. --off turns it off
   preview --template=<neon|halo|ink> --mobile-navigation=<tabs|drawer> [--theme-mode= --radius= --density= --port=3401]
                                               starts the app with that combination, the config file untouched
   docs screenshots [--check]                  takes the gallery of templates (Playwright, mock backend); --check
@@ -53,6 +58,10 @@ export async function main(argv: readonly string[], io: CliIo): Promise<number> 
     }
     case "init":
       return runInit(rest, io);
+    case "landing": {
+      const code = runLanding(rest, io);
+      return code === 0 ? runConfig(["check"], io) : code;
+    }
     case "preview":
       return runPreview(rest, io);
     case "docs":

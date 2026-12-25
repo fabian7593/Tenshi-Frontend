@@ -1,0 +1,292 @@
+{
+  "self-service": {
+    "seo": {
+      "title": "{name}: your day in one place",
+      "description": "See what comes next and get it done. {name} opens in the browser of your computer and your phone."
+    },
+    "hero": {
+      "title": "Everything you have to do today, in one place.",
+      "body": "Open {name}, see what comes next and get it done.",
+      "note": "It opens in the browser of your computer and your phone."
+    },
+    "preview": {
+      "title": "Today",
+      "menu": ["Today", "Calendar", "Clients", "Reports"],
+      "chart": "This week",
+      "rows": [
+        {
+          "title": "Answer the new requests",
+          "detail": "Before 10:00",
+          "state": "Done",
+          "tone": "done"
+        },
+        {
+          "title": "Send the quote to the workshop",
+          "detail": "11:30",
+          "state": "In progress",
+          "tone": "active"
+        },
+        {
+          "title": "Prepare Monday’s meeting",
+          "detail": "This afternoon",
+          "state": "Next",
+          "tone": "next"
+        },
+        {
+          "title": "Close the month",
+          "detail": "Friday",
+          "state": "Next",
+          "tone": "next"
+        }
+      ]
+    },
+    "benefits": {
+      "title": "Less looking for things. More getting them done.",
+      "items": [
+        {
+          "title": "You see what comes next",
+          "body": "Each day starts with a short list, in the order it has to be done.",
+          "piece": "list"
+        },
+        {
+          "title": "You know how it is going",
+          "body": "The whole week in one picture, without asking anybody for a report.",
+          "piece": "chart"
+        },
+        {
+          "title": "Nothing slips by",
+          "body": "A notice arrives when something needs you.",
+          "piece": "notice"
+        }
+      ]
+    },
+    "steps": {
+      "title": "From zero to working in three steps.",
+      "items": [
+        {
+          "title": "Create your account",
+          "body": "With your email. That is all it asks for."
+        },
+        {
+          "title": "Write down what you have today",
+          "body": "Start with the things that are on your desk right now."
+        },
+        {
+          "title": "Work from anywhere",
+          "body": "Your computer and your phone show the same."
+        }
+      ]
+    },
+    "plans": {
+      "title": "Choose how you want to start.",
+      "body": "You can change your plan later."
+    },
+    "questions": {
+      "title": "Before you start",
+      "items": [
+        {
+          "question": "Do I have to install anything?",
+          "answer": "No. It opens in the browser of a computer or a phone."
+        },
+        {
+          "question": "Can I change my plan later?",
+          "answer": "Yes. You choose another one from your account when you need it."
+        },
+        {
+          "question": "What happens to my data if I leave?",
+          "answer": "It is yours. You can download it and delete your account from your profile."
+        }
+      ]
+    },
+    "closing": {
+      "title": "Today is a good day to start.",
+      "body": "Create your account and look around."
+    }
+  },
+  "demo": {
+    "seo": {
+      "title": "{name}: each person sees their part",
+      "description": "{name} gives each person the access they need and shows you the whole. Ask for a demo with your own case."
+    },
+    "hero": {
+      "title": "Each person sees their part. You see the whole.",
+      "body": "{name} keeps the work of several teams in one place, with the access each one needs. We show it to you with your own case."
+    },
+    "access": {
+      "title": "Who can do what",
+      "areas": ["Sales", "Invoices", "Reports"],
+      "roles": [
+        {
+          "name": "Administrator",
+          "levels": ["full", "full", "full"]
+        },
+        {
+          "name": "Accountant",
+          "levels": ["view", "full", "full"]
+        },
+        {
+          "name": "Salesperson",
+          "levels": ["full", "view", "none"]
+        },
+        {
+          "name": "Guest",
+          "levels": ["view", "none", "none"]
+        }
+      ]
+    },
+    "steps": {
+      "title": "How we begin",
+      "items": [
+        {
+          "title": "We talk",
+          "body": "You tell us how you work today and what you want to change."
+        },
+        {
+          "title": "We show you",
+          "body": "A demo with your case, not with slides."
+        },
+        {
+          "title": "You decide",
+          "body": "With your questions answered, and without a rush."
+        }
+      ]
+    },
+    "audience": {
+      "title": "For whom",
+      "items": [
+        {
+          "title": "Operations",
+          "body": "Who needs to know where each thing is without calling anybody."
+        },
+        {
+          "title": "Finance",
+          "body": "Who needs each amount with its reason next to it."
+        },
+        {
+          "title": "Management",
+          "body": "Who needs the whole picture and the detail behind it."
+        }
+      ]
+    },
+    "security": {
+      "title": "Security",
+      "items": [
+        {
+          "title": "Access by role",
+          "body": "Each role sees and changes only what you decide."
+        },
+        {
+          "title": "A record of each change",
+          "body": "What was done, by whom and when stays written."
+        },
+        {
+          "title": "Sessions in sight",
+          "body": "Each person sees where their account is open, and closes it from there."
+        },
+        {
+          "title": "Your data is yours",
+          "body": "It can be downloaded, and it can be deleted."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions",
+      "items": [
+        {
+          "question": "What do I need for the demo?",
+          "answer": "Nothing. Come with the question that matters most to you."
+        },
+        {
+          "question": "Who should come?",
+          "answer": "Whoever will use it every day, and whoever decides."
+        },
+        {
+          "question": "Can several people work at the same time?",
+          "answer": "Yes. Each one signs in with their own account and sees what their role allows."
+        }
+      ]
+    },
+    "form": {
+      "title": "Let’s look at your case.",
+      "body": "Write to us and we will agree on a day."
+    },
+    "closing": {
+      "title": "Let’s look at your case."
+    }
+  },
+  "ai": {
+    "seo": {
+      "title": "{name}: answers with their source",
+      "description": "Ask {name} about your documents. Each answer shows the sentence it came from."
+    },
+    "hero": {
+      "title": "Ask. And see where the answer comes from.",
+      "body": "{name} reads your documents and shows the sentence behind each answer."
+    },
+    "example": {
+      "question": "Can a customer return an order after a month?",
+      "answer": "Yes. The customer has 45 days from the delivery, as long as the product has not been used.",
+      "source": {
+        "title": "Returns policy",
+        "before": "An order can be changed until it leaves the warehouse.",
+        "quote": "Customers may return an unused product within 45 days of its delivery.",
+        "after": "The refund goes to the same payment method."
+      }
+    },
+    "benefits": {
+      "title": "Made to be checked, not to be believed.",
+      "items": [
+        {
+          "title": "Each answer has its source",
+          "body": "You open it and read the sentence it came from."
+        },
+        {
+          "title": "You choose what it reads",
+          "body": "You add the documents, and you change them when you want."
+        },
+        {
+          "title": "You have the last word",
+          "body": "It proposes. You read, correct and decide."
+        }
+      ]
+    },
+    "plans": {
+      "title": "Choose how much you will ask.",
+      "body": "You can change your plan later."
+    },
+    "questions": {
+      "title": "You may be wondering",
+      "items": [
+        {
+          "question": "What can I give it to read?",
+          "answer": "Your own documents and texts. You add them and remove them from the app."
+        },
+        {
+          "question": "Can it be wrong?",
+          "answer": "Yes, like any AI. That is why each answer shows where it comes from: check it before an important decision."
+        },
+        {
+          "question": "Where are my conversations?",
+          "answer": "In your account. You can go back to them, and delete them."
+        }
+      ]
+    },
+    "closing": {
+      "title": "What would you ask first?",
+      "body": "Create your account and try it with a document of yours."
+    }
+  },
+  "waitlist": {
+    "seo": {
+      "title": "{name}: opening soon",
+      "description": "Leave your email and we will write to you the day {name} opens."
+    },
+    "hero": {
+      "title": "Soon, one less thing to worry about."
+    },
+    "form": {
+      "title": "Join the list",
+      "body": "Leave your email and we will write to you the day {name} opens."
+    }
+  }
+}

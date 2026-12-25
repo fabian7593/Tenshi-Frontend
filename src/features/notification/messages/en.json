@@ -65,7 +65,7 @@
       "forbidden": "You do not have permission to do this.",
       "invalid": "It was not saved: fill in or fix the highlighted fields.",
       "unavailable": "The service did not answer. Try again in a moment.",
-      "backend": "The server refused the change.",
+      "backend": "It was not saved. Check the data and try again.",
       "notFound": "This record no longer exists.",
       "reasons": {
         "invalid_type": "This type is not in the list the server accepts. Pick one from the list.",

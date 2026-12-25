@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Field, Textarea } from "@/components/ui";
+import { Button, Field, InlineAlert, Textarea } from "@/components/ui";
 import { useHelp } from "@/lib/i18n/use-help";
 import { continueRunAction, type RunState as ActionState } from "../actions/agents";
 import { CHANGES_MAX, type pendingCallOf } from "../agents-rules";
@@ -11,7 +11,8 @@ import { useToolText } from "./run-texts";
 /**
  * An action that waits for the person, with exactly what it will do, in words: never the route of the API it calls, that
  * a person does not know. "Approve", "Reject" or "Ask for changes" (3.1.27): what they write goes back to the AI, which
- * proposes the action again with it; nothing is done until they approve.
+ * proposes the action again with it; nothing is done until they approve. When the AI read a text of other people before it
+ * asked (3.2.6), it says so first: that text may be the one that wants the action, not the person.
  */
 export function RunApproval({
   runId,
@@ -32,6 +33,14 @@ export function RunApproval({
   return (
     <>
       <h2 className="m-0 text-base font-semibold">{t("title")}</h2>
+      {call.warning !== null && (
+        <InlineAlert tone={call.warning === "suspicious" ? "danger" : "warning"}>
+          <div data-testid="ai-run-warning" data-warning={call.warning}>
+            <strong className="block font-semibold">{t(`${call.warning}Title`)}</strong>
+            {t(call.warning)}
+          </div>
+        </InlineAlert>
+      )}
       <p className="m-0 text-sm text-muted">{t("text")}</p>
       <dl
         className="m-0 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]"

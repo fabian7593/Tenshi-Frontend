@@ -361,6 +361,8 @@ export function createMockBackend(options: MockOptions) {
       ...intents.context(session.user.email),
       ui: session.user.ui,
       modules: withoutHidden([
+        // The routes of `/me/preferences` are always here: without this name the web keeps the theme in the browser only
+        "preferences",
         ...session.user.modules.filter(
           (name) => (name !== "billing" || plans.isOn()) && (name !== "credits" || credits.isOn()),
         ),
@@ -829,6 +831,8 @@ export function createMockBackend(options: MockOptions) {
       return reply(oauth.start(oauthStart[1] ?? "", url.searchParams.get("client_state"), origin));
     const refused = intents.guardRegister(call);
     if (refused !== null) return reply(refused);
+    if (call.path === "/app/capabilities" && features.some((feature) => feature.silent?.()))
+      return reply({ status: 503, body: null });
     const publicReply =
       platform.publicRoute(call) ??
       companies.publicRoute(call) ??
@@ -844,6 +848,8 @@ export function createMockBackend(options: MockOptions) {
         intents.required().length > 0
       )
         caps.data.required_consents = intents.required();
+      if (call.path === "/app/capabilities" && caps?.data !== undefined)
+        caps.data.leads = features.some((feature) => feature.modules().includes("leads"));
       return reply(publicReply);
     }
     if (method === "POST" && path === "/auth/oauth/exchange") {

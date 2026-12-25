@@ -75,7 +75,8 @@ async function keepPreferences(session: SessionData, context: SessionContext): P
     session.locale = locale;
     await writeLocaleCookie(locale);
   }
-  await writeThemeCookie(context.theme);
+  // Without the module the backend knows no theme: the one of this browser stays
+  if (hasModule(context, "preferences")) await writeThemeCookie(context.theme);
 }
 
 /**

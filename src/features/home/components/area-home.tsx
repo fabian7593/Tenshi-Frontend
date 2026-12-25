@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Button, Card, ErrorState, PageHeader } from "@/components/ui";
 import { runsPlatform, shownRole, type SessionContext } from "@/lib/session";
 import type { SessionData } from "@/lib/session/payload";
-import { cardKey, homeCards, type HomeArea } from "../cards";
+import { homeCards, sentenceKeys, type HomeArea } from "../cards";
 import { FIRST_STEPS, firstStepOf, type FirstStep } from "../first-step";
 import { HomeCards } from "./home-cards";
 
@@ -91,12 +91,12 @@ export async function AreaHome({
     whereLine(context),
   ]);
   const cards = homeCards(area, context).map((entry) => {
-    const key = `home.cards.${cardKey(entry.id)}`;
+    const key = sentenceKeys(entry).find((name) => t.has(name));
     return {
       href: entry.href,
       icon: entry.icon,
       title: t(entry.labelKey),
-      body: t.has(key) ? t(key) : null,
+      body: key === undefined ? null : t(key),
     };
   });
   const notices = {

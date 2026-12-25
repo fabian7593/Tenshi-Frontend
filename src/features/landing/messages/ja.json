@@ -1,0 +1,37 @@
+{
+  "landing": {
+    "nav": {
+      "benefits": "特長",
+      "steps": "使い方",
+      "example": "例",
+      "audience": "対象",
+      "plans": "料金",
+      "security": "セキュリティ",
+      "questions": "よくある質問"
+    },
+    "menu": "メニュー",
+    "skip": "本文へ移動",
+    "action": {
+      "demo": "デモを依頼する",
+      "waitlist": "先行登録する",
+      "register": "アカウント作成",
+      "signIn": "ログイン"
+    },
+    "example": "例",
+    "windowPicture": "{name} の画面の例、{title}：{rows}。",
+    "accessPicture": "{name} で誰が何をできるかの例。{rows}。",
+    "levels": {
+      "full": "変更できる",
+      "view": "見られる",
+      "none": "権限なし"
+    },
+    "source": "ソース",
+    "answer": "{name} の回答",
+    "footer": {
+      "prices": "料金",
+      "terms": "利用規約",
+      "privacy": "プライバシー",
+      "languages": "言語"
+    }
+  }
+}

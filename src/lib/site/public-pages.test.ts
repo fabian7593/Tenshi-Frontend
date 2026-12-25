@@ -6,7 +6,11 @@ describe("what a search engine may show", () => {
     const pages = readdirSync("src", { recursive: true, encoding: "utf8" })
       .map((file) => file.replaceAll("\\", "/"))
       .filter((file) => /\.tsx$/.test(file) && !file.endsWith(".test.tsx"))
-      .filter((file) => /publicPage\(|legalMetadata\("/.test(readFileSync(`src/${file}`, "utf8")))
+      .filter((file) =>
+        /publicPage\(|legalMetadata\("|landingPageMetadata\(/.test(
+          readFileSync(`src/${file}`, "utf8"),
+        ),
+      )
       .sort();
     expect(pages).toEqual([
       "app/(public)/register/page.tsx",
@@ -14,6 +18,8 @@ describe("what a search engine may show", () => {
       "app/(site)/pricing/page.tsx",
       "app/(site)/privacy/page.tsx",
       "app/(site)/terms/page.tsx",
+      // The landing, when the project has one with its own words (its samples are never listed)
+      "app/page.tsx",
       // The title and the description of the two legal pages
       "features/legal/pages.tsx",
     ]);

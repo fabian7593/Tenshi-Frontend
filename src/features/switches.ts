@@ -57,6 +57,8 @@ export const MODULE_SCREENS: Readonly<Record<string, ModuleScreens>> = {
   document: { none: "Receipts and other PDFs open from the pages that make them" },
   email: { screens: ["platform.email"] },
   embeddings: { screens: ["platform.ai-search"] },
+  // And the forms of the landing (`LANDING` of the configuration)
+  leads: { screens: ["platform.leads"] },
   mcp: { screens: ["account.connect-ai", "org.connect-ai", "platform.mcp"] },
   notification: { screens: ["platform.notification"] },
   // And the buttons of the sign-in page
@@ -71,7 +73,7 @@ export const MODULE_SCREENS: Readonly<Record<string, ModuleScreens>> = {
   reports: { screens: ["app.reports"] },
   schedules: { screens: ["app.schedules"] },
   semantic: { none: "Works inside the AI, nothing to show" },
-  udc: { none: "The lists of options forms use" },
+  udc: { screens: ["platform.lists"] },
   uploads: { screens: ["platform.files"] },
   vector: { none: "Storage of the search by meaning, nothing to show" },
   webhooks: { screens: ["org.webhooks", "platform.webhooks", "account.webhooks"] },

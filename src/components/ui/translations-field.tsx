@@ -28,6 +28,8 @@ export interface TranslationsFieldProps {
   original: TranslatedTexts;
   /** What can be translated: a pack of credits has only a name. */
   fields?: readonly TranslatedField[];
+  /** The longest name there can be, when it is not the usual one. */
+  nameMax?: number;
   /** The title and the line under it; off where the section around it already says them. */
   heading?: boolean;
 }
@@ -43,6 +45,7 @@ export function TranslationsField({
   onChange,
   original,
   fields = ["name", "description"],
+  nameMax = TRANSLATED_NAME_MAX,
   heading = true,
 }: TranslationsFieldProps) {
   const t = useTranslations("ui.translations");
@@ -65,7 +68,7 @@ export function TranslationsField({
             name: `${key}-${language}`,
             autoComplete: "off",
             value: texts[key],
-            maxLength: key === "name" ? TRANSLATED_NAME_MAX : TRANSLATED_DESCRIPTION_MAX,
+            maxLength: key === "name" ? nameMax : TRANSLATED_DESCRIPTION_MAX,
             onChange: (event: { target: { value: string } }) => {
               onChange({ ...value, [language]: { ...texts, [key]: event.target.value } });
             },

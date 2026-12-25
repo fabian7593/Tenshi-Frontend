@@ -74,3 +74,14 @@ export function homeCards(
 
 /** The key of the sentence of a card: next-intl reads a dot as a level. */
 export const cardKey = (id: string): string => id.replaceAll(".", "-");
+
+/**
+ * Where the sentence of a card is, the best place first: its own one, and then the description of the screen, which is the
+ * one that a screen of your project has.
+ */
+export const sentenceKeys = (entry: Pick<NavEntry, "id" | "labelKey">): string[] => [
+  `home.cards.${cardKey(entry.id)}`,
+  ...(entry.labelKey.endsWith(".nav.title")
+    ? [entry.labelKey.replace(/\.nav\.title$/, ".description")]
+    : []),
+];

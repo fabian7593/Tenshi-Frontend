@@ -1,0 +1,37 @@
+{
+  "landing": {
+    "nav": {
+      "benefits": "Beneficios",
+      "steps": "Cómo funciona",
+      "example": "Ejemplo",
+      "audience": "Para quién",
+      "plans": "Precios",
+      "security": "Seguridad",
+      "questions": "Preguntas"
+    },
+    "menu": "Menú",
+    "skip": "Saltar al contenido",
+    "action": {
+      "demo": "Pide una demo",
+      "waitlist": "Únete a la lista",
+      "register": "Crea tu cuenta",
+      "signIn": "Iniciar sesión"
+    },
+    "example": "Ejemplo",
+    "windowPicture": "Ejemplo de una pantalla de {name}, {title}: {rows}.",
+    "accessPicture": "Ejemplo de quién puede hacer qué en {name}. {rows}.",
+    "levels": {
+      "full": "Puede cambiar",
+      "view": "Puede ver",
+      "none": "Sin acceso"
+    },
+    "source": "Fuente",
+    "answer": "Respuesta de {name}",
+    "footer": {
+      "prices": "Precios",
+      "terms": "Términos",
+      "privacy": "Privacidad",
+      "languages": "Idiomas"
+    }
+  }
+}

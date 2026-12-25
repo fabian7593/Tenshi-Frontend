@@ -90,6 +90,7 @@ describe("a tool the app gave no words to", () => {
             { name: "email", value: "ana@example.com" },
             { name: "order_ref", value: "A-100" },
           ],
+          warning: null,
         }}
         pending={false}
         act={vi.fn()}

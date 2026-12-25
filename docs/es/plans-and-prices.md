@@ -29,7 +29,7 @@ funciones, y la prueba gratis.
   Cuando pagar varios meses cuesta menos que pagar mes a mes, una línea junto al selector lo dice: «Ahorra hasta un 20% pagando varios
   meses» (mira [los descuentos](#descuentos-por-pagar-varios-meses)).
 
-- **La tarjeta que destaca («Más elegido»).** El backend no tiene esa marca, así que la web sigue la disposición habitual
+- **La tarjeta que destaca («Recomendado»).** El backend no tiene esa marca, así que la web sigue la disposición habitual
   de una página de precios: con tres planes, el del medio; con dos, el que no es el plan con el que todos empiezan; en
   otro caso, ninguna. ¿Estándar de la industria? Sí, destacar un nivel es como casi todas las páginas de precios guían
   la elección.

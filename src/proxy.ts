@@ -7,6 +7,7 @@ import { createRenewer } from "@/lib/session/renew";
 import { offeredProviders } from "@/features/billing/server";
 import { siteOfRequest } from "@/features/site/server";
 import { embedPolicyOf } from "@/features/customer-chat/proxy";
+import { frontendConfig } from "../tenshi-web.config";
 
 const renewer = createRenewer({ refresh: refreshTokens });
 
@@ -20,6 +21,7 @@ export async function proxy(request: NextRequest) {
     providers: offeredProviders,
     site: siteOfRequest,
     embed: embedPolicyOf,
+    landing: frontendConfig.LANDING.ENABLED,
   });
 }
 

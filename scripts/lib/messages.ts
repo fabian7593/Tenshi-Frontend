@@ -17,10 +17,31 @@ export function flatten(tree: MessageTree, prefix = ""): Map<string, string> {
 /** Names of the ICU arguments of a message: "Hello {name}, {count, plural, ...}" -> ["count", "name"]. */
 export function placeholders(text: string): string[] {
   const names = new Set<string>();
-  for (const match of text.matchAll(/\{\s*([A-Za-z0-9_]+)\s*[,}]/g)) {
-    if (match[1] !== undefined) names.add(match[1]);
-  }
+  // The text of an option of a plural or a select is a message too: "one {person}" has no argument called "person"
+  const read = (message: string): void => {
+    for (const block of blocks(message)) {
+      const [, name, kind, options = ""] =
+        /^\s*([A-Za-z0-9_]+)\s*(?:,\s*(\w+)\s*(?:,([\s\S]*))?)?$/.exec(block) ?? [];
+      if (name === undefined) continue;
+      names.add(name);
+      if (kind === "plural" || kind === "select" || kind === "selectordinal")
+        for (const option of blocks(options)) read(option);
+    }
+  };
+  read(text);
   return [...names].sort();
+}
+
+/** What is inside each pair of braces of the first level: "a {b} {c, plural, one {d}}" -> ["b", "c, plural, one {d}"]. */
+function blocks(text: string): string[] {
+  const found: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "{" && depth++ === 0) start = i + 1;
+    else if (text[i] === "}" && depth > 0 && --depth === 0) found.push(text.slice(start, i));
+  }
+  return found;
 }
 
 /** Names of the tags of a message: "Read the <terms>terms</terms>" -> ["terms"]. */

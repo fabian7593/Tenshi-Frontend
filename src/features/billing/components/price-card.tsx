@@ -25,6 +25,7 @@ export function PriceCard({
   featured,
   trial,
   seats = null,
+  heading: Heading = "h2",
   action,
 }: {
   plan: PlanView;
@@ -33,6 +34,8 @@ export function PriceCard({
   trial: TrialNote;
   /** Only for a price per person: how many people, and what they cost together. */
   seats?: ReactNode;
+  /** `h3` where the cards are a section of a longer page (the landing). */
+  heading?: "h2" | "h3";
   /** The button (or link) at the bottom. */
   action: ReactNode;
 }) {
@@ -60,15 +63,15 @@ export function PriceCard({
         featured ? "border-accent shadow-glow" : "border-border",
       )}
     >
-      <div className="flex min-h-6 flex-wrap items-center gap-2">
+      <div className="flex min-h-6 flex-wrap items-center gap-2 @max-2xl:empty:hidden">
         {featured ? <Badge tone="accent">{t("featured")}</Badge> : null}
         {plan.isDefault ? <Badge>{t("everyone")}</Badge> : null}
       </div>
       <div className="flex flex-col gap-1.5">
-        <h2 id={`plan-${plan.code}`} className="font-display text-xl font-semibold">
+        <Heading id={`plan-${plan.code}`} className="font-display text-xl font-semibold">
           {plan.name}
-        </h2>
-        <p className="min-h-10 text-sm text-muted">{plan.description ?? ""}</p>
+        </Heading>
+        <p className="min-h-10 text-sm text-muted @max-2xl:min-h-0">{plan.description ?? ""}</p>
       </div>
       <div className="flex flex-col gap-1">
         <p className="m-0 flex flex-wrap items-baseline gap-x-1.5">
@@ -87,7 +90,10 @@ export function PriceCard({
             })}
           </p>
         )}
-        <p className="m-0 min-h-10 text-[13px] text-muted" data-testid="price-trial">
+        <p
+          className="m-0 min-h-10 text-[13px] text-muted @max-2xl:min-h-0"
+          data-testid="price-trial"
+        >
           {trial.kind === "noCard" ? t("trial.noCard", { days: trial.days }) : null}
           {trial.kind === "card"
             ? t("trial.card", {
@@ -107,7 +113,12 @@ export function PriceCard({
                 ? t(`limitOf.${limit.metric}`, { amount: format.number(limit.limit) })
                 : t(`limit.${limit.period}`, {
                     amount: format.number(limit.limit),
-                    name: metricName(limit.metric, limit.period, plan.names?.limits[limit.metric]),
+                    name: metricName(
+                      limit.metric,
+                      limit.period,
+                      plan.names?.limits[limit.metric],
+                      limit.limit,
+                    ),
                   })}
             </span>
           </li>

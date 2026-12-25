@@ -155,9 +155,9 @@ export function priceFor(plan: Pick<PlanView, "prices">, way: string | null): Pr
 }
 
 /**
- * The card that stands out ("Most chosen"). The backend has no such flag, so the rule is the usual layout of a price
- * page: with three plans the one in the middle; with two the one that is not the plan everybody starts with; otherwise
- * none. Returns the code of the plan, or `null`.
+ * The card that stands out ("Recommended": a new SaaS has no "most chosen" to tell). The backend has no such flag, so
+ * the rule is the usual layout of a price page: with three plans the one in the middle; with two the one that is not the
+ * plan everybody starts with; otherwise none. Returns the code of the plan, or `null`.
  */
 export function featuredCode(plans: readonly PlanView[]): string | null {
   if (plans.length === 3) return plans[1]?.code ?? null;

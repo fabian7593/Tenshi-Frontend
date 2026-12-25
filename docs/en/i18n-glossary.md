@@ -86,6 +86,7 @@ they are never translated by Tenshi.
 | Overage (paid at the end of the month) | Extra a fin de mes        | Excedente no fim do mês    | 月末超额       | 月末の超過分                  |
 | Instructions (for the AI)              | Instrucciones             | Instruções                 | 指示           | 指示                          |
 | Ready (a source)                       | Lista                     | Pronto                     | 就绪           | 準備完了                      |
+| List of options                        | Lista de opciones         | Lista de opções            | 选项列表       | 選択肢リスト                  |
 
 **Names of the languages** (always in their own language, in any picker): English, Español, Português (Brasil), 简体中文, 日本語.
 

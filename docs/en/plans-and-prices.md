@@ -28,7 +28,7 @@ name, description, the final price in US dollars, how often it renews, limits, c
   old one. When paying several months costs less than paying month by month, a line beside the selector says it: «Save up to 20% paying
   several months» (see [the discounts](#discounts-for-paying-several-months)).
 
-- **The card that stands out ("Most chosen").** The backend has no such flag, so the web follows the usual layout of a
+- **The card that stands out ("Recommended").** The backend has no such flag, so the web follows the usual layout of a
   price page: with three plans, the one in the middle; with two, the one that is not the plan everybody starts with;
   otherwise none. Industry standard: yes, highlighting one tier is how most price pages guide the choice.
 - **The free trial.** Its text follows the setting `billing.trial_payment_method` of the whole app:

@@ -1,0 +1,64 @@
+{
+  "lists": {
+    "nav": {
+      "title": "Lists"
+    },
+    "title": "Lists of options",
+    "description": "The options people choose from in the forms of your app, such as kinds or categories. You decide which ones there are, and forms offer them at once.",
+    "count": "{count, plural, =0 {No options yet} one {# option} other {# options}}",
+    "unused": "No form uses it",
+    "empty": {
+      "title": "There are no lists",
+      "body": "A list appears here when a form of your app lets people choose from it."
+    },
+    "options": {
+      "description": "What people can choose in the forms that use this list.",
+      "unused": "No form uses this list right now, so nobody sees its options. You can still change them.",
+      "label": "Options of the list",
+      "orderHint": "People see the options in this order. Use the arrows to move them.",
+      "orderNote": "People see the options in this order.",
+      "add": "Add option",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "cancel": "Cancel",
+      "moved": "{name} is now number {place} of {total}.",
+      "orderFailed": "The order was not saved",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "Forms stop offering this option. What already has it keeps it and still shows its name. If you add it again with the same name, it comes back.",
+      "removed": "{name} was removed",
+      "empty": {
+        "title": "This list has no options yet",
+        "body": "Until you add one, the forms that use this list have nothing to offer."
+      }
+    },
+    "form": {
+      "addTitle": "Add an option",
+      "editTitle": "Edit option",
+      "editBody": "What already has this option shows the new name too.",
+      "name": "Name",
+      "description": "Description",
+      "add": "Add",
+      "save": "Save",
+      "cancel": "Cancel",
+      "added": "The option was added",
+      "saved": "The option was saved",
+      "taken": "This list already has an option with that name."
+    },
+    "help": {
+      "label": "About {field}",
+      "example": "Example",
+      "name": {
+        "text": "What people read when they choose. Keep it short and different from the other options.",
+        "example": "Dog"
+      },
+      "description": {
+        "text": "A note for you and for whoever runs the platform. People who fill in the forms do not see it. You can leave it empty.",
+        "example": "Includes puppies"
+      }
+    }
+  }
+}

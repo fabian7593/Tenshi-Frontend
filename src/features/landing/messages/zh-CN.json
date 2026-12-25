@@ -1,0 +1,37 @@
+{
+  "landing": {
+    "nav": {
+      "benefits": "优点",
+      "steps": "使用方式",
+      "example": "示例",
+      "audience": "适合谁",
+      "plans": "价格",
+      "security": "安全",
+      "questions": "常见问题"
+    },
+    "menu": "菜单",
+    "skip": "跳到内容",
+    "action": {
+      "demo": "预约演示",
+      "waitlist": "加入名单",
+      "register": "注册账户",
+      "signIn": "登录"
+    },
+    "example": "示例",
+    "windowPicture": "{name} 的界面示例，{title}：{rows}。",
+    "accessPicture": "{name} 中谁可以做什么的示例。{rows}。",
+    "levels": {
+      "full": "可修改",
+      "view": "可查看",
+      "none": "无权限"
+    },
+    "source": "来源",
+    "answer": "{name} 的回答",
+    "footer": {
+      "prices": "价格",
+      "terms": "条款",
+      "privacy": "隐私",
+      "languages": "语言"
+    }
+  }
+}

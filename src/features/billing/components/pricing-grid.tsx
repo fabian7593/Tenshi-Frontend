@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, WholePageLink } from "@/components/ui";
 import type { TrialPaymentMethod } from "@/lib/capabilities";
 import { intentQuery } from "@/lib/session/plan-intent";
 import {
@@ -21,6 +21,18 @@ import { PlanGrid } from "./plan-grid";
 import { PriceCard } from "./price-card";
 import { SeatPicker } from "./seat-picker";
 
+/** What the cards need, read on the server (`public-pricing.ts`). */
+export interface PricingData {
+  plans: readonly PlanView[];
+  trialMode: TrialPaymentMethod;
+  /** When the page was drawn (ISO), so the day of the first charge is counted from it. */
+  now: string;
+  /** The visitor can have the free days: anybody without a session, and a customer who has not used them. */
+  offersTrial: boolean;
+  /** Where the button of a card goes: the sign-up with the plan chosen, the sign-in, or the screen of the plans. */
+  destination: "register" | "sign-in" | "plans";
+}
+
 /**
  * The cards of the price page with the selector of the way of paying (only when some plan has two or more). The chosen way
  * and the number of people of a price per person live in the browser (and travel in the address of the button); the plans,
@@ -32,16 +44,15 @@ export function PricingGrid({
   now,
   offersTrial,
   destination,
-}: {
-  plans: readonly PlanView[];
-  trialMode: TrialPaymentMethod;
-  /** When the page was drawn (ISO), so the day of the first charge is counted from it. */
-  now: string;
-  /** The visitor can have the free days: anybody without a session, and a customer who has not used them. */
-  offersTrial: boolean;
-  /** Where the button of a card goes: the sign-up with the plan chosen, the sign-in, or the screen of the plans. */
-  destination: "register" | "sign-in" | "plans";
+  onLanding = false,
+}: PricingData & {
+  /**
+   * The cards are a section of the landing: their names are one level lower, and their buttons load the next page whole
+   * (the landing carries only its own texts, specs/150-landing.md, section 4.2).
+   */
+  onLanding?: boolean;
 }) {
+  const ToPlan = onLanding ? WholePageLink : Link;
   const t = useTranslations("billing.pricing");
   const ways = waysOf(plans);
   const [way, chooseWay] = useState(ways[0]?.key ?? null);
@@ -60,7 +71,13 @@ export function PricingGrid({
 
   return (
     <div className="flex flex-col gap-8">
-      <PayWaySwitch ways={ways} value={way} onChange={chooseWay} saving={saving} />
+      <PayWaySwitch
+        ways={ways}
+        value={way}
+        onChange={chooseWay}
+        saving={saving}
+        align={onLanding ? "start" : "center"}
+      />
       <PlanGrid count={plans.length}>
         {plans.map((plan) => {
           const price = priceFor(plan, way);
@@ -82,6 +99,7 @@ export function PricingGrid({
               key={plan.code}
               plan={plan}
               price={price}
+              heading={onLanding ? "h3" : "h2"}
               featured={plan.code === featured}
               trial={trial}
               seats={
@@ -96,7 +114,7 @@ export function PricingGrid({
                   size="lg"
                   className="w-full"
                 >
-                  <Link href={href}>{label}</Link>
+                  <ToPlan href={href}>{label}</ToPlan>
                 </Button>
               }
             />

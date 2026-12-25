@@ -164,8 +164,21 @@ describe("checkoutAction", () => {
     expect((await checkoutAction(input())).lost).toBe(true);
     mocks.subscribe.mockResolvedValueOnce(http(503));
     expect((await checkoutAction(input())).lost).toBe(true);
+    mocks.subscribe.mockResolvedValueOnce(http(502, "provider_unavailable"));
+    expect((await checkoutAction(input())).lost).toBe(true);
     mocks.subscribe.mockResolvedValueOnce(http(400, "invalid_plan"));
     expect((await checkoutAction(input())).lost).toBeUndefined();
+  });
+
+  it("says that nothing was charged when the provider refused it or has no keys yet", async () => {
+    mocks.subscribe.mockResolvedValueOnce(http(502, "provider_refused"));
+    expect(await checkoutAction(input())).toEqual({
+      view: { kind: "refused", reason: "provider_refused" },
+    });
+    mocks.subscribe.mockResolvedValueOnce(http(503, "provider_not_configured"));
+    expect(await checkoutAction(input())).toEqual({
+      view: { kind: "refused", reason: "provider_not_configured" },
+    });
   });
 
   it("refuses before asking the backend: no right to pay, a token for a real provider, a bad key", async () => {

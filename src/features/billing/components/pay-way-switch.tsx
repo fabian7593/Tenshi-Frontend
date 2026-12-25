@@ -16,6 +16,7 @@ export function PayWaySwitch({
   value,
   onChange,
   saving,
+  align = "center",
 }: {
   /** The options (`waysOf`); with none there is nothing to draw. */
   ways: readonly PayWay[];
@@ -23,6 +24,8 @@ export function PayWaySwitch({
   onChange: (key: string) => void;
   /** "Save up to N %", when some plan saves by paying several months at once. */
   saving: number | null;
+  /** Under a title that starts at the left, it starts there too. */
+  align?: "center" | "start";
 }) {
   const t = useTranslations("billing.pricing");
   if (ways.length === 0) return null;
@@ -35,7 +38,13 @@ export function PayWaySwitch({
   };
   const options = ways.map((way) => ({ value: way.key, label: nameOf(way) }));
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3" data-testid="pay-ways">
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-3",
+        align === "center" ? "justify-center" : "justify-start",
+      )}
+      data-testid="pay-ways"
+    >
       {options.length > MOST_BUTTONS ? (
         <Select
           label={t("way.label")}

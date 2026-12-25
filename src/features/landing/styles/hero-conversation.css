@@ -1,0 +1,155 @@
+/* Opening `conversation`: a question, its answer and the page it came from. */
+.lp-hero-conversation {
+  padding-block: clamp(1.75rem, 4.5vw, 3.75rem) var(--lp-gap);
+}
+.lp-conversation-head {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(2.25rem, 5vw, 3.75rem);
+}
+.lp-conversation-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+@media (min-width: 64rem) {
+  .lp-conversation-head {
+    --lp-room: calc((100cqi - 5rem) * 0.6);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: 5rem;
+  }
+}
+.lp-desk {
+  position: relative;
+  border-radius: 1.75rem;
+  background: var(--surface-2);
+  padding: clamp(1.1rem, 3.4vw, 3rem);
+}
+.lp-tag {
+  display: inline-block;
+  background: var(--surface);
+}
+.lp-desk-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+.lp-talk {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.lp-question {
+  max-width: 92%;
+  align-self: flex-end;
+  border-radius: 1.6rem 1.6rem 0.35rem;
+  background: var(--accent);
+  padding: 1.1rem 1.5rem;
+  color: var(--accent-contrast);
+  font-size: clamp(1.3rem, 1rem + 1.6vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.lp-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.lp-answer-who {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.lp-answer-text {
+  max-width: 34rem;
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.5;
+}
+.lp-cite {
+  display: inline-grid;
+  min-width: 1.5em;
+  height: 1.5em;
+  place-items: center;
+  border-radius: 0.4em;
+  background: var(--accent);
+  padding-inline: 0.35em;
+  color: var(--accent-contrast);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.lp-answer-text .lp-cite {
+  margin-inline-start: 0.45em;
+  vertical-align: 0.2em;
+}
+.lp-source {
+  align-self: start;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.lp-source figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lp-source figcaption svg {
+  flex: none;
+  color: var(--text-muted);
+}
+.lp-source figcaption small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.lp-source figcaption .lp-cite {
+  margin-inline-start: auto;
+}
+.lp-source blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.35rem 2rem;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.lp-source mark {
+  background: linear-gradient(var(--lp-lit), var(--lp-lit)) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.2em 0.3em;
+  margin-inline: -0.3em;
+  color: var(--text);
+  font-weight: 500;
+}
+.lp {
+  --lp-lit: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+@media (min-width: 64rem) {
+  .lp-desk-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+  }
+  .lp-talk {
+    padding-bottom: 1rem;
+  }
+  /* The document lies on the desk, not in a column */
+  .lp-source {
+    align-self: end;
+    transform: rotate(1.2deg);
+  }
+}

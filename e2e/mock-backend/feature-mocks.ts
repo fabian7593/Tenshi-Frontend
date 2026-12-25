@@ -9,7 +9,9 @@ import { createImportsMock } from "./imports";
 import { createJobsMock } from "./jobs";
 import { createEmailMock } from "./email";
 import { createSystemMock } from "./system";
+import { createListsMock } from "./lists";
 import { createMcpMock } from "./mcp";
+import { createLeadsMock } from "./leads";
 
 /**
  * Phase 4 (spec 130): each feature of the phase keeps its part of the mock backend in its own file and plugs in here,
@@ -46,6 +48,8 @@ export interface FeatureMock {
   reset: () => void;
   /** The modules this feature adds to `/me/context` now. */
   modules: () => string[];
+  /** `GET /app/capabilities` fails: the backend does not say what it offers at this moment. */
+  silent?: () => boolean;
   /** Modules a test turned off: `/me/context` leaves them out, whoever added them (the test of the switches). */
   hides?: () => string[];
   /** The permissions this feature adds to the person in `/me/context`. */
@@ -71,7 +75,9 @@ export function createFeatureMocks(): FeatureMock[] {
     createJobsMock(),
     createEmailMock(),
     createSystemMock(),
+    createListsMock(),
     createMcpMock(),
+    createLeadsMock(),
   ];
 }
 

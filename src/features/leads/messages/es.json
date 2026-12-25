@@ -1,0 +1,107 @@
+{
+  "leads": {
+    "nav": {
+      "title": "Contactos"
+    },
+    "title": "Contactos",
+    "description": "Quién escribió desde tu página pública, lo más nuevo primero.",
+    "search": "Busca por nombre, correo o empresa",
+    "failed": "No se pudo hacer. Prueba de nuevo en un momento.",
+    "saved": "Guardado",
+    "deleted": "Contacto eliminado",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "notes": "Notas",
+    "language": "Idioma",
+    "columns": {
+      "who": "Quién",
+      "company": "Empresa",
+      "kind": "Pidió",
+      "status": "Estado",
+      "when": "Cuándo"
+    },
+    "kinds": {
+      "demo": "Una demo",
+      "waitlist": "La lista de espera"
+    },
+    "statuses": {
+      "new": "Nuevo",
+      "contacted": "Contactado",
+      "won": "Ganado",
+      "lost": "Perdido"
+    },
+    "actions": {
+      "open": "Abrir",
+      "write": "Escribir un correo",
+      "delete": "Eliminar"
+    },
+    "empty": {
+      "title": "Todavía no ha escrito nadie",
+      "body": "Cuando alguien pida una demo o entre en la lista de espera, lo verás aquí."
+    },
+    "delete": {
+      "title": "¿Eliminar a {name}?",
+      "body": "Su correo y todo lo que escribió se eliminan para siempre. No se puede deshacer."
+    },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "status": {
+        "text": "Hasta dónde llegaste con esta persona. Solo lo ve tu equipo."
+      },
+      "notes": {
+        "text": "De qué hablaron y qué sigue. Solo lo ve tu equipo.",
+        "example": "Demo el jueves a las 10. Quiere ver las facturas."
+      }
+    },
+    "form": {
+      "labels": {
+        "email": "Tu correo",
+        "name": "Tu nombre",
+        "company": "Empresa",
+        "message": "¿Qué te gustaría ver?"
+      },
+      "help": {
+        "label": "Más sobre {field}",
+        "example": "Ejemplo",
+        "email": {
+          "text": "Donde te respondemos. Nadie más lo ve."
+        },
+        "name": {
+          "text": "Para saber cómo llamarte."
+        },
+        "company": {
+          "text": "Opcional. Dónde trabajas."
+        },
+        "message": {
+          "text": "Opcional. Qué haces hoy y qué quieres resolver.",
+          "example": "Somos seis personas y planeamos la semana en una pizarra."
+        }
+      },
+      "fields": {
+        "required": "Escríbelo para continuar.",
+        "invalidEmail": "Ese correo no está completo. Revísalo, por favor.",
+        "tooLong": "Es demasiado largo. Escribe algo más corto."
+      },
+      "errors": {
+        "tooManyRequests": "Hubo demasiados intentos. Espera un minuto y prueba de nuevo.",
+        "unavailable": "No se pudo enviar. Prueba de nuevo en un momento.",
+        "refused": "No se pudo enviar. Revisa lo que escribiste y prueba de nuevo."
+      },
+      "purpose": {
+        "demo": "Usamos tu correo solo para responderte. <privacy>Cómo tratamos tus datos</privacy>",
+        "waitlist": "Usamos tu correo solo para avisarte cuando abramos. <privacy>Cómo tratamos tus datos</privacy>"
+      },
+      "done": {
+        "demo": {
+          "title": "Listo. Gracias.",
+          "body": "Te escribiremos a {email}."
+        },
+        "waitlist": {
+          "title": "Ya estás en la lista.",
+          "body": "Le escribiremos a {email} el día que abramos."
+        }
+      }
+    }
+  }
+}

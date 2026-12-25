@@ -77,6 +77,8 @@
       "payment_not_manual": "Only payments by transfer are approved or rejected by hand.",
       "refund_not_open": "That refund is already closed. Reload the page.",
       "provider_error": "The payment provider did not answer. Nothing was changed; try again in a moment.",
+      "provider_refused": "The payment provider did not accept it and nothing was charged. Try another way of paying, or try again later.",
+      "provider_not_configured": "This way of paying is not ready yet. Nothing was charged: choose another one.",
       "coupon_code_taken": "A coupon with that code already exists. Use another code.",
       "coupon_already_archived": "That coupon is already archived.",
       "coupon_in_use": "That coupon was already used, so it cannot be deleted. Archive it instead.",
@@ -233,6 +235,13 @@
       "nothing": "There is nothing to choose yet.",
       "noMatch": "Nothing matches your search.",
       "failed": "The list could not be loaded. Try again in a moment."
+    },
+    "list": {
+      "choose": "Choose one",
+      "none": "None",
+      "unknown": "Name not available",
+      "empty": "This list has no options yet. The person who runs the platform adds them.",
+      "unavailable": "The options cannot be shown right now. Try again in a moment; if it goes on, tell the person who runs the platform."
     },
     "pagination": {
       "label": "Pagination",
@@ -506,6 +515,7 @@
       "platform-ai": "Which AI models answer, and how well they do.",
       "platform-email": "Whether your emails go out, and news for your people.",
       "platform-audit": "Who did what, and when.",
+      "platform-leads": "Who asked for a demo or joined the waiting list.",
       "platform-logs": "What happened in the server: errors and refusals.",
       "platform-jobs": "The tasks that run behind the app, and the ones that failed.",
       "platform-roles": "What each kind of person can do.",
@@ -516,6 +526,7 @@
       "platform-files": "How much space the files use, and who uses the most.",
       "platform-cache": "The data kept at hand so that pages load faster.",
       "platform-flags": "Which functions are on, and for whom.",
+      "platform-lists": "The options your forms offer, such as kinds or categories.",
       "platform-modules": "The parts of the app and whether they are on.",
       "platform-webhooks": "Tell other tools by themselves when something happens.",
       "platform-mcp": "Tools of other systems that the AI may use."

@@ -31,6 +31,15 @@ export interface FeatureTarget {
   tag?: string;
 }
 
+/**
+ * The list of the platform a field takes its options from (`x-list`: "PET_KIND"), or null. A name that is not one is left out:
+ * the field stays a text.
+ */
+export function listOf(prop: SchemaProp | undefined): string | null {
+  const type = prop?.["x-list"];
+  return type !== undefined && /^[\w.-]{1,100}$/.test(type) ? type : null;
+}
+
 interface Table {
   name: string;
   tag: string;
@@ -45,6 +54,21 @@ function tablesOf(doc: OpenApiDoc): Table[] {
     const row = rowSchemaOf(item.get);
     return [{ name: row !== null && plain(row) === plain(table) ? kebab(row) : kebab(table), tag }];
   });
+}
+
+/**
+ * Where the screen of a table goes when nobody said it. The rows of a company or of a person (`x-rows` of the contract) are the
+ * daily work of who uses the product: the work area. The rest belongs to whoever runs the SaaS: the platform.
+ */
+export function areaOf(doc: OpenApiDoc, target: FeatureTarget): "app" | "platform" {
+  const lists = Object.entries(doc.paths).filter(([path]) => /^\/[^/]+\/get_all$/.test(path));
+  const list =
+    lists.find(([path]) => plain(tableOfPath(path)) === plain(target.module)) ??
+    lists.find(([, item]) => item.get?.tags?.[0] === (target.tag ?? target.module));
+  const row = rowSchemaOf(list?.[1].get);
+  return row !== null && doc.components?.schemas?.[row]?.["x-rows"] !== undefined
+    ? "app"
+    : "platform";
 }
 
 export interface FoundTargets {

@@ -1,0 +1,64 @@
+{
+  "lists": {
+    "nav": {
+      "title": "列表"
+    },
+    "title": "选项列表",
+    "description": "用户在应用表单中可以选择的选项，例如种类或分类。有哪些选项由你决定，表单会立即更新。",
+    "count": "{count, plural, =0 {暂无选项} other {# 个选项}}",
+    "unused": "没有表单使用",
+    "empty": {
+      "title": "没有列表",
+      "body": "当应用的某个表单可以从列表中选择时，该列表会显示在这里。"
+    },
+    "options": {
+      "description": "使用此列表的表单中可以选择的内容。",
+      "unused": "目前没有表单使用此列表，因此没有人会看到这些选项。你仍然可以修改它们。",
+      "label": "列表中的选项",
+      "orderHint": "选项按此顺序显示。使用箭头可以移动它们。",
+      "orderNote": "选项按此顺序显示。",
+      "add": "添加选项",
+      "up": "上移{name}",
+      "down": "下移{name}",
+      "edit": "编辑",
+      "editNamed": "编辑{name}",
+      "remove": "移除",
+      "removeNamed": "移除{name}",
+      "cancel": "取消",
+      "moved": "{name}现在是第 {place} 个，共 {total} 个。",
+      "orderFailed": "顺序未保存",
+      "removeTitle": "要移除{name}吗？",
+      "removeBody": "表单将不再提供此选项。已经使用它的数据会保留它，并继续显示它的名称。如果以相同名称再次添加，它就会恢复。",
+      "removed": "已移除{name}",
+      "empty": {
+        "title": "此列表还没有选项",
+        "body": "在你添加选项之前，使用此列表的表单没有可选内容。"
+      }
+    },
+    "form": {
+      "addTitle": "添加选项",
+      "editTitle": "编辑选项",
+      "editBody": "已经使用此选项的数据也会显示新名称。",
+      "name": "名称",
+      "description": "说明",
+      "add": "添加",
+      "save": "保存",
+      "cancel": "取消",
+      "added": "选项已添加",
+      "saved": "选项已保存",
+      "taken": "此列表中已有同名选项。"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "name": {
+        "text": "用户选择时看到的名称。请保持简短，并与其他选项区分开。",
+        "example": "狗"
+      },
+      "description": {
+        "text": "给你和平台管理人员看的备注。填写表单的人看不到它。可以留空。",
+        "example": "包括幼犬"
+      }
+    }
+  }
+}

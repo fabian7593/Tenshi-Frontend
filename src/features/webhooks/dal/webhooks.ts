@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
@@ -105,7 +106,7 @@ const deliveryOf = (wire: z.infer<typeof deliveryWire>): DeliveryView => ({
 const spaceQuery = (platform: boolean) => (platform ? { space: "platform" } : {});
 const endpointPath = (id: number) => `/webhooks/endpoints/${encodeURIComponent(String(id))}`;
 
-/** `GET /webhooks/events` and `GET /webhooks/endpoints`: what the page shows. */
+/** `GET /webhooks/events` (the names of the events in the language of the page) and `GET /webhooks/endpoints`: what the page shows. */
 export async function getWebhooks(
   session: SessionData,
   platform: boolean,
@@ -115,6 +116,7 @@ export async function getWebhooks(
       path: "/webhooks/events",
       query: spaceQuery(platform),
       accessToken: session.at,
+      headers: await languageHeader(),
       schema: envelope(catalogWire),
     }),
     tenshi().request({

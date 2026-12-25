@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planFeature, runGenerate, type OpenApiDoc } from "./generate";
-import { relationsOf, targetsOf } from "./generate-tables";
+import { areaOf, relationsOf, targetsOf } from "./generate-tables";
 import type { CliIo } from "./io";
 
 /** A module with two tables, one pointing to the other: what `npm run tenshi generate -- --spec` of the backend writes. */
@@ -191,6 +191,84 @@ describe("the screens of a module", () => {
       expect(said.at(-1)).toContain("barber-service");
     },
   );
+});
+
+describe("the columns nobody chose", () => {
+  const spec = { module: "patient", kind: "read-only" as const, area: "app" as const };
+  const row = {
+    id: { type: "integer" },
+    name: { type: "string" },
+    weight: { type: ["integer", "null"] },
+    visit_at: { type: ["string", "null"], format: "date-time" },
+    created_date: { type: "string", format: "date-time" },
+    updated_date: { type: ["string", "null"], format: "date-time" },
+  };
+  const tableOf = () =>
+    planFeature(
+      {
+        paths: { "/patient/get_all": list("patient", "Patient", "patient.get_all") },
+        components: { schemas: { Patient: { properties: row } } },
+      },
+      spec,
+    ).find((file) => file.path.endsWith("patient-table.generated.tsx"))?.content ?? "";
+
+  it("leaves out the date of the last change, which is empty in a new row", () => {
+    expect(tableOf()).toContain('id: "created_date"');
+    expect(tableOf()).not.toContain('id: "updated_date"');
+  });
+
+  it("shows a line for what is empty, and a 0 as a 0", () => {
+    expect(tableOf()).toContain('cell: (row) => row.weight ?? "—",');
+    expect(tableOf()).toMatch(/cell: \(row\) => \(row\.visit_at === null .*\) \|\| "—",/);
+  });
+
+  it("hides on a small screen the last ones first, and none on a laptop", () => {
+    const seen = [...tableOf().matchAll(/priority: (\d)/g)].map((match) => Number(match[1]));
+    expect(seen).toEqual([2, 2, 3]);
+  });
+});
+
+describe("the area nobody said", () => {
+  const withRows = (rows?: string) =>
+    ({
+      paths: {
+        "/patient/get_all": {
+          get: {
+            tags: ["pets"],
+            responses: {
+              "200": {
+                content: {
+                  "application/json": {
+                    schema: {
+                      properties: {
+                        data: { type: "array", items: { $ref: "#/components/schemas/Patient" } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: { Patient: { properties: {}, ...(rows && { "x-rows": rows }) } },
+      },
+    }) as unknown as Parameters<typeof areaOf>[0];
+
+  it.each([
+    ["organization", "app"],
+    ["person", "app"],
+    ["organization_person", "app"],
+    [undefined, "platform"],
+  ])("rows of %s: %s", (rows, area) => {
+    expect(areaOf(withRows(rows), { module: "patient", tag: "pets" })).toBe(area);
+    expect(areaOf(withRows(rows), { module: "pets" })).toBe(area);
+  });
+
+  it("a module without a list is of the platform", () => {
+    expect(areaOf({ paths: {} }, { module: "thing" })).toBe("platform");
+  });
 });
 
 describe("a table that points to another one", () => {

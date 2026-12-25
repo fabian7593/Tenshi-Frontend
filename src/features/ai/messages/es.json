@@ -654,6 +654,10 @@
         "approval": {
           "title": "Necesita tu aprobación",
           "text": "Esto es exactamente lo que va a hacer:",
+          "suspiciousTitle": "Leyó un texto sospechoso",
+          "suspicious": "Algo que leyó intenta darle órdenes a la IA. Aprueba solo si es lo que tú pediste: revisa quién lo recibe y los montos.",
+          "outsideTitle": "Leyó algo de afuera",
+          "outside": "Leyó texto de otras personas (la web u otro servicio) antes de proponer esto. Revisa que sea lo que pediste.",
           "action": "Acción",
           "approve": "Aprobar",
           "reject": "Rechazar",

@@ -144,6 +144,7 @@
     "preferences": {
       "title": "設定",
       "description": "すぐに反映され、すべてのデバイスに適用されます。",
+      "descriptionHere": "すぐに反映されます。言語はすべての端末で共通、テーマはこの端末だけの設定です。",
       "language": "言語",
       "theme": "テーマ",
       "saved": "設定を保存しました。"

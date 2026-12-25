@@ -72,6 +72,8 @@ export const capabilitiesWireSchema = z.object({
     .object({ max_per_user: z.number().optional(), on_limit: z.string().optional() })
     .optional(),
   news_emails: z.boolean().optional(),
+  /** Backend 2.2: the module of the contacts of the landing is on (`POST /leads`). Missing: it is not there. */
+  leads: z.boolean().optional(),
   languages: z.array(z.string()).optional(),
   notifications: z
     .object({

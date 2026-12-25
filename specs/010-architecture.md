@@ -73,7 +73,8 @@ tenshi-web/
 ```
 
 **Layers** (enforced by lint): `app` → `features` → `components/ui` and `lib`. A feature may use another feature only
-through its `index.ts`. Only `dal/` imports `lib/tenshi`. Only `components/ui` imports the UI library.
+through its `index.ts` or, on the server, its `server.ts` (a public page uses the second: the browser downloads every
+client component behind the door, used or not). Only `dal/` imports `lib/tenshi`. Only `components/ui` imports the UI library.
 
 ## 3. Data flow
 
@@ -138,7 +139,7 @@ Files: `.env.example` is committed; `.env.local` is ignored; no `.env.production
 - Behind a reverse proxy (examples for Nginx and Caddy): HTTPS, `X-Forwarded-Host`, and it strips the
   `x-middleware-subrequest` header.
 - The backend can stay in a private network: only the web reaches it.
-- The web is not hosted by the project: each user deploys it. The project hosts only the landing (phase 5).
+- The web is not hosted by the project: each user deploys it. The project hosts only its own website (phase 5). The public page of each SaaS is part of its app ([150](150-landing.md)).
 
 ## 7. Observability
 

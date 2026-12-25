@@ -7,8 +7,10 @@ import {
   type ReasonText,
 } from "./generate-texts";
 import {
+  listOf,
   plain,
   relationsOf,
+  areaOf,
   rowSchemaOf,
   tableOfPath,
   targetsOf,
@@ -72,6 +74,8 @@ export interface SchemaProp {
   readOnly?: boolean;
   /** The schema of the row this id points to (`BarberService`). */
   "x-relation"?: string;
+  /** The list of the platform this field takes its options from (`PET_KIND`): the row keeps the code of one. */
+  "x-list"?: string;
   /** A text that may take several lines. */
   "x-multiline"?: boolean;
 }
@@ -79,6 +83,8 @@ export interface SchemaObject {
   /** What one row is called ("Credit pack") and several are ("Credit packs"), when the contract says it. */
   title?: string;
   "x-title-plural"?: string;
+  /** Whose the rows are, when each company or each person has its own; without it they are of the whole application. */
+  "x-rows"?: "organization" | "person" | "organization_person";
   properties?: Record<string, SchemaProp>;
   required?: string[];
 }
@@ -156,6 +162,18 @@ const pascal = (text: string): string => {
   const c = camel(text);
   return c.charAt(0).toUpperCase() + c.slice(1);
 };
+/** What a form calls its own things, and the words of JavaScript: a field with one of these names gets another variable. */
+const TAKEN = new Set(
+  (
+    "action capOptions codes control errors lists message pending reasons related row shown state t top value wrong zone " +
+    "await break case catch class const continue debugger default delete do else enum export extends false finally for " +
+    "function if implements import in instanceof interface let new null package private protected public return static " +
+    "super switch this throw true try typeof var void while with yield"
+  ).split(" "),
+);
+/** The variable of a form that holds the value of a field: `next_visit` is `nextVisit`, and `state` is `stateValue`. */
+const heldIn = (field: string): string =>
+  TAKEN.has(camel(field)) ? `${camel(field)}Value` : camel(field);
 /** "IN_PROGRESS", "in_progress" and "in-progress" are "In progress". */
 const valueWords = (value: string): string =>
   words((/[a-z]/.test(value) ? value : value.toLowerCase()).replace(/-/g, "_"));
@@ -200,7 +218,7 @@ function titleOf(module: string, row: SchemaObject | undefined): string {
 }
 
 type FormKind =
-  "text" | "textarea" | "number" | "switch" | "select" | "date" | "datetime" | "relation";
+  "text" | "textarea" | "number" | "switch" | "select" | "date" | "datetime" | "relation" | "list";
 interface FormField {
   name: string;
   kind: FormKind;
@@ -254,6 +272,9 @@ const NOT_IN_FORM = /^(id|is_deleted|created_date|updated_date|created_at|update
 const OWNER_ID = /^(user_id|tenant_id|organization_id)$/;
 /** The operations of many rows at once: no screen of the generator uses them. */
 const MANY_ROWS = /_multiple(_by_ids)?$/;
+
+/** The words of every list of the backend: a field called like one (`size`) cannot be a filter. */
+const LIST_WORDS = new Set(["page", "size", "sort", "order", "q", "id", "hide"]);
 
 /** Zod rule of one form field. Messages are field codes of `auth.fields` (`required`, `tooLong`). */
 function formZod(f: FormField): string {
@@ -356,6 +377,8 @@ export function planFeature(
           f !== "id" &&
           !f.startsWith("is_") &&
           !ownerOnly(f) &&
+          // Empty until somebody changes the row: the detail says it
+          !/^updated_(date|at)$/.test(f) &&
           // A text of several lines is for the detail: it does not fit in a row
           props[f]?.["x-multiline"] !== true &&
           scalar(props[f] ?? {}) !== "unknown",
@@ -399,6 +422,8 @@ export function planFeature(
   const planned: Mutation[] = [];
   /** Properties of the row and of the inputs, for labels. */
   const fieldProps: Record<string, SchemaProp> = { ...props };
+  /** Its options are a list the platform edits: a person reads the name, never the code the row keeps. */
+  const isList = (f: string): boolean => listOf(fieldProps[f]) !== null;
   for (const o of mutations) {
     const name = mutationName(o);
     const opDef = doc.paths[o.path]?.[o.method.toLowerCase()];
@@ -430,9 +455,11 @@ export function planFeature(
             name: f,
             kind: isRelation(f)
               ? "relation"
-              : optionsFrom !== undefined && kind === "string"
-                ? "select"
-                : (control?.kind ?? (kind === "number" ? "number" : "switch")),
+              : kind === "string" && isList(f)
+                ? "list"
+                : optionsFrom !== undefined && kind === "string"
+                  ? "select"
+                  : (control?.kind ?? (kind === "number" ? "number" : "switch")),
             ...(kind === "number" ? { numeric: true } : {}),
             ...(types.includes("number") ? { decimal: true } : {}),
             ...(optionsFrom === undefined || kind !== "string" ? {} : { optionsFrom }),
@@ -514,6 +541,7 @@ export function planFeature(
   const formFieldsOf = (kind: FormKind): FormField[] =>
     [createM, editM].flatMap((m) => m?.fields ?? []).filter((f) => f.kind === kind);
   const relatedForm = (canCreate || canEdit) && formFieldsOf("relation").length > 0;
+  const listForm = (canCreate || canEdit) && formFieldsOf("list").length > 0;
   if (detailOn)
     dalFns.unshift(
       `/** \`${getOp.key}\`: one row by id. */\nexport async function get${P}(\n  session: SessionData,\n  id: string,\n): Promise<Result<${P}Row, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(getOp.path)},\n    accessToken: session.at,\n    query: { id },\n    schema: envelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return { ok: true, value: result.value.data };\n}`,
@@ -521,10 +549,11 @@ export function planFeature(
 
   /** "Service", not "Service id": a person sees its name. */
   const labelFor = (f: string, p: SchemaProp | undefined): string =>
-    isRelation(f) ? labelOf(f.replace(/_id$/, ""), p) : labelOf(f, p);
+    labelOf(isRelation(f) ? f.replace(/_id$/, "") : isList(f) ? f.replace(/_code$/, "") : f, p);
   /** The values of each `enum` in words ("in_progress" is "In progress"): nobody reads a code of the backend. */
   const valueTexts: Record<string, Record<string, string>> = {};
   for (const [f, p] of Object.entries(fieldProps)) {
+    if (isList(f)) continue;
     const values = (p.enum ?? []).filter(
       (v): v is string => typeof v === "string" && /^[\w-]+$/.test(v),
     );
@@ -573,12 +602,21 @@ export function planFeature(
     return ` help={t("help.${f}")}${h.example === undefined ? "" : ` example={t("examples.${f}")}`} helpLabel={t("helpMore", { field: t("fields.${f}") })} exampleLabel={t("exampleWord")}`;
   };
 
+  /** The fields a list filters by: the ones with options, when the backend says it takes them. */
+  const filterFields = Object.keys(props).filter(
+    (f) =>
+      (isList(f) || hasValues(f)) &&
+      !LIST_WORDS.has(f) &&
+      listOp?.parameters?.some((p) => p.name === f && p.in !== "path") === true,
+  );
   const contractTexts = {
     module: spec.module,
     area: spec.area,
     ...(Object.keys(valueTexts).length === 0 ? {} : { values: valueTexts }),
     title: titleOf(spec.module, row),
-    columns: Object.fromEntries(columns.map((c) => [c, labelFor(c, props[c])])),
+    columns: Object.fromEntries(
+      [...new Set([...columns, ...filterFields])].map((c) => [c, labelFor(c, props[c])]),
+    ),
     ...(hasPages
       ? {
           pages: {
@@ -605,8 +643,10 @@ export function planFeature(
   // The backend says which columns a list sorts by (`sort` enum); the others get no sort button
   const sortEnum = listOp?.parameters?.find((p) => p.name === "sort")?.schema?.enum;
   const sortable = (c: string): boolean =>
-    // The rows would go in the order of the ids, not of the names the column shows
-    !isRelation(c) && (sortEnum === undefined || sortEnum.length === 0 || sortEnum.includes(c));
+    // The rows would go in the order of the ids or the codes, not of the names the column shows
+    !isRelation(c) &&
+    !isList(c) &&
+    (sortEnum === undefined || sortEnum.length === 0 || sortEnum.includes(c));
   const sortKeyLine = (c: string): string => (sortable(c) ? `\n      sortKey: "${c}",` : "");
   /** A day has no hour: it is the same one in every time zone. */
   const dayCell = (c: string): string =>
@@ -617,6 +657,7 @@ export function planFeature(
     if (spec.valueLabels?.includes(c) === true)
       return `row.${c} === null || row.${c} === undefined || row.${c} === "" ? t("values.none") : t(\`values.${c}.\${row.${c}}\`)`;
     if (isRelation(c)) return `names.${c}?.[String(row.${c})] ?? ""`;
+    if (isList(c)) return `nameIn(lists.${c}, row.${c})`;
     if (hasValues(c)) return `valueText("${c}", row.${c})`;
     if (kind === "boolean")
       return `row.${c} === true ? t("yes") : row.${c} === false ? t("no") : ""`;
@@ -625,6 +666,11 @@ export function planFeature(
       return `row.${c} === null || row.${c} === undefined ? "" : format.dateTime(new Date(row.${c}), { dateStyle: "medium", timeStyle: "short" })`;
     return kind === "unknown" ? `String(row.${c} ?? "")` : `row.${c} ?? ""`;
   };
+  /** The same with a line for what is empty, so a gap does not look like something that did not load. A 0 is a value. */
+  const cellOrLine = (c: string): string =>
+    cell(c) === `row.${c} ?? ""` && scalar(props[c] ?? {}) === "number"
+      ? `row.${c} ?? "—"`
+      : `(${cell(c)}) || "—"`;
   /** How the menu of a row names it to a screen reader: by its first column, when that is a text. */
   const firstColumn = columns[0] ?? idField;
   const rowName =
@@ -642,12 +688,28 @@ export function planFeature(
               ? cell(c)
               : `(\n        <>\n          {${cell(c)}}\n          {row.${spec.protectedWhen} === true ? (\n            <Badge tone="accent" className="ms-2">\n              {t("protected")}\n            </Badge>\n          ) : null}\n        </>\n      )`
           },\n    },`
-        : `    {\n      id: "${c}",\n      header: t("columns.${c}"),${sortKeyLine(c)}\n      priority: ${Math.min(index + 1, 4)},\n      cell: (row) => ${cell(c)},\n    },`,
+        : `    {\n      id: "${c}",\n      header: t("columns.${c}"),${sortKeyLine(c)}\n      priority: ${[1, 2, 2, 3, 3][index] ?? 4},\n      cell: (row) => ${cellOrLine(c)},\n    },`,
     )
     .join("\n");
   const needsFormat = columns.some(isDate);
   const namesInList = columns.some(isRelation);
-  const valuesInList = columns.some((c) => hasValues(c) && spec.valueLabels?.includes(c) !== true);
+  const valuesInList =
+    filterFields.some(hasValues) ||
+    columns.some((c) => hasValues(c) && spec.valueLabels?.includes(c) !== true);
+  const listsInList = columns.some(isList) || filterFields.some(isList);
+  /** The filters of the table. A list whose options cannot be read has nothing to filter by, so it is not drawn. */
+  const tableFilters =
+    filterFields.length === 0
+      ? ""
+      : `${L(
+          "  const filters: DataFilter[] = [",
+          ...filterFields.map((f) =>
+            isList(f)
+              ? `    { id: "${f}", label: t("columns.${f}"), options: filterOptions(lists.${f}, state.filters.${f}) },`
+              : `    { id: "${f}", label: t("columns.${f}"), options: ${JSON.stringify(Object.keys(valueTexts[f] ?? {}))}.map((value) => ({ value, label: valueText("${f}", value) })) },`,
+          ),
+          filterFields.some(isList) ? "  ].filter((filter) => filter.options.length > 0);" : "  ];",
+        )}\n`;
 
   // Forms, detail page and delete confirmation (crud / detail). Every piece is hidden when the user lacks its permission.
   const canKeys = [canCreate ? "create" : null, canEdit ? "update" : null].filter(
@@ -734,15 +796,17 @@ export function planFeature(
     const shown =
       f.kind === "relation"
         ? `related.${f.name}?.find((option) => option.value === String(${raw}))?.label ?? ""`
-        : f.kind === "datetime"
-          ? `localTimeIn(${raw}, zone).replace("T", " ")`
-          : f.kind === "select" && hasValues(f.name)
-            ? `valueText(${q(f.name)}, ${raw})`
-            : f.kind === "switch"
-              ? `${raw} === true ? t("yes") : ${raw} === false ? t("no") : ""`
-              : scalar(fieldProps[f.name] ?? {}) === "string"
-                ? `${raw} ?? ""`
-                : `String(${raw} ?? "")`;
+        : f.kind === "list"
+          ? `nameIn(lists.${f.name}, ${raw})`
+          : f.kind === "datetime"
+            ? `localTimeIn(${raw}, zone).replace("T", " ")`
+            : f.kind === "select" && hasValues(f.name)
+              ? `valueText(${q(f.name)}, ${raw})`
+              : f.kind === "switch"
+                ? `${raw} === true ? t("yes") : ${raw} === false ? t("no") : ""`
+                : scalar(fieldProps[f.name] ?? {}) === "string"
+                  ? `${raw} ?? ""`
+                  : `String(${raw} ?? "")`;
     return L(
       "          {row === undefined ? (",
       create,
@@ -762,10 +826,10 @@ export function planFeature(
       const dflt = `row?.${f.name} ?? ""`;
       if (f.kind === "switch")
         return L(
-          `          <input type="hidden" name="${f.name}" value="on" disabled={!${camel(f.name)}} />`,
+          `          <input type="hidden" name="${f.name}" value="on" disabled={!${heldIn(f.name)}} />`,
           `          <div className="flex items-center justify-between gap-4">`,
           `            <span className="text-sm font-semibold">{${label}}</span>`,
-          `            <Switch label={${label}} checked={${camel(f.name)}} onCheckedChange={set${pascal(f.name)}} />`,
+          `            <Switch label={${label}} checked={${heldIn(f.name)}} onCheckedChange={set${pascal(f.name)}} />`,
           `          </div>`,
         );
       if (f.kind === "select" && f.optionsFrom !== undefined)
@@ -773,8 +837,8 @@ export function planFeature(
           `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
           `            {(control) => (`,
           `              <>`,
-          `                <input type="hidden" name="${f.name}" value={${camel(f.name)} === NONE ? "" : ${camel(f.name)}} />`,
-          `                <Select id={control.id} label={${label}} value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={optionsOf(capOptions.${f.name} ?? [], row?.${f.name}, ${f.required ? "false" : "true"}${offersLanguages(f) ? ", languageName" : ""})} />`,
+          `                <input type="hidden" name="${f.name}" value={${heldIn(f.name)} === NONE ? "" : ${heldIn(f.name)}} />`,
+          `                <Select id={control.id} label={${label}} value={${heldIn(f.name)}} onValueChange={set${pascal(f.name)}} options={optionsOf(capOptions.${f.name} ?? [], row?.${f.name}, ${f.required ? "false" : "true"}${offersLanguages(f) ? ", languageName" : ""})} />`,
           `              </>`,
           `            )}`,
           `          </Field>`,
@@ -783,7 +847,7 @@ export function planFeature(
         return L(
           `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
           `            {(control) => (`,
-          `              <Select id={control.id} label={${label}} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={${JSON.stringify(f.options ?? [])}.map((value) => ({ value, label: valueText("${f.name}", value) }))} />`,
+          `              <Select id={control.id} label={${label}} name="${f.name}" value={${heldIn(f.name)}} onValueChange={set${pascal(f.name)}} options={${JSON.stringify(f.options ?? [])}.map((value) => ({ value, label: valueText("${f.name}", value) }))} />`,
           `            )}`,
           `          </Field>`,
         );
@@ -791,7 +855,15 @@ export function planFeature(
         return L(
           `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
           `            {(control) => (`,
-          `              <RelatedSelect {...control} name="${f.name}" label={${label}} value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={related.${f.name} ?? []} search={(text) => search${P}RelatedAction("${f.name}", text)}${f.required ? "" : " optional"} />`,
+          `              <RelatedSelect {...control} name="${f.name}" label={${label}} value={${heldIn(f.name)}} onValueChange={set${pascal(f.name)}} options={related.${f.name} ?? []} search={(text) => search${P}RelatedAction("${f.name}", text)}${f.required ? "" : " optional"} />`,
+          `            )}`,
+          `          </Field>`,
+        );
+      if (f.kind === "list")
+        return L(
+          `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
+          `            {(control) => (`,
+          `              <ListSelect {...control} name="${f.name}" label={${label}} value={${heldIn(f.name)}} onValueChange={set${pascal(f.name)}} list={lists.${f.name}}${f.required ? "" : " optional"} />`,
           `            )}`,
           `          </Field>`,
         );
@@ -800,8 +872,8 @@ export function planFeature(
           `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
           `            {(control) => (`,
           `              <>`,
-          `                <input type="hidden" name="${f.name}" value={instantIn(${camel(f.name)}, zone)} />`,
-          `                <DatePicker {...control} kind="datetime-local" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} />`,
+          `                <input type="hidden" name="${f.name}" value={instantIn(${heldIn(f.name)}, zone)} />`,
+          `                <DatePicker {...control} kind="datetime-local" value={${heldIn(f.name)}} onValueChange={set${pascal(f.name)}} />`,
           `              </>`,
           `            )}`,
           `          </Field>`,
@@ -809,7 +881,7 @@ export function planFeature(
       if (f.kind === "date")
         return L(
           `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
-          `            {(control) => <DatePicker {...control} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} />}`,
+          `            {(control) => <DatePicker {...control} name="${f.name}" value={${heldIn(f.name)}} onValueChange={set${pascal(f.name)}} />}`,
           `          </Field>`,
         );
       const control =
@@ -837,13 +909,14 @@ export function planFeature(
   const ofKind = (...kinds: FormKind[]): boolean =>
     submitFields.some((f) => kinds.includes(f.kind));
   const stateful = submitFields.filter((f) =>
-    ["switch", "select", "relation", "date", "datetime"].includes(f.kind),
+    ["switch", "select", "relation", "list", "date", "datetime"].includes(f.kind),
   );
   const formValues = submitFields.some((f) => f.kind === "select" && hasValues(f.name));
   const formProps = [
     ["row", `row?: ${P}Row`],
     ...(capFields.length === 0 ? [] : [["capOptions", "capOptions: Record<string, string[]>"]]),
     ...(relatedForm ? [["related", "related: RelatedChoices"]] : []),
+    ...(listForm ? [["lists", "lists: FieldLists"]] : []),
   ];
   const formAction =
     canCreate && canEdit
@@ -870,7 +943,12 @@ export function planFeature(
       : []),
     ...(ofKind("datetime") ? ['import { instantIn, localTimeIn } from "@/lib/i18n/day";'] : []),
     ...(relatedForm ? ['import type { RelatedChoices } from "@/lib/related";'] : []),
-    `import { Button, Card, CardContent, ${ofKind("date", "datetime") ? "DatePicker, " : ""}Field, InlineAlert, ${ofKind("relation") ? "RelatedSelect, " : ""}${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
+    ...(listForm
+      ? [
+          `import { ${submitFields.some((f) => f.kind === "list" && readOnlyNames.has(f.name)) ? "nameIn, " : ""}type FieldLists } from "@/lib/lists";`,
+        ]
+      : []),
+    `import { Button, Card, CardContent, ${ofKind("date", "datetime") ? "DatePicker, " : ""}Field, InlineAlert, ${ofKind("list") ? "ListSelect, " : ""}${ofKind("relation") ? "RelatedSelect, " : ""}${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
     `import { ${formActionImports} } from "../actions.generated";`,
     `import type { ${P}Row } from "../schemas.generated";`,
     "",
@@ -898,20 +976,22 @@ export function planFeature(
     `  const [state, action, pending] = useActionState<GeneratedState, FormData>(${formAction}, {});`,
     ...stateful.map(
       (f) =>
-        `  const [${camel(f.name)}, set${pascal(f.name)}] = useState(${
+        `  const [${heldIn(f.name)}, set${pascal(f.name)}] = useState(${
           f.kind === "relation"
             ? `row?.${f.name} === undefined || row.${f.name} === null ? "" : String(row.${f.name})`
-            : f.kind === "datetime"
-              ? `localTimeIn(row?.${f.name}, zone)`
-              : f.kind === "date"
-                ? `row?.${f.name}?.slice(0, 10) ?? ""`
-                : f.optionsFrom !== undefined
-                  ? f.required
-                    ? `row?.${f.name} ?? capOptions.${f.name}?.[0] ?? ""`
-                    : `row?.${f.name} ?? NONE`
-                  : f.kind === "select"
-                    ? `row?.${f.name} ?? ${q(f.options?.[0] ?? "")}`
-                    : `row?.${f.name} ?? false`
+            : f.kind === "list"
+              ? `row?.${f.name} ?? ""`
+              : f.kind === "datetime"
+                ? `localTimeIn(row?.${f.name}, zone)`
+                : f.kind === "date"
+                  ? `row?.${f.name}?.slice(0, 10) ?? ""`
+                  : f.optionsFrom !== undefined
+                    ? f.required
+                      ? `row?.${f.name} ?? capOptions.${f.name}?.[0] ?? ""`
+                      : `row?.${f.name} ?? NONE`
+                    : f.kind === "select"
+                      ? `row?.${f.name} ?? ${q(f.options?.[0] ?? "")}`
+                      : `row?.${f.name} ?? false`
         });`,
     ),
     '  const reasons = t.raw("errors.reasons") as Record<string, string>;',
@@ -1013,6 +1093,7 @@ export function planFeature(
   const valueOf = (f: string): string => {
     const kind = scalar(props[f] ?? {});
     if (isRelation(f)) return `names.${f}?.[String(row.${f})] ?? ""`;
+    if (isList(f)) return `nameIn(lists.${f}, row.${f})`;
     if (hasValues(f)) return `valueText("${f}", row.${f})`;
     if (props[f]?.format === "date") return dayCell(f);
     if (kind === "boolean")
@@ -1022,9 +1103,24 @@ export function planFeature(
     return kind === "string" ? `row.${f} ?? ""` : `String(row.${f} ?? "")`;
   };
   const detailPerm = getOp?.permission ?? "";
+  const namedInDetail = detailOn && rowFields.some(isRelation);
+  const listsInDetail = detailOn && rowFields.some(isList);
+  /** What the title of a record says: its first column, or the first plain text when that one is a code or an id. */
+  const firstShown = columns[0] ?? idField;
+  const titleField =
+    isRelation(firstShown) || isList(firstShown) || hasValues(firstShown)
+      ? (columns.find(
+          (c) =>
+            scalar(props[c] ?? {}) === "string" &&
+            props[c]?.format === undefined &&
+            !isRelation(c) &&
+            !isList(c) &&
+            !hasValues(c),
+        ) ?? idField)
+      : firstShown;
   /** What the pages give to the form besides the row: the options that only the server can ask for. */
   const formOptions = (row: string): string =>
-    `${capFields.length === 0 ? "" : ` capOptions={${capOptionsExpr}}`}${relatedForm ? ` related={await relatedChoices(access, ${U}_RELATIONS${row})}` : ""}`;
+    `${capFields.length === 0 ? "" : ` capOptions={${capOptionsExpr}}`}${relatedForm ? ` related={await relatedChoices(access, ${U}_RELATIONS${row === "" ? "" : `, ${row}`})}` : ""}${listForm ? ` lists={await fieldLists(access, ${U}_LISTS${row === "" ? "" : `, [${row}]`})}` : ""}`;
   const crudPages = L(
     HEADER.trimEnd(),
     detailOn ? 'import { Fragment } from "react";' : "",
@@ -1037,14 +1133,16 @@ export function planFeature(
     capFields.length === 0
       ? ""
       : 'import { capabilityList } from "@/lib/capabilities";\nimport { loadCapabilities } from "@/features/auth/server";',
-    relatedForm || (detailOn && rowFields.some(isRelation))
-      ? `import { ${[relatedForm ? "relatedChoices" : "", detailOn && rowFields.some(isRelation) ? "relatedNames" : ""].filter((n) => n !== "").join(", ")} } from "@/features/related";`
+    listForm || listsInDetail ? 'import { fieldLists } from "@/features/lists/server";' : "",
+    listsInDetail ? 'import { nameIn } from "@/lib/lists";' : "",
+    relatedForm || namedInDetail
+      ? `import { ${[relatedForm ? "relatedChoices" : "", namedInDetail ? "relatedNames" : ""].filter((n) => n !== "").join(", ")} } from "@/features/related";`
       : "",
     `import { ${guard !== undefined && detailOn ? "Badge, " : ""}${canEdit ? "Button, " : ""}${detailOn ? "Card, CardContent, InfoTip, LoadError, " : ""}PageHeader } from "@/components/ui";`,
     'import { can } from "@/lib/session";',
     'import { NoAccess, openPage, pageCrumbs } from "@/features/home";',
-    detailOn || relatedForm
-      ? `import { ${[detailOn ? `get${P}` : "", relatedForm || rowFields.some(isRelation) ? `${U}_RELATIONS` : ""].filter((n) => n !== "").join(", ")} } from "./dal/${spec.module}.generated";`
+    detailOn || relatedForm || listForm
+      ? `import { ${[detailOn ? `get${P}` : "", relatedForm || namedInDetail ? `${U}_RELATIONS` : "", listForm || listsInDetail ? `${U}_LISTS` : ""].filter((n) => n !== "").join(", ")} } from "./dal/${spec.module}.generated";`
       : "",
     canCreate || canEdit
       ? `import { ${P}Form } from "./components/${spec.module}-form.generated";`
@@ -1067,9 +1165,9 @@ export function planFeature(
           "      ? null",
           `      : await get${P}(access.session, id);`,
           "  const row = found?.ok === true ? found.value : null;",
-          scalar(props[columns[0] ?? idField] ?? {}) === "string"
-            ? `  const title = row?.${columns[0] ?? idField} ?? t("detailTitle");`
-            : `  const title = row === null ? t("detailTitle") : String(row.${columns[0] ?? idField});`,
+          scalar(props[titleField] ?? {}) === "string"
+            ? `  const title = row?.${titleField} ?? t("detailTitle");`
+            : `  const title = row === null ? t("detailTitle") : String(row.${titleField});`,
           '  return mode === "edit" ? `${t("actions.edit")} · ${title}` : `${title} · ${t("title")}`;',
         )
       : '  return `${t("new")} · ${t("title")}`;',
@@ -1114,6 +1212,7 @@ export function planFeature(
           rowFields.some(isRelation)
             ? `  const names = await relatedNames(access, ${U}_RELATIONS, [row]);`
             : "",
+          listsInDetail ? `  const lists = await fieldLists(access, ${U}_LISTS, [row]);` : "",
           rowFields.some(hasValues) ? VALUE_TEXT : "",
           "  const fields: { name: string; value: string; help?: string; example?: string }[] = [",
           ...rowFields.map((f) => {
@@ -1121,9 +1220,9 @@ export function planFeature(
             return `    { name: ${q(f)}, value: ${valueOf(f)}${h === undefined ? "" : `, help: t("help.${f}")${h.example === undefined ? "" : `, example: t("examples.${f}")`}`} },`;
           }),
           "  ];",
-          scalar(props[columns[0] ?? idField] ?? {}) === "string"
-            ? `  const title = row.${columns[0] ?? idField} ?? t("detailTitle");`
-            : `  const title = String(row.${columns[0] ?? idField} ?? t("detailTitle"));`,
+          scalar(props[titleField] ?? {}) === "string"
+            ? `  const title = row.${titleField} ?? t("detailTitle");`
+            : `  const title = String(row.${titleField} ?? t("detailTitle"));`,
           "  return (",
           "    <>",
           "      <PageHeader",
@@ -1212,7 +1311,7 @@ export function planFeature(
           '        title={t("editTitle")}',
           `        crumbs={await pageCrumbs("${base}", t("editTitle"))}`,
           "      />",
-          `      <${P}Form row={found.value}${formOptions(", found.value")} />`,
+          `      <${P}Form row={found.value}${formOptions("found.value")} />`,
           "    </>",
           "  );",
           "}",
@@ -1321,16 +1420,24 @@ export function planFeature(
           null,
           2,
         )} as const satisfies RelatedSources;\n`;
+  const listsUsed = Object.keys(fieldProps).flatMap((f) => {
+    const type = listOf(fieldProps[f]);
+    return type === null ? [] : [[f, type] as const];
+  });
+  const listsText =
+    listsUsed.length === 0
+      ? ""
+      : `\n/** The fields whose options the platform edits, and the list of each one. */\nexport const ${U}_LISTS = ${JSON.stringify(Object.fromEntries(listsUsed), null, 2)} as const satisfies ListSources;\n`;
   const files: PlannedFile[] = [
     {
       path: `${dir}/schemas.generated.ts`,
       overwrite: true,
-      content: `${HEADER}import { z } from "zod";\nimport type { TableSpec } from "@/lib/table";\n\nexport const ${M}Wire = z.object({\n${wire}\n});\n\nexport type ${P}Row = z.infer<typeof ${M}Wire>;\n\nexport const ${U}_COLUMNS = ${JSON.stringify(columns)} as const;\n\nexport const ${U}_TABLE: TableSpec = {\n  sorts: ${JSON.stringify(columns.filter(sortable))},\n  filters: [],\n  defaultSort: { sort: ${JSON.stringify(columns.find(sortable) ?? columns[0] ?? "id")}, order: "asc" },\n};\n${inputSchemas.length > 0 ? `\n${inputSchemas.join("\n\n")}\n` : ""}`,
+      content: `${HEADER}import { z } from "zod";\nimport type { TableSpec } from "@/lib/table";\n\nexport const ${M}Wire = z.object({\n${wire}\n});\n\nexport type ${P}Row = z.infer<typeof ${M}Wire>;\n\nexport const ${U}_COLUMNS = ${JSON.stringify(columns)} as const;\n\nexport const ${U}_TABLE: TableSpec = {\n  sorts: ${JSON.stringify(columns.filter(sortable))},\n  filters: ${JSON.stringify(filterFields)},\n  defaultSort: { sort: ${JSON.stringify(columns.find(sortable) ?? columns[0] ?? "id")}, order: "asc" },\n};\n${inputSchemas.length > 0 ? `\n${inputSchemas.join("\n\n")}\n` : ""}`,
     },
     {
       path: `${dir}/dal/${spec.module}.generated.ts`,
       overwrite: true,
-      content: `${HEADER}import "server-only";\nimport { z } from "zod";\nimport { envelope, listEnvelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";\nimport type { SessionData } from "@/lib/session/payload";\n${relationsText === "" ? "" : 'import type { RelatedSources } from "@/lib/related";\n'}import { ${M}Wire, type ${P}Row${
+      content: `${HEADER}import "server-only";\nimport { z } from "zod";\nimport { envelope, listEnvelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";\nimport type { SessionData } from "@/lib/session/payload";\n${relationsText === "" ? "" : 'import type { RelatedSources } from "@/lib/related";\n'}${listsText === "" ? "" : 'import type { ListSources } from "@/lib/lists";\n'}import { ${M}Wire, type ${P}Row${
         inputSchemas.length > 0
           ? `, ${mutations
               .map((o) => `${P}${pascal(mutationName(o))}Input`)
@@ -1338,7 +1445,7 @@ export function planFeature(
               .map((n) => `type ${n}`)
               .join(", ")}`
           : ""
-      } } from "../schemas.generated";\n${relationsText}\n/** \`${list.key}\` with the list conventions. */\nexport async function list${P}(\n  session: SessionData,\n  query: Record<string, string | number>,\n): Promise<Result<{ rows: ${P}Row[]; total: number }, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(list.path)},\n    accessToken: session.at,\n    query,\n    schema: listEnvelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return {\n    ok: true,\n    value: { rows: result.value.data, total: result.value.pagination?.total ?? result.value.data.length },\n  };\n}\n${dalFns.length > 0 ? `\n${dalFns.join("\n\n")}\n` : ""}`,
+      } } from "../schemas.generated";\n${relationsText}${listsText}\n/** \`${list.key}\` with the list conventions. */\nexport async function list${P}(\n  session: SessionData,\n  query: Record<string, string | number>,\n): Promise<Result<{ rows: ${P}Row[]; total: number }, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(list.path)},\n    accessToken: session.at,\n    query,\n    schema: listEnvelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return {\n    ok: true,\n    value: { rows: result.value.data, total: result.value.pagination?.total ?? result.value.data.length },\n  };\n}\n${dalFns.length > 0 ? `\n${dalFns.join("\n\n")}\n` : ""}`,
     },
     {
       path: `${dir}/nav.generated.ts`,
@@ -1348,12 +1455,12 @@ export function planFeature(
     {
       path: `${dir}/components/${spec.module}-table.generated.tsx`,
       overwrite: true,
-      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "@/components/ui/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\n${namesInList ? 'import type { RelatedNames } from "@/lib/related";\n' : ""}import { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${namesInList ? "\n  names," : ""}${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${namesInList ? "\n  /** What each row of another table is called, by field and by id. */\n  names: RelatedNames;" : ""}${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}${valuesInList ? `${VALUE_TEXT}\n` : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => ${rowName}}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
+      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "@/components/ui/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn${tableFilters === "" ? "" : ", type DataFilter"} } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\n${namesInList ? 'import type { RelatedNames } from "@/lib/related";\n' : ""}${listsInList ? `import { ${filterFields.some(isList) ? "filterOptions, " : ""}${columns.some(isList) ? "nameIn, " : ""}type FieldLists } from "@/lib/lists";\n` : ""}import { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${namesInList ? "\n  names," : ""}${listsInList ? "\n  lists," : ""}${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${namesInList ? "\n  /** What each row of another table is called, by field and by id. */\n  names: RelatedNames;" : ""}${listsInList ? "\n  /** The options of each field that has a list, with the name of every one that a row has. */\n  lists: FieldLists;" : ""}${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}${valuesInList ? `${VALUE_TEXT}\n` : ""}${tableFilters}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => ${rowName}}\n      columns={columns}\n      filters={${tableFilters === "" ? "[]" : "filters"}}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
     },
     {
       path: `${dir}/pages.generated.tsx`,
       overwrite: true,
-      content: `${HEADER}import { getTranslations } from "next-intl/server";\nimport { PageHeader } from "@/components/ui";\n${canKeys.length > 0 ? 'import { can } from "@/lib/session";\n' : ""}import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";\n${namesInList ? 'import { relatedNames } from "@/features/related";\n' : ""}import { NoAccess, openPage, pageCrumbs } from "@/features/home";\nimport { ${namesInList ? `${U}_RELATIONS, ` : ""}list${P} } from "./dal/${spec.module}.generated";\nimport { ${P}Table } from "./components/${spec.module}-table.generated";\nimport { ${U}_TABLE } from "./schemas.generated";\n\n/** \`${base}\`: the ${spec.module} list. */\nexport async function ${P}Page({ searchParams }: { searchParams: Promise<SearchParams> }) {\n  const access = await openPage("${base}");\n  if (access === null) return <NoAccess />;\n  const t = await getTranslations("${spec.module}");\n  const state = parseTableState(await searchParams, ${U}_TABLE);\n  const list = await list${P}(access.session, toBackendQuery(state));\n${namesInList ? `  const names = await relatedNames(access, ${U}_RELATIONS, list.ok ? list.value.rows : []);\n` : ""}  return (\n    <>\n      <PageHeader\n        title={t("title")}\n        description={t("description")}\n        crumbs={await pageCrumbs("${base}")}\n      />\n      <${P}Table\n        rows={list.ok ? list.value.rows : []}\n        total={list.ok ? list.value.total : 0}\n        state={state}\n        error={!list.ok}${namesInList ? "\n        names={names}" : ""}${canKeys.length > 0 ? `\n        can={${listCan}}` : ""}\n      />\n    </>\n  );\n}\n`,
+      content: `${HEADER}import { getTranslations } from "next-intl/server";\nimport { PageHeader } from "@/components/ui";\n${canKeys.length > 0 ? 'import { can } from "@/lib/session";\n' : ""}import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";\n${namesInList ? 'import { relatedNames } from "@/features/related";\n' : ""}${listsInList ? 'import { fieldLists } from "@/features/lists/server";\n' : ""}import { NoAccess, openPage, pageCrumbs } from "@/features/home";\nimport { ${namesInList ? `${U}_RELATIONS, ` : ""}${listsInList ? `${U}_LISTS, ` : ""}list${P} } from "./dal/${spec.module}.generated";\nimport { ${P}Table } from "./components/${spec.module}-table.generated";\nimport { ${U}_TABLE } from "./schemas.generated";\n\n/** \`${base}\`: the ${spec.module} list. */\nexport async function ${P}Page({ searchParams }: { searchParams: Promise<SearchParams> }) {\n  const access = await openPage("${base}");\n  if (access === null) return <NoAccess />;\n  const t = await getTranslations("${spec.module}");\n  const state = parseTableState(await searchParams, ${U}_TABLE);\n  const list = await list${P}(access.session, toBackendQuery(state));\n${namesInList ? `  const names = await relatedNames(access, ${U}_RELATIONS, list.ok ? list.value.rows : []);\n` : ""}${listsInList ? `  const lists = await fieldLists(access, ${U}_LISTS, [...(list.ok ? list.value.rows : []), state.filters]);\n` : ""}  return (\n    <>\n      <PageHeader\n        title={t("title")}\n        description={t("description")}\n        crumbs={await pageCrumbs("${base}")}\n      />\n      <${P}Table\n        rows={list.ok ? list.value.rows : []}\n        total={list.ok ? list.value.total : 0}\n        state={state}\n        error={!list.ok}${namesInList ? "\n        names={names}" : ""}${listsInList ? "\n        lists={lists}" : ""}${canKeys.length > 0 ? `\n        can={${listCan}}` : ""}\n      />\n    </>\n  );\n}\n`,
     },
     {
       path: `${dir}/index.ts`,
@@ -1482,6 +1589,7 @@ async function askSpec(
   let area = typeof args.flags.area === "string" ? args.flags.area : "";
   let operations: string[] = [];
   let columns: string[] = [];
+  const usual = areaOf(doc, target);
   if (io.ask !== undefined && args.flags.yes === undefined && args.flags.defaults === undefined) {
     const ops = operationsOf(doc, target.tag ?? target.module).filter(
       (op) => target.tag === undefined || plain(tableOfPath(op.path)) === plain(target.module),
@@ -1502,11 +1610,11 @@ async function askSpec(
       kind = (await io.ask(`What is the screen for? (${KINDS.join("/")}) [read-only]: `)).trim();
     if (kind === "crud" || kind === "wizard" || kind === "")
       operations = csv(await io.ask("Operations to include, comma separated [all]: "));
-    if (area === "") area = (await io.ask("Area (app/org/platform) [platform]: ")).trim();
+    if (area === "") area = (await io.ask(`Area (app/org/platform) [${usual}]: `)).trim();
     columns = csv(await io.ask("Columns of the list, comma separated [first five]: "));
   }
   kind = kind === "" ? "read-only" : kind;
-  area = area === "" ? "platform" : area;
+  area = area === "" ? usual : area;
   if (!KINDS.includes(kind as FeatureKind) || !["app", "org", "platform"].includes(area))
     return null;
   return {
@@ -1514,19 +1622,35 @@ async function askSpec(
     ...(target.tag === undefined ? {} : { tag: target.tag }),
     kind: kind as FeatureKind,
     area: area as Area,
+    ...(typeof args.flags.icon === "string" ? { icon: args.flags.icon } : {}),
     ...(operations.length > 0 ? { operations } : {}),
     ...(columns.length > 0 ? { list: { columns } } : {}),
   };
+}
+
+/** The names a menu entry can use as its icon (`src/components/shell/icons.tsx`); empty when the file is not there. */
+function iconNames(io: CliIo): string[] {
+  const text = io.files.read(io.files.join(io.cwd, "src", "components", "shell", "icons.tsx"));
+  const table = /const icons[^{]*\{([\s\S]*?)\n\};/.exec(text ?? "")?.[1] ?? "";
+  return [...table.matchAll(/^ {2}(\w+): /gm)].map((match) => match[1] ?? "").sort();
 }
 
 /** `generate feature <module or table> [--kind= --area= --icon= --spec=file --dry-run --defaults]`. */
 export async function runGenerate(argv: readonly string[], io: CliIo): Promise<number> {
   const [what, module, ...rest] = argv;
   if (what !== "feature" || module === undefined) {
-    io.err("Usage: generate feature <module or table> [--kind= --area= --spec=<file> --dry-run]");
+    io.err(
+      "Usage: generate feature <module or table> [--kind= --area= --icon= --spec=<file> --dry-run]",
+    );
     return 2;
   }
   const args = parseArgs(rest);
+  const icon = typeof args.flags.icon === "string" ? args.flags.icon : undefined;
+  const icons = icon === undefined ? [] : iconNames(io);
+  if (icon !== undefined && icons.length > 0 && !icons.includes(icon)) {
+    io.err(`There is no icon called "${icon}". Choose one: ${icons.join(", ")}.`);
+    return 2;
+  }
   const raw = io.files.read(io.files.join(io.cwd, "contract", "openapi.json"));
   if (raw === null) {
     io.err("contract/openapi.json is missing: run `contract sync` first.");

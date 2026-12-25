@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   currentCompanySite: vi.fn(),
 }));
 
+vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("es") }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {

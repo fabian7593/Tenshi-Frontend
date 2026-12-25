@@ -58,6 +58,20 @@ describe("the language in Preferences", () => {
     });
   });
 
+  it("says that the theme is only of this device when the backend does not keep it", () => {
+    renderIntl(
+      <PreferencesForm
+        locale="en"
+        locales={LANGUAGES}
+        theme="dark"
+        everywhere={false}
+        setPreference={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/the theme is of this one/)).toBeInTheDocument();
+    expect(screen.queryByText(/follow you to every device\.$/)).toBeNull();
+  });
+
   it("with one language shows only the theme", () => {
     renderIntl(
       <PreferencesForm locale="es" locales={["es"]} theme="light" setPreference={vi.fn()} />,

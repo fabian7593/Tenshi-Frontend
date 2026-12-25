@@ -116,6 +116,8 @@ export function InfoTip({
             "max-h-[var(--radix-popover-content-available-height)] overflow-y-auto [overflow-wrap:anywhere]",
             "bg-surface-2 px-3 py-2 text-xs font-normal text-text shadow-card outline-none",
             "animate-[tw-fade-in_var(--duration)_var(--ease)]",
+            // It leaves at once: a note that is still fading away would take the Escape that is for the window behind it
+            "data-[state=closed]:animate-none",
           )}
         >
           <span>{help}</span>

@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
+import { useWindowFocus } from "./window-focus";
 
 // "bottom" is a sheet on a phone; from 768 px it is a window in the middle, like Dialog (a strip the whole width of a
 // computer screen is hard to read and far from the pointer)
@@ -27,7 +28,10 @@ export interface SheetProps {
   children: ReactNode;
 }
 
-/** A panel that slides from an edge: the menu drawer, the "More" sheet, side panels (`bottom`: centered on a computer). */
+/**
+ * A panel that slides from an edge: the menu drawer, the "More" sheet, side panels (`bottom`: centered on a computer).
+ * Escape closes it and the focus returns to what opened it.
+ */
 export function Sheet({
   open,
   onOpenChange,
@@ -38,12 +42,16 @@ export function Sheet({
   children,
 }: SheetProps) {
   const t = useTranslations("ui");
+  const { content, onOpenAutoFocus, onCloseAutoFocus } = useWindowFocus();
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay animate-[tw-fade-in_var(--duration)_var(--ease)]" />
         <DialogPrimitive.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
+          ref={content}
+          onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
             "fixed z-50 vscroll flex flex-col gap-4 border-border bg-surface p-4 shadow-pop",
             sides[side],

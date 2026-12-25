@@ -65,7 +65,7 @@
       "forbidden": "No tienes permiso para hacer esto.",
       "invalid": "No se guardó: completa o corrige los campos marcados.",
       "unavailable": "El servicio no respondió. Inténtalo de nuevo en un momento.",
-      "backend": "El servidor rechazó el cambio.",
+      "backend": "No se guardó. Revisa los datos e inténtalo de nuevo.",
       "notFound": "Este registro ya no existe.",
       "reasons": {
         "invalid_type": "Este tipo no está en la lista que acepta el servidor. Elige uno de la lista.",

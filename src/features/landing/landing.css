@@ -1,0 +1,14 @@
+/*
+ * The landing page (specs/150-landing.md). One look per kind (`data-look`), made from the tokens of the design system:
+ * no color is written here, so any brand color works in light and dark. The rules are outside the layers of Tailwind on
+ * purpose: they win over the utilities of the components they dress.
+ */
+@import "./styles/base.css";
+@import "./styles/frame.css";
+@import "./styles/hero-window.css";
+@import "./styles/hero-statement.css";
+@import "./styles/hero-conversation.css";
+@import "./styles/hero-poster.css";
+@import "./styles/lists.css";
+@import "./styles/sections.css";
+@import "./styles/motion.css";

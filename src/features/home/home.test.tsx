@@ -58,7 +58,7 @@ vi.mock("@/features/billing/server", () => ({
 const { AreaPage } = await import("./area-page");
 const { AreaHome, NoAccess } = await import("./components/area-home");
 const { firstStepOf, stepsFor } = await import("./first-step");
-const { cardKey, homeCards, HOME_CARDS } = await import("./cards");
+const { cardKey, homeCards, HOME_CARDS, sentenceKeys } = await import("./cards");
 const { allNav } = await import("../navigation");
 
 const session = { v: 1, sid: null, at: "a", rt: "r", atExp: 0, created: 0, seen: 0 } as const;
@@ -212,6 +212,16 @@ describe("the first thing to do", () => {
 });
 
 describe("the cards of a start page", () => {
+  it("a screen of the project says on its card what the screen says", () => {
+    expect(sentenceKeys({ id: "app.patient", labelKey: "patient.nav.title" })).toEqual([
+      "home.cards.app-patient",
+      "patient.description",
+    ]);
+    expect(sentenceKeys({ id: "app.tasks", labelKey: "tasks.menu" })).toEqual([
+      "home.cards.app-tasks",
+    ]);
+  });
+
   const ids = (area: "app" | "platform", context: SessionContext) =>
     homeCards(area, context).map((entry) => entry.id);
 

@@ -144,6 +144,7 @@
     "preferences": {
       "title": "Preferências",
       "description": "Valem na hora e acompanham você em todos os dispositivos.",
+      "descriptionHere": "Valem na hora. O idioma acompanha você em todos os dispositivos; o tema é só deste.",
       "language": "Idioma",
       "theme": "Tema",
       "saved": "Preferência salva."

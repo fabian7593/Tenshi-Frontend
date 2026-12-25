@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { frontendConfig } from "../../../tenshi-web.config";
-import { LanguageMenu } from "./language-menu";
+import { LanguageMenu, type LanguageLinks } from "./language-menu";
 import { ThemeMenu } from "./theme-menu";
 import type { ShellActions, ShellTheme } from "./types";
 
@@ -12,17 +12,25 @@ export function PublicControls({
   locale,
   locales,
   setPreference,
+  languageLinks,
 }: {
   theme: ShellTheme;
   locale: string;
   locales: readonly string[];
   setPreference: ShellActions["setPreference"];
+  /** The address of the page in each language, where it has one (the landing). */
+  languageLinks?: LanguageLinks;
 }) {
   const [theme, setTheme] = useState(initial);
   return (
     <div className="flex items-center gap-2">
       {frontendConfig.LAYOUT.LANGUAGE_SWITCHER ? (
-        <LanguageMenu locale={locale} locales={locales} setPreference={setPreference} />
+        <LanguageMenu
+          locale={locale}
+          locales={locales}
+          setPreference={setPreference}
+          links={languageLinks}
+        />
       ) : null}
       {frontendConfig.THEME.USER_CAN_CHANGE ? (
         <ThemeMenu theme={theme} onChange={setTheme} setPreference={setPreference} />

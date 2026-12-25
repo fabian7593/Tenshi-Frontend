@@ -287,4 +287,27 @@ describe("savePreferences", () => {
     expect(lastCall().url).toBe("http://backend.internal:3000/me/preferences");
     expect(lastCall().body).toEqual({ theme: "dark", language: "es" });
   });
+
+  it("keeps the language in the account when the backend has the module off", async () => {
+    arrange();
+    fetchMock.mockImplementation((input) =>
+      Promise.resolve(
+        String(input).endsWith("/me/preferences") ? envelopeOf(null, 404) : envelopeOf({}),
+      ),
+    );
+    expect((await savePreferences(session(), { theme: "dark", language: "es" })).ok).toBe(true);
+    expect(lastCall().url).toBe("http://backend.internal:3000/me/profile");
+    expect(lastCall().body).toEqual({ language: "es" });
+    // The theme is of this browser: nothing else to save
+    fetchMock.mockClear();
+    expect((await savePreferences(session(), { theme: "dark" })).ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("says when the backend could not save it", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf(null, 400));
+    expect((await savePreferences(session(), { language: "es" })).ok).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

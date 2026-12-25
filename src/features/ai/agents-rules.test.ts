@@ -233,6 +233,7 @@ describe("the runs and their steps", () => {
     expect(pendingCallOf(paused.pause)).toEqual({
       tool: "organization_invite",
       lines: [{ name: "email", value: "ana@example.com" }],
+      warning: null,
     });
     // Why it failed, in the words of the backend for the person
     const why = { code: "ai_unavailable", message: "The AI did not answer." };
@@ -272,7 +273,16 @@ describe("the runs and their steps", () => {
         { name: "nested", value: '{"a":1}' },
         { name: "none", value: "—" },
       ],
+      warning: null,
     });
+    // What it read before it asked: only the two warnings the web knows
+    const warned = (warning: unknown) =>
+      pendingCallOf({ reason: "approval", message: "", detail: { tool: "x", warning } })?.warning;
+    expect([warned("suspicious"), warned("outside"), warned("else")]).toEqual([
+      "suspicious",
+      "outside",
+      null,
+    ]);
     expect(
       pendingCallOf({ reason: "user", message: "", detail: { question: "Which customer?" } }),
     ).toBeNull();

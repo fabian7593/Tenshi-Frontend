@@ -18,7 +18,7 @@ All commands work by hand. On Windows PowerShell `npm run` swallows some flags, 
 
 ```
 npx tsx scripts/tf.ts generate feature <module> [--kind=read-only|detail|dashboard|crud|wizard]
-  [--area=app|org|platform] [--spec=<file>] [--dry-run] [--defaults]
+  [--area=app|org|platform] [--icon=<name>] [--spec=<file>] [--dry-run] [--defaults]
 ```
 
 On a terminal it asks first: what the screen is for, which operations, the area and the columns. It lists every operation with its `x-permission` and, when `roles.json` exists, the roles that hold it. A read-only screen uses only the `GET` operations. The answers are saved in `.tenshi-frontend/specs/<screen>.json`; generate again with `--spec=` and no questions. `--defaults` skips the questions, and so does a run without a terminal (a CI, an AI agent).
@@ -31,20 +31,46 @@ It writes, from the contract:
 
 Only `*.generated.*` files are rewritten; the rest are written only when they do not exist. They go through the formatter of the project. The result is deterministic.
 
+### Where the screen goes
+
+| Area       | Who opens it                    | For                                                        |
+| ---------- | ------------------------------- | ---------------------------------------------------------- |
+| `app`      | the people who use your product | their daily work: patients, orders, notes                  |
+| `org`      | who runs a company              | the settings of the company, next to its members and roles |
+| `platform` | you, who run the SaaS           | what is the same for everybody, and the operations         |
+
+Without `--area`, a table where each company or each person has its own rows (`x-rows` in the contract) goes to `app`, and the
+others to `platform`. An entry of the menu only shows to who holds the permission of its list.
+
+### The icon and the card of the home
+
+`--icon=` gives the entry its icon in the menu and in the home; without it, all your tables have the same one. For things of a
+business there are `box`, `calendar`, `camera`, `cart`, `health`, `heart`, `note`, `paw`, `phone`, `pin`, `school`, `star`, `truck` and
+`wrench`, besides the ones the app uses. A name that does not exist answers with the whole list. To add one, a line in
+`src/components/shell/icons.tsx`.
+
+The card of the home says the `description` of the messages of the screen: write there what it is for, in one sentence.
+
 ### A module with several tables
 
 It gives **one screen per table**. `generate feature bookings`, with the tables `Appointment` and `BarberService`, writes `/org/appointment` and `/org/barber-service`, each one with its menu entry; both hide when the module `bookings` is off. For only one, name the table: `generate feature barber-service`. A name that does not exist stops and lists the ones of the contract.
 
 ### What each field becomes
 
-| In the backend                                               | On the screen                                                                                                                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@ManyToOne` to another table (`x-relation` in the contract) | A list to **choose by name**, with search. The list and the detail show the name, never the id. It asks for the permission to list that table: who lacks it sees no list |
-| `datetime`, `date`                                           | The calendar of the browser, on the clock of the project (`PLANS.TIMEZONE` of the backend)                                                                               |
-| `decimal`                                                    | A number with decimals                                                                                                                                                   |
-| `text` (`x-multiline`)                                       | A box of several lines. It is not a column of the list until you add it to `columns`                                                                                     |
-| `enum`                                                       | A list with its values in words (`values.<field>.<value>` in the messages)                                                                                               |
-| `user_id`, `tenant_id`                                       | Nothing: the backend writes them                                                                                                                                         |
+| In the backend                                               | On the screen                                                                                                                                                                                |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ManyToOne` to another table (`x-relation` in the contract) | A list to **choose by name**, with search. The list and the detail show the name, never the id. It asks for the permission to list that table: who lacks it sees no list                     |
+| `date`                                                       | A calendar without a time: the same day in every country                                                                                                                                     |
+| `datetime`                                                   | A calendar with the time, on the clock of the project (`PLANS.TIMEZONE` of the backend)                                                                                                      |
+| `decimal`                                                    | A number with decimals                                                                                                                                                                       |
+| `text` (`x-multiline`)                                       | A box of several lines. It is not a column of the list until you add it to `columns`                                                                                                         |
+| `options` (`enum` in the contract)                           | A list with its values in words (`values.<field>.<value>` in the messages). Only a new version of the app changes them                                                                       |
+| `list` (`x-list` in the contract)                            | A list with the options that whoever runs the SaaS edits in **Platform › Lists**. The screen always shows the name, also of an option that was removed. See [the lists of options](lists.md) |
+| `user_id`, `tenant_id`                                       | Nothing: the backend writes them                                                                                                                                                             |
+
+Not sure between `options`, `list` and another table? Ask who changes the options: [Which one do I choose?](lists.md#which-one-do-i-choose).
+
+The list of the screen also filters by the fields `options` and `list` that the backend accepts as query parameters.
 
 The name of the other table is its `name`, `title` or `label`, else its first text. To use another one, write it in the spec file: `{ "relationLabels": { "service_id": "code" } }`.
 
@@ -151,7 +177,7 @@ Creates the screen and its route in an existing feature and adds its `title` and
 
 ## Skills for AI agents
 
-In `.claude/skills/`, and in any project with the plugin (`/plugin marketplace add fabian7593/Tenshi-Backend`, then `/plugin install tenshi-frontend@tenshi`): `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` and `tenshi-frontend-ui-check`. Each step is one of the commands above; the skill asks the person when a decision is theirs. `AGENTS.md` holds the standard in short form.
+In `.claude/skills/`, and in any project with the plugin (`/plugin marketplace add fabian7593/Tenshi-Backend`, then `/plugin install tenshi-frontend@tenshi`): `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-landing`, `tenshi-frontend-review` and `tenshi-frontend-ui-check`. Each step is one of the commands above; the skill asks the person when a decision is theirs. `AGENTS.md` holds the standard in short form.
 
 ## Components page (development only)
 

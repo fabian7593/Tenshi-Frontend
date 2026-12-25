@@ -624,7 +624,7 @@
       }
     },
     "card": {
-      "featured": "最受欢迎",
+      "featured": "推荐",
       "everyone": "所有人均包含",
       "free": "免费",
       "once": "一次性付款",
@@ -667,14 +667,14 @@
         "ai": "AI"
       },
       "metrics": {
-        "members": "人员",
-        "client_workspaces": "客户空间",
-        "exports_per_month": "导出",
+        "members": "{count, plural, other {人员}}",
+        "client_workspaces": "{count, plural, other {客户空间}}",
+        "exports_per_month": "{count, plural, other {导出}}",
         "rag": {
-          "documents": "资料来源文件",
+          "documents": "{count, plural, other {资料来源文件}}",
           "storage_mb": "MB 文件空间"
         },
-        "customer_chat_conversations_per_month": "次网站聊天对话"
+        "customer_chat_conversations_per_month": "{count, plural, other {次网站聊天对话}}"
       },
       "features": {
         "branding": "你的 Logo 和颜色",

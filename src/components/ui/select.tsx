@@ -24,6 +24,9 @@ export interface SelectProps {
   id?: string;
   disabled?: boolean;
   className?: string;
+  /** The help and the error of its `Field`. */
+  "aria-describedby"?: string;
+  "aria-invalid"?: true;
 }
 
 /** A list of options in a popover, with the keyboard behavior of a native select. */
@@ -37,6 +40,8 @@ export function Select({
   id,
   disabled,
   className,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
 }: SelectProps) {
   return (
     <SelectPrimitive.Root
@@ -48,6 +53,8 @@ export function Select({
       <SelectPrimitive.Trigger
         id={id}
         aria-label={label}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
         className={cn(
           "inline-flex h-[46px] w-full items-center justify-between gap-2 rounded-md border border-border bg-surface-2 px-3.5 text-[15px] text-text transition-colors duration-[var(--duration)] hover:border-accent data-[state=open]:border-accent disabled:opacity-50 disabled:hover:border-border",
           className,

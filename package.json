@@ -1,6 +1,6 @@
 {
   "name": "tenshi-frontend",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Next.js front end for the Tenshi backend",
   "license": "Apache-2.0",
   "private": true,

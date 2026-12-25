@@ -162,6 +162,22 @@ const CASES: SwitchCase[] = [
     label: "Cache",
   },
   {
+    module: "udc",
+    user: USERS.superAdmin,
+    setup: [{ path: "/__lists", data: { on: true } }],
+    href: "/platform/lists",
+    home: "/platform",
+    label: "Lists",
+  },
+  {
+    module: "leads",
+    user: USERS.superAdmin,
+    setup: [{ path: "/__leads", data: { on: true } }],
+    href: "/platform/leads",
+    home: "/platform",
+    label: "Contacts",
+  },
+  {
     module: "mcp",
     user: USERS.superAdmin,
     setup: [{ path: "/__mcp", data: { on: true } }],

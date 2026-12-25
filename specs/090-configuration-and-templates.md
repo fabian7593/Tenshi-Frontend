@@ -172,7 +172,8 @@ backend offers, and `config check` warns about a difference.
 ## 8. Languages (phase 2j)
 
 **Five languages**, with the BCP 47 codes of the backend: `en` (default), `es`, `pt-BR`, `zh-CN`, `ja`. The address never
-carries the language.
+carries the language, except the public page: `/es` is the landing in Spanish, so a search engine finds it
+([150](150-landing.md), section 4.1).
 
 - **Which one a person gets**, the first that exists: the preference of the account (it comes with the session), the cookie
   `tenshi_locale` (one year, written on the first visit), `Accept-Language`, `I18N.DEFAULT_LOCALE`.

@@ -6,7 +6,7 @@ ofrece.
 ## Qué necesitas
 
 - Node.js 22.13 o más nuevo.
-- Un backend de Tenshi en marcha, 2.1 o más nuevo (tiene `GET /app/capabilities` y `GET /me/context`).
+- Un backend de Tenshi en marcha, 2.2 o más nuevo (tiene `GET /app/capabilities` y `GET /me/context`).
 - La llave de la API que el backend espera en `x-api-key` (su `SECRET_API_KEY`).
 
 ## Con Claude Code: una frase
@@ -39,7 +39,8 @@ En PowerShell hay que poner el doble guion entre comillas: `npm run tf '--' init
 2. Pregunta la plantilla (`neon`, `halo`, `ink`) y, si quieres, un color de acento.
 3. Pregunta la navegación en el teléfono (`tabs` o `drawer`), el rastro de la página, la paleta de comandos y los
    selectores de tema y de idioma.
-4. Pregunta qué funciones ocultar aunque el backend las ofrezca.
+4. Pregunta qué funciones ocultar aunque el backend las ofrezca, y si quieres una página pública, una
+   [landing](landing.md) (un sistema interno no la necesita).
 5. Escribe `tenshi-frontend-config.json` (solo lo que se aparta de los valores por defecto) y `.env.local` (la
    dirección, la llave de la API que escribes sin verla, una llave de sesión generada y el origen). Nunca pisa los
    nombres que `.env.local` ya tiene.
@@ -56,7 +57,7 @@ npm run tf -- init --yes --answers=answers.json   # el archivo de respuestas nun
 
 Todas las banderas: `--name`, `--tagline`, `--backend`, `--backend-env`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
 `--command-palette`, `--theme-mode`, `--user-can-change-theme`, `--language-switcher`, `--hide` (lista de funciones
-separada por comas), `--locales`, `--default-locale`, `--force` (sobrescribe un `tenshi-frontend-config.json`
+separada por comas), `--landing` (`none`, `self-service`, `demo`, `ai` o `waitlist`), `--locales`, `--default-locale`, `--force` (sobrescribe un `tenshi-frontend-config.json`
 existente; el de ejemplo de un clon nuevo no necesita `--force`).
 
 Otro puerto: `--origin=http://localhost:3101`. Desde entonces `npm run dev` arranca ahí.

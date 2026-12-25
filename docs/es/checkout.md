@@ -64,21 +64,23 @@ permiso y el backend decide.
 1. La web envía la petición al backend con una cabecera `Idempotency-Key` hecha para este intento.
 2. El backend responde con el pago y lo que sigue (`next_action`). La web lo sigue:
 
-| El backend dice                            | La web hace                                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `next_action: none` y `succeeded`          | Muestra «Pago confirmado» (el único éxito que existe)                                                                    |
-| Una suscripción y **ningún** pago (`null`) | También listo: no había nada que cobrar (un cambio sin costo). Nunca se lee como pago fallido                            |
-| `refunded` o `partially_refunded`          | Un neutro «Este pago fue reembolsado». Nunca un éxito: el dinero volvió                                                  |
-| `redirect`                                 | Va a la página de pago del proveedor (solo `https`, o `http` en esta máquina para desarrollo)                            |
-| `authenticate`                             | El banco pide confirmar (3-D Secure) y la página de regreso le pregunta al backend                                       |
-| `embedded`                                 | El formulario de la tarjeta del proveedor dentro de la página y la página de regreso pregunta                            |
-| `manual_instructions`                      | Los datos de la transferencia y la subida del comprobante; el pago sigue `pending` hasta aprobarse                       |
-| Cualquier otra                             | «No disponible aquí». Nunca un éxito                                                                                     |
-| `failed`                                   | Dice por qué (el código del backend, en el idioma del cliente) y ofrece **Intentar de nuevo**                            |
-| `unknown`                                  | «Estamos confirmando tu pago. No vuelvas a pagar.»                                                                       |
-| `409` con `reason: payment_being_verified` | El mismo texto que `unknown`: otro pago de la persona tiene un resultado desconocido                                     |
-| Cualquier otro `409` (sin `reason`)        | Un error común: el pago no puede dar ese paso. Después de cancelar, la web lee el pago para decir cómo terminó de verdad |
-| Sin respuesta (red, tiempo, 5xx)           | «No recibimos respuesta y el pago anterior puede haberse hecho.» Se puede repetir el intento                             |
+| El backend dice                                 | La web hace                                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `next_action: none` y `succeeded`               | Muestra «Pago confirmado» (el único éxito que existe)                                                                    |
+| Una suscripción y **ningún** pago (`null`)      | También listo: no había nada que cobrar (un cambio sin costo). Nunca se lee como pago fallido                            |
+| `refunded` o `partially_refunded`               | Un neutro «Este pago fue reembolsado». Nunca un éxito: el dinero volvió                                                  |
+| `redirect`                                      | Va a la página de pago del proveedor (solo `https`, o `http` en esta máquina para desarrollo)                            |
+| `authenticate`                                  | El banco pide confirmar (3-D Secure) y la página de regreso le pregunta al backend                                       |
+| `embedded`                                      | El formulario de la tarjeta del proveedor dentro de la página y la página de regreso pregunta                            |
+| `manual_instructions`                           | Los datos de la transferencia y la subida del comprobante; el pago sigue `pending` hasta aprobarse                       |
+| Cualquier otra                                  | «No disponible aquí». Nunca un éxito                                                                                     |
+| `failed`                                        | Dice por qué (el código del backend, en el idioma del cliente) y ofrece **Intentar de nuevo**                            |
+| `unknown`                                       | «Estamos confirmando tu pago. No vuelvas a pagar.»                                                                       |
+| `409` con `reason: payment_being_verified`      | El mismo texto que `unknown`: otro pago de la persona tiene un resultado desconocido                                     |
+| Cualquier otro `409` (sin `reason`)             | Un error común: el pago no puede dar ese paso. Después de cancelar, la web lee el pago para decir cómo terminó de verdad |
+| `502` con `reason: provider_refused`            | El proveedor dijo que no: «No se cobró nada. Prueba otra forma de pago». El intento terminó                              |
+| `503` con `reason: provider_not_configured`     | Esa forma de pagar todavía no tiene claves: «No se cobró nada: elige otra»                                               |
+| Sin respuesta (red, tiempo, cualquier otro 5xx) | «No recibimos respuesta y el pago anterior puede haberse hecho.» Se puede repetir el intento                             |
 
 ### Por qué hay una clave por intento
 
@@ -90,11 +92,11 @@ el primer resultado en vez de cobrar otra vez. La regla de la web:
 - La clave se guarda **junto con los datos del intento** (la forma de pagar, la tarjeta de prueba) en la pestaña
   (`sessionStorage`, un lugar por dirección de checkout). El backend responde `422` a la misma clave con otros datos, así
   que un reintento debe enviar **exactamente** la misma clave y los mismos datos.
-- Cuando **no llegó respuesta** (se cayó la red entre el navegador y la web, un tiempo agotado, un 5xx) la clave se queda.
+- Cuando **no llegó respuesta** (se cayó la red entre el navegador y la web, un tiempo agotado, un 5xx que no dice que no se cobró nada) la clave se queda.
   La página dice que el pago anterior puede haberse hecho, los selectores de la forma de pagar quedan bloqueados, y pulsar
   otra vez envía la **misma** clave con los **mismos** datos: no se cobra dos veces. Recargar o volver atrás encuentra el
   intento otra vez.
-- Cuando el backend **sí respondió** (pagó, rechazó, falló, desconocido, `409`), el intento terminó y la clave se olvida. El
+- Cuando el backend **sí respondió** (pagó, rechazó, falló, desconocido, `409`, o un `502` o `503` que dice que no se cobró nada), el intento terminó y la clave se olvida. El
   siguiente usa una clave **nueva**, porque un nuevo intento tras un fallo es un pago nuevo. Otro plan tiene su propio
   lugar, así que elegir otro plan a propósito nunca reutiliza la clave del primero.
 - Cuando la web **rechaza la llamada en su puerta** porque otra pestaña cambió de empresa (la ventana «Esta página quedó

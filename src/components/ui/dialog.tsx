@@ -3,11 +3,12 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./button";
 import { cn } from "./cn";
 import { Field } from "./field";
 import { Input } from "./input";
+import { useWindowFocus } from "./window-focus";
 
 export interface DialogProps {
   open?: boolean;
@@ -23,16 +24,6 @@ export interface DialogProps {
   mustChoose?: boolean;
 }
 
-const FIRST_FIELD = [
-  "input:not([type=hidden])",
-  "textarea",
-  "select",
-  "[role=combobox]",
-  "[role=radio]",
-]
-  .map((selector) => `${selector}:not(:disabled)`)
-  .join(", ");
-
 /** A centered window over the page. Focus is trapped, Escape closes it and focus returns to the trigger. */
 export function Dialog({
   open,
@@ -46,9 +37,9 @@ export function Dialog({
   mustChoose = false,
 }: DialogProps) {
   const t = useTranslations("ui");
-  // A dialog opened by state, without a trigger, gives the focus back to what had it before (a trigger does it by itself)
-  const opener = useRef<HTMLElement | null>(null);
-  const content = useRef<HTMLDivElement>(null);
+  const { content, onOpenAutoFocus, onCloseAutoFocus } = useWindowFocus({
+    hasTrigger: trigger !== undefined,
+  });
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       {trigger === undefined ? null : (
@@ -60,24 +51,8 @@ export function Dialog({
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
           {...(mustChoose ? { role: "alertdialog" } : {})}
           ref={content}
-          onOpenAutoFocus={(event) => {
-            opener.current =
-              document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            // The first field gets the focus, not the (i) next to its label: the person types at once,
-            // and Escape closes the window instead of a note that opened by itself
-            const field = content.current?.querySelector<HTMLElement>(FIRST_FIELD);
-            if (field === null || field === undefined) return;
-            event.preventDefault();
-            field.focus();
-            // What it already says is selected, as the focus Radix gives by itself: typing writes over it
-            if (field instanceof HTMLInputElement) field.select();
-          }}
-          onCloseAutoFocus={(event) => {
-            if (trigger !== undefined || opener.current === null || !opener.current.isConnected)
-              return;
-            event.preventDefault();
-            opener.current.focus();
-          }}
+          onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
             "fixed start-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-surface p-6 shadow-pop rtl:translate-x-1/2",
             "animate-[tw-pop-in_var(--duration-slow)_var(--ease)]",

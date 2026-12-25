@@ -540,6 +540,68 @@
       },
       "additionalProperties": false
     },
+    "LANDING": {
+      "default": {
+        "ENABLED": false,
+        "TYPE": "self-service",
+        "HERO": "auto"
+      },
+      "type": "object",
+      "properties": {
+        "ENABLED": {
+          "default": false,
+          "description": "\"true\": the address of the app shows the landing to visitors without a session. \"false\": it goes to the sign-in, as always",
+          "type": "boolean"
+        },
+        "TYPE": {
+          "default": "self-service",
+          "description": "\"self-service\": people buy alone and see the prices. \"demo\": they ask for a demo first. \"ai\": the product is what its AI does. \"waitlist\": it is not ready yet",
+          "type": "string",
+          "enum": [
+            "self-service",
+            "demo",
+            "ai",
+            "waitlist"
+          ]
+        },
+        "HERO": {
+          "default": "auto",
+          "description": "How the page opens. \"auto\": the one of the type",
+          "type": "string",
+          "enum": [
+            "auto",
+            "window",
+            "statement",
+            "conversation",
+            "poster"
+          ]
+        },
+        "SECTIONS": {
+          "description": "The sections after the opening, in order. Without it, the ones of the type",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "benefits",
+              "steps",
+              "example",
+              "audience",
+              "plans",
+              "security",
+              "questions",
+              "form",
+              "closing"
+            ]
+          }
+        },
+        "IMAGE": {
+          "description": "The picture of the links people share (1200 x 630), a file of /public",
+          "type": "string",
+          "pattern": "^\\/(?!\\/)[A-Za-z0-9._/-]+\\.(png|jpe?g)$"
+        }
+      },
+      "additionalProperties": false
+    },
     "I18N": {
       "default": {
         "DEFAULT_LOCALE": "en",

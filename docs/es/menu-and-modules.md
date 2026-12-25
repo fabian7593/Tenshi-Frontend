@@ -8,13 +8,13 @@ grupos, y lo que está apagado simplemente no está.
 El menú de la plataforma (el super admin) tiene cinco grupos. Cada uno se pliega, y el menú lo recuerda para cada
 persona (una cookie, por un año):
 
-| Grupo         | Qué tiene adentro                                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------------------------- |
-| Personas      | Usuarios, roles, empresas                                                                                       |
-| Negocio       | Planes, suscripciones, pagos, cupones, créditos, métricas                                                       |
-| IA            | La IA, sus prompts, su uso, la búsqueda                                                                         |
-| Operaciones   | Tareas en segundo plano, archivos, correo y notificaciones, auditoría, registros, caché, feature flags, módulos |
-| Integraciones | Webhooks, herramientas de IA                                                                                    |
+| Grupo         | Qué tiene adentro                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Personas      | Usuarios, roles, empresas                                                                                                           |
+| Negocio       | Planes, suscripciones, pagos, cupones, créditos, métricas                                                                           |
+| IA            | La IA, sus prompts, su uso, la búsqueda                                                                                             |
+| Operaciones   | Tareas en segundo plano, archivos, listas de opciones, correo y notificaciones, auditoría, registros, caché, feature flags, módulos |
+| Integraciones | Webhooks, herramientas de IA                                                                                                        |
 
 Tres reglas lo mantienen tranquilo:
 

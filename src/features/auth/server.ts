@@ -24,5 +24,9 @@ export {
 } from "./require-context";
 export { handleSiteAccess } from "./site-landing";
 export { endSession } from "./end-session";
+/** The address of the visitor for the limits of the backend, for the public forms of other features. */
+export { visitorIp } from "./visitor-ip";
 export { readChallengePending } from "./challenge";
 export { companyGateCovers } from "./consent-gate-rules";
+/** Changing the theme from a public page that must stay light: `index.ts` brings the forms of the sign-in with it. */
+export { setPreferenceAction } from "./actions/preferences";

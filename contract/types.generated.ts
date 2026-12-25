@@ -2973,6 +2973,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave an email on the landing page
+         * @description Public: it needs the API key and no account. It answers the same when that email was already there, so nobody finds out who asked. website is a field people do not see: with something in it nothing is kept. 429 after LEADS.RATE_LIMIT.
+         */
+        post: operations["postLeads"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leads/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a contact for good
+         * @description The row goes, with everything about the person: use it when somebody asks you to forget them.
+         */
+        delete: operations["deleteLeadsDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leads/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say where a contact is, or write a note
+         * @description What the person wrote never changes. The audit keeps which fields changed, not the notes.
+         */
+        put: operations["putLeadsEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leads/get_all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The contacts of the landing page
+         * @description The newest first. q searches the email, the name and the company.
+         */
+        get: operations["getLeadsGetAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/Log/add": {
         parameters: {
             query?: never;
@@ -7026,7 +7106,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a new value of a list */
+        /**
+         * Add an option to a list
+         * @description Without code (what a screen sends), one is made from the type and the name, and an option that was removed with that name comes back.
+         */
         post: operations["postUdcAdd"];
         delete?: never;
         options?: never;
@@ -7163,6 +7246,60 @@ export interface paths {
         /** List the values of the lists */
         get: operations["getUdcGetAll"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/udc/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every list of options, the ones a form uses first */
+        get: operations["getUdcLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/udc/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The options of a list, for the form that has it (any session)
+         * @description Only a list that a field uses (x-list in the contract); another one answers 404. An option with is_active false was removed: a form does not offer it, and a row that has it still shows its name.
+         */
+        get: operations["getUdcOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/udc/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put the options of a list in order */
+        put: operations["putUdcOrder"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8207,6 +8344,8 @@ export interface components {
             value2?: string | null;
             country_iso_code?: string | null;
             metadata?: unknown;
+            translations?: unknown;
+            position?: number;
             /** Format: date-time */
             created_date?: string;
             /** Format: date-time */
@@ -8217,13 +8356,15 @@ export interface components {
         UnitDynamicCentralInput: {
             code?: string;
             name?: string;
-            value1?: string | null;
             type?: string | null;
             father_code?: string | null;
             description?: string | null;
+            value1?: string | null;
             value2?: string | null;
             country_iso_code?: string | null;
             metadata?: unknown;
+            translations?: unknown;
+            position?: number;
         };
         /** User */
         User: {
@@ -16112,6 +16253,7 @@ export interface operations {
                      *           "on_limit": "close_oldest"
                      *         },
                      *         "news_emails": true,
+                     *         "leads": false,
                      *         "languages": [
                      *           "en",
                      *           "es",
@@ -16228,6 +16370,7 @@ export interface operations {
                                 on_limit?: "close_oldest" | "refuse_new";
                             };
                             news_emails?: boolean;
+                            leads?: boolean;
                             languages?: string[];
                             /** @description What a front end needs for the screens of the notifications */
                             notifications?: {
@@ -22331,6 +22474,261 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    postLeads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "demo",
+                 *       "email": "maria@example.com",
+                 *       "name": "Maria Rojas",
+                 *       "company": "Corner Bakery",
+                 *       "message": "We have 3 shops. Can we see it on Thursday?",
+                 *       "language": "en"
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description demo: wants to see it with somebody; waitlist: wants to know when it opens
+                     * @enum {string}
+                     */
+                    kind: "demo" | "waitlist";
+                    /** Format: email */
+                    email: string;
+                    name?: string | null;
+                    company?: string | null;
+                    message?: string | null;
+                    /** @description The language of the page, to answer in it */
+                    language?: string | null;
+                    /** @description Leave it empty (it catches robots) */
+                    website?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "received": true
+                     *       },
+                     *       "info": "Leave an email on the landing page"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteLeadsDelete: {
+        parameters: {
+            query?: {
+                id?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 14
+                     *       },
+                     *       "info": "Delete a contact for good"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putLeadsEdit: {
+        parameters: {
+            query?: {
+                id?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "status": "contacted",
+                 *       "notes": "Demo on Thursday at 10"
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "won" | "lost";
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 14,
+                     *         "kind": "demo",
+                     *         "email": "maria@example.com",
+                     *         "name": "Maria Rojas",
+                     *         "company": "Corner Bakery",
+                     *         "message": "We have 3 shops. Can we see it on Thursday?",
+                     *         "language": "en",
+                     *         "status": "contacted",
+                     *         "notes": "Demo on Thursday at 10",
+                     *         "created_date": "2026-12-22T15:04:05.000Z",
+                     *         "updated_date": "2026-12-22T15:04:05.000Z"
+                     *       },
+                     *       "info": "Say where a contact is, or write a note"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getLeadsGetAll: {
+        parameters: {
+            query?: {
+                sort?: "created_date" | "email" | "name" | "company" | "kind" | "status";
+                order?: "asc" | "desc";
+                q?: string;
+                kind?: string;
+                status?: string;
+                created_date_from?: string;
+                created_date_to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 14,
+                     *           "kind": "demo",
+                     *           "email": "maria@example.com",
+                     *           "name": "Maria Rojas",
+                     *           "company": "Corner Bakery",
+                     *           "message": "We have 3 shops. Can we see it on Thursday?",
+                     *           "language": "en",
+                     *           "status": "new",
+                     *           "notes": null,
+                     *           "created_date": "2026-12-22T15:04:05.000Z",
+                     *           "updated_date": "2026-12-22T15:04:05.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The contacts of the landing page",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postLogAdd: {
         parameters: {
             query?: never;
@@ -22913,7 +23311,7 @@ export interface operations {
                     auth_header?: string;
                     /** @description The secret: kept encrypted and never answered */
                     credentials?: string | null;
-                    /** @description The tools Tenshi may call (approval: a person approves every call first) */
+                    /** @description The tools Tenshi may call (approval: a person approves every call first; true unless it says false) */
                     tools?: {
                         name: string;
                         approval?: boolean;
@@ -23030,7 +23428,7 @@ export interface operations {
                     auth_header?: string;
                     /** @description The secret: kept encrypted and never answered */
                     credentials?: string | null;
-                    /** @description The tools Tenshi may call (approval: a person approves every call first) */
+                    /** @description The tools Tenshi may call (approval: a person approves every call first; true unless it says false) */
                     tools?: {
                         name: string;
                         approval?: boolean;
@@ -39757,18 +40155,43 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "code": "<code>",
-                 *       "name": "<name>",
-                 *       "value1": "<value1>",
-                 *       "type": "<type>",
-                 *       "father_code": "<father_code>",
-                 *       "description": "<description>",
-                 *       "value2": "<value2>",
-                 *       "country_iso_code": "<country_iso_code>",
-                 *       "metadata": null
+                 *       "type": "PET_KIND",
+                 *       "name": "Dog",
+                 *       "translations": {
+                 *         "es": {
+                 *           "name": "Perro"
+                 *         }
+                 *       }
                  *     }
                  */
-                "application/json": components["schemas"]["UnitDynamicCentralInput"] & Record<string, never>;
+                "application/json": {
+                    /** @description The list (GET /udc/lists) */
+                    type?: string | null;
+                    /** @description What the rows keep: it never changes. Leave it out and Tenshi makes it */
+                    code?: string;
+                    /** @description The name people see (the original: the one of who has no translation) */
+                    name: string;
+                    /** @description language -> its texts, for example { "es": { "name": "Equipo" } }. Only what is sent changes: an empty text (or null) removes that translation, null in a language removes the language and null for everything removes them all. Only the languages that are on (GET /app/capabilities); anything else answers 400 with data.errors (translations.es.name) */
+                    translations?: {
+                        [key: string]: {
+                            name?: string | null;
+                            description?: string | null;
+                        } | null;
+                    } | null;
+                    /** @description What it is, for who edits the list */
+                    description?: string | null;
+                    /** @description The code of the option it is under, in another list */
+                    father_code?: string | null;
+                    /** @description A value for the code of the application */
+                    value1?: string | null;
+                    /** @description Another value for the code of the application */
+                    value2?: string | null;
+                    country_iso_code?: string | null;
+                    /** @description More data for the code of the application, at most 10000 characters of JSON */
+                    metadata?: Record<string, never> | null;
+                    /** @description Its place in the list (PUT /udc/order moves them all at once) */
+                    position?: number;
+                };
             };
         };
         responses: {
@@ -39796,12 +40219,14 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "Create a new value of a list"
+                     *       "info": "Add an option to a list"
                      *     }
                      */
                     "application/json": {
@@ -39832,13 +40257,15 @@ export interface operations {
                  *       {
                  *         "code": "<code>",
                  *         "name": "<name>",
-                 *         "value1": "<value1>",
                  *         "type": "<type>",
                  *         "father_code": "<father_code>",
                  *         "description": "<description>",
+                 *         "value1": "<value1>",
                  *         "value2": "<value2>",
                  *         "country_iso_code": "<country_iso_code>",
-                 *         "metadata": null
+                 *         "metadata": null,
+                 *         "translations": null,
+                 *         "position": 0
                  *       }
                  *     ]
                  */
@@ -39870,6 +40297,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -39927,6 +40356,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -39996,6 +40427,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -40033,13 +40466,15 @@ export interface operations {
                  * @example {
                  *       "code": "<code>",
                  *       "name": "<name>",
-                 *       "value1": "<value1>",
                  *       "type": "<type>",
                  *       "father_code": "<father_code>",
                  *       "description": "<description>",
+                 *       "value1": "<value1>",
                  *       "value2": "<value2>",
                  *       "country_iso_code": "<country_iso_code>",
-                 *       "metadata": null
+                 *       "metadata": null,
+                 *       "translations": null,
+                 *       "position": 0
                  *     }
                  */
                 "application/json": components["schemas"]["UnitDynamicCentralInput"];
@@ -40070,6 +40505,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -40107,13 +40544,15 @@ export interface operations {
                  *       {
                  *         "code": "<code>",
                  *         "name": "<name>",
-                 *         "value1": "<value1>",
                  *         "type": "<type>",
                  *         "father_code": "<father_code>",
                  *         "description": "<description>",
+                 *         "value1": "<value1>",
                  *         "value2": "<value2>",
                  *         "country_iso_code": "<country_iso_code>",
-                 *         "metadata": null
+                 *         "metadata": null,
+                 *         "translations": null,
+                 *         "position": 0
                  *       }
                  *     ]
                  */
@@ -40145,6 +40584,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -40180,13 +40621,15 @@ export interface operations {
                  * @example {
                  *       "code": "<code>",
                  *       "name": "<name>",
-                 *       "value1": "<value1>",
                  *       "type": "<type>",
                  *       "father_code": "<father_code>",
                  *       "description": "<description>",
+                 *       "value1": "<value1>",
                  *       "value2": "<value2>",
                  *       "country_iso_code": "<country_iso_code>",
                  *       "metadata": null,
+                 *       "translations": null,
+                 *       "position": 0,
                  *       "ids": [
                  *         "<ids>"
                  *       ]
@@ -40222,6 +40665,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -40279,6 +40724,8 @@ export interface operations {
                      *         "value2": "<value2>",
                      *         "country_iso_code": "<country_iso_code>",
                      *         "metadata": null,
+                     *         "translations": null,
+                     *         "position": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z",
                      *         "user_id": "<user_id>",
@@ -40343,6 +40790,8 @@ export interface operations {
                      *           "value2": "<value2>",
                      *           "country_iso_code": "<country_iso_code>",
                      *           "metadata": null,
+                     *           "translations": null,
+                     *           "position": 0,
                      *           "created_date": "2026-01-01T00:00:00.000Z",
                      *           "updated_date": "2026-01-01T00:00:00.000Z",
                      *           "user_id": "<user_id>",
@@ -40363,6 +40812,173 @@ export interface operations {
                         data: components["schemas"]["UnitDynamicCentral"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getUdcLists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "type": "PET_KIND",
+                     *           "name": "Kinds of pet",
+                     *           "description": null,
+                     *           "items": 3,
+                     *           "used": true
+                     *         }
+                     *       ],
+                     *       "info": "Every list of options, the ones a form uses first"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            type: string;
+                            /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                            name: string;
+                            /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                            description: string | null;
+                            /** @description How many options it has now */
+                            items: number;
+                            /** @description false: no field of the application uses it */
+                            used: boolean;
+                        }[];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getUdcOptions: {
+        parameters: {
+            query?: {
+                type?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "code": "PET_KIND_DOG",
+                     *           "name": "Dog",
+                     *           "is_active": true
+                     *         }
+                     *       ],
+                     *       "info": "The options of a list, for the form that has it (any session)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            /** @description What the row keeps */
+                            code: string;
+                            /** @description In the language of Accept-Language; the original text when it has no version in that language */
+                            name: string;
+                            is_active: boolean;
+                        }[];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putUdcOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "type": "PET_KIND",
+                 *       "ids": [
+                 *         2,
+                 *         1,
+                 *         3
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    type: string;
+                    ids: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Put the options of a list in order"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
                     };
                 };
             };

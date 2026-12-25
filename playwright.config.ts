@@ -27,7 +27,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
   timeout: 60_000,
-  outputDir: E2E.copy === 0 ? "test-results" : `test-results/copy-${E2E.copy}`,
+  // One folder per copy, never one inside another: a run empties its own when it starts
+  outputDir: `test-results/copy-${E2E.copy}`,
   use: { baseURL: E2E.webOrigin, trace: "retain-on-failure" },
   projects: allBrowsers
     ? ALL_PROJECTS
@@ -37,7 +38,7 @@ export default defineConfig({
       command: "node node_modules/tsx/dist/cli.mjs e2e/mock-backend/main.ts",
       url: `${E2E.mockUrl}/__calls`,
       reuseExistingServer: !process.env.CI,
-      timeout: 30_000,
+      timeout: 120_000,
     },
     {
       command: `node node_modules/next/dist/bin/next start -p ${E2E.webPort}`,
@@ -45,7 +46,7 @@ export default defineConfig({
       ...(process.env.E2E_WEB_DIR === undefined ? {} : { cwd: process.env.E2E_WEB_DIR }),
       url: `${E2E.webOrigin}/api/health`,
       reuseExistingServer: !process.env.CI,
-      timeout: 60_000,
+      timeout: 120_000,
       env: {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
