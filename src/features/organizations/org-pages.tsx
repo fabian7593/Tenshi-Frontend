@@ -6,7 +6,7 @@ import { EmptyState, PageHeader, TabNav } from "@/components/ui";
 import { can, canOpen, type SessionContext } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { clientsTabsShow } from "@/features/agency/server";
-import { loadSaas, requireContext } from "@/features/auth/server";
+import { loadBilling, loadSaas, requireContext } from "@/features/auth/server";
 import { SeatOffer } from "@/features/billing";
 import { loadSeatOffer } from "@/features/billing/server";
 import { NoAccess, moreTabs, openPage, pageCrumbs } from "@/features/home";
@@ -149,11 +149,12 @@ export async function MembersPage({ searchParams }: { searchParams: Promise<Sear
   if (organization === null) return <NoAccess />;
   const state = parseTableState(await searchParams, MEMBERS_TABLE);
   const canInvite = can(context, "organization.invite");
-  const [members, roles, seats, waiting, t] = await Promise.all([
+  const [members, roles, seats, waiting, billing, t] = await Promise.all([
     listMembers(session, toBackendQuery(state)),
     listRoles(session),
     seatsOn ? loadSeats(session) : null,
     seatsOn ? countPending(session) : null,
+    loadBilling(),
     getTranslations("organizations"),
   ]);
   const failed = !members.ok || !roles.ok;
@@ -200,6 +201,7 @@ export async function MembersPage({ searchParams }: { searchParams: Promise<Sear
         offered={offered}
         roleFilter={known}
         companyName={organization.name}
+        savedCards={billing.paymentMethods}
         error={failed}
       />
     </OrgFrame>

@@ -95,6 +95,7 @@
       "open": "Hand over…",
       "dialogTitle": "Hand {name} over to {person}?",
       "explain": "You will lose access to {name} and its people, data and billing. This cannot be undone from the agency; the client may keep you as a collaborator.",
+      "explainCard": "Any card your agency saved in {name} is taken out and never charged again. The plan goes on until the day it is already paid for; from then on {person} pays it.",
       "confirm": "Hand over",
       "cancel": "Cancel",
       "done": "{name} was handed over."

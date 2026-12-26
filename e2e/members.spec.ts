@@ -100,6 +100,9 @@ test.describe("members", () => {
     await rowMenu(page, "Mara Manager", "Hand over the company");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Hand Acme Inc. over to Mara Manager");
+    // Their card does not stay behind, and the new owner is the one who pays from now on
+    await expect(dialog).toContainText("it is taken out and never charged again");
+    await expect(dialog).toContainText("from then on Mara Manager pays it");
     const confirm = dialog.getByRole("button", { name: "Hand over" });
     await expect(confirm).toBeDisabled();
     await dialog.getByRole("combobox", { name: "Your role afterwards" }).click();

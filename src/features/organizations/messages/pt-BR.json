@@ -219,6 +219,7 @@
       "body": "{company} passa a ser de {name}.",
       "effectOwner": "{name} pode encerrar a empresa, gerenciar a cobrança e transferi-la de novo.",
       "effectYou": "Você continua na empresa com a função que escolher abaixo. Você não pode recuperar a propriedade, a menos que {name} a transfira.",
+      "effectCard": "Se você salvou um cartão nesta empresa, ele é removido e não volta a ser cobrado. O plano continua até o dia que já está pago; a partir daí, {name} paga.",
       "effectSignIn": "Sua sessão nesta empresa termina: você entra de novo com sua nova função.",
       "roleLabel": "Sua função depois",
       "roleHint": "Se você deixar o sistema escolher, vira administrador quando a empresa tem essa função, e membro quando não tem.",

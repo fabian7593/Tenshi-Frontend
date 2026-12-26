@@ -95,6 +95,7 @@
       "open": "Entregar…",
       "dialogTitle": "Entregar {name} a {person}?",
       "explain": "Você vai perder o acesso a {name} e às suas pessoas, dados e cobrança. Isto não pode ser desfeito pela agência; o cliente pode manter você como colaborador.",
+      "explainCard": "Os cartões que sua agência salvou em {name} são removidos e não voltam a ser cobrados. O plano continua até o dia que já está pago; a partir daí, {person} paga.",
       "confirm": "Entregar",
       "cancel": "Cancelar",
       "done": "{name} foi entregue."

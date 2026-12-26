@@ -95,6 +95,7 @@
       "open": "移交…",
       "dialogTitle": "要将{name}移交给{person}吗？",
       "explain": "你将失去对{name}及其人员、数据和账单的访问权限。代理机构无法撤销此操作；客户可以将你保留为协作方。",
+      "explainCard": "你的代理机构在{name}保存的银行卡会被移除，以后不会再扣款。套餐会持续到已付款的日期；之后由{person}付款。",
       "confirm": "移交",
       "cancel": "取消",
       "done": "{name}已移交。"

@@ -29,11 +29,14 @@ export function TransferCard({
   clientId,
   clientName,
   people,
+  savedCards,
   paused = false,
 }: {
   clientId: string;
   clientName: string;
   people: readonly PossibleOwner[];
+  /** Cards can be saved in this project: the confirmation says what happens to the ones of the agency. */
+  savedCards: boolean;
   paused?: boolean;
 }) {
   const t = useTranslations("agency.transfer");
@@ -131,7 +134,13 @@ export function TransferCard({
         confirmText={clientName}
         pending={pending}
         onConfirm={confirm}
-      />
+      >
+        {savedCards && chosen !== undefined ? (
+          <p className="m-0 text-sm text-muted">
+            {t("explainCard", { name: clientName, person: nameOf(chosen) })}
+          </p>
+        ) : null}
+      </ConfirmDialog>
     </Card>
   );
 }

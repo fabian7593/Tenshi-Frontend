@@ -35,7 +35,7 @@ const row = (patch: Partial<MemberView>): MemberView => ({
   ...patch,
 });
 
-const show = () =>
+const show = (savedCards = true) =>
   renderIntl(
     <MembersTable
       rows={[
@@ -58,13 +58,14 @@ const show = () =>
           suspended: true,
           canManage: true,
         }),
-        row({ id: "4", name: "Ada Active", isSelf: false, canManage: true }),
+        row({ id: "4", name: "Ada Active", isSelf: false, canManage: true, canTransfer: true }),
       ]}
       total={4}
       state={parseTableState({}, MEMBERS_TABLE)}
       offered={[{ code: "member", name: "Member", level: 10, assignable: true }]}
       roleFilter={[]}
       companyName="Acme Inc."
+      savedCards={savedCards}
     />,
   );
 
@@ -143,5 +144,28 @@ describe("suspending a member", () => {
     await vi.waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+  });
+});
+
+describe("handing the company over", () => {
+  const openHandOver = async (savedCards: boolean) => {
+    const { user } = show(savedCards);
+    await user.click(
+      screen.getAllByRole("button", { name: "Actions for Ada Active" })[0] as HTMLElement,
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Hand over the company" }));
+    return screen.getByRole("dialog", { name: /Ada Active/ });
+  };
+
+  it("says that the saved card of whoever leaves is taken out, and who pays from then on", async () => {
+    const dialog = await openHandOver(true);
+    expect(dialog).toHaveTextContent(
+      "If you saved a card in this company, it is taken out and never charged again.",
+    );
+    expect(dialog).toHaveTextContent("from then on Ada Active pays it.");
+  });
+
+  it("says nothing about cards in a project that keeps none", async () => {
+    expect(await openHandOver(false)).not.toHaveTextContent(/card/i);
   });
 });

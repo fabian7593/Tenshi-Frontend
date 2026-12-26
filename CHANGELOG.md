@@ -4,6 +4,14 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-26
+
+It needs Tenshi Backend 2.4.1.
+
+### Fixed
+
+- **Handing a company over says what happens to the saved card.** The window of Members, and the one an agency uses for a client space, say that the card of whoever leaves is taken out, until when the plan goes on and who pays it from then on.
+
 ## [2.4.0] - 2026-12-26
 
 It needs Tenshi Backend 2.4.0. The screens do not change: what changes is the installation with Docker and the guides.

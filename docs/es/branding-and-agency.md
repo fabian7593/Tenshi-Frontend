@@ -283,7 +283,9 @@ Cuando el trabajo termina o el cliente quiere su espacio, la agencia lo **entreg
 3. **Escribe el nombre del espacio** para confirmar. Solo el dueño de la agencia puede hacerlo.
 
 La persona queda como **dueña** del espacio. La agencia pierde el acceso de inmediato y las sesiones de su gente terminan. El
-espacio sale de la cuenta de `client_workspaces` y, si la agencia tiene white label, deja de heredar su marca.
+espacio sale de la cuenta de `client_workspaces` y, si la agencia tiene white label, deja de heredar su marca. Las tarjetas
+que la agencia guardó en el espacio se quitan y no se vuelven a cobrar: la ventana lo dice antes de confirmar. Si el espacio
+tenía su propio plan, sigue hasta el día que ya está pagado, y desde ahí lo paga su dueño nuevo (le llega un aviso).
 
 > **¿Por qué «primero invita, luego elige»?** El espacio debe tener un dueño real antes de salir de la agencia, o
 > quedaría sin nadie. El backend rechaza a quien no sea miembro (nunca inventa un dueño). El nombre escrito es la protección

@@ -69,6 +69,7 @@ export function MembersTable({
   offered,
   roleFilter,
   companyName,
+  savedCards,
   error,
 }: {
   rows: readonly MemberView[];
@@ -78,6 +79,8 @@ export function MembersTable({
   offered: readonly RoleOption[];
   roleFilter: readonly RoleOption[];
   companyName: string;
+  /** Cards can be saved in this project: whoever hands the company over reads what happens to theirs. */
+  savedCards: boolean;
   error?: boolean;
 }) {
   const t = useTranslations("organizations.members");
@@ -291,6 +294,7 @@ export function MembersTable({
         memberName={open?.row.name ?? ""}
         companyName={companyName}
         roles={offered}
+        savedCards={savedCards}
         pending={pending}
         error={failure}
         onConfirm={(previousRole, typed) => {

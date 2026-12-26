@@ -279,7 +279,9 @@ When the work ends or the client wants its space, the agency **hands it over**. 
 3. **Type the name of the space** to confirm. Only the owner of the agency can do it.
 
 The person becomes the **owner** of the space. The agency loses access at once and its people's sessions end. The client
-space leaves the count of `client_workspaces` and, with a white-label agency, stops inheriting its brand.
+space leaves the count of `client_workspaces` and, with a white-label agency, stops inheriting its brand. The cards the
+agency saved in the space are taken out and never charged again: the window says so before you confirm. When the space had
+its own plan, it goes on until the day it is already paid for, and from then on its new owner pays it (they get a notice).
 
 > **Why "invite first, then choose"?** The space must have a real owner before it leaves the agency, or it would
 > be left with nobody. The backend refuses anyone who is not a member (it never invents an owner). The typed name is the

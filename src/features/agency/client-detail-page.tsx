@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Badge, InlineAlert, LoadError } from "@/components/ui";
 import { can } from "@/lib/session";
-import { loadSaas, requireContext } from "@/features/auth/server";
+import { loadBilling, loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
 import { AssignmentsCard } from "./components/assignments-card";
@@ -42,13 +42,14 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
   const manage = can(context, "organization.client_manage");
   const paused = row.paused && row.status === "active" && !row.transferred;
   const handsOver = can(context, "organization.client_transfer") && !row.transferred;
-  const [assigned, team, roles, owners] = row.transferred
-    ? [null, null, null, null]
+  const [assigned, team, roles, owners, billing] = row.transferred
+    ? [null, null, null, null, null]
     : await Promise.all([
         listAssignments(session, id),
         listTeam(session),
         listTeamRoles(session),
         handsOver ? listPossibleOwners(session, id) : null,
+        handsOver ? loadBilling() : null,
       ]);
   const candidates =
     assigned?.ok === true && team?.ok === true && roles?.ok === true
@@ -104,6 +105,7 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
               clientId={row.id}
               clientName={row.name}
               people={owners?.ok === true ? owners.value : []}
+              savedCards={billing?.paymentMethods === true}
               paused={paused}
             />
           ) : null}

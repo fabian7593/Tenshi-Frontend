@@ -150,6 +150,7 @@ export function TransferDialog({
   memberName,
   companyName,
   roles,
+  savedCards,
   pending,
   error,
   onConfirm,
@@ -159,6 +160,8 @@ export function TransferDialog({
   memberName: string;
   companyName: string;
   roles: readonly RoleOption[];
+  /** Cards can be saved in this project: the effects say what happens to the ones of whoever leaves. */
+  savedCards: boolean;
   pending: boolean;
   error?: string;
   /** `previousRole` is `null` when the owner lets the system choose. */
@@ -190,6 +193,7 @@ export function TransferDialog({
       <ul className="m-0 flex list-disc flex-col gap-1.5 ps-5 text-sm text-muted">
         <li>{t("effectOwner", { name: memberName })}</li>
         <li>{t("effectYou", { name: memberName })}</li>
+        {savedCards ? <li>{t("effectCard", { name: memberName })}</li> : null}
         <li>{t("effectSignIn")}</li>
       </ul>
       <Field label={t("roleLabel")} hint={t("roleHint")} {...help("transferRole", t("roleLabel"))}>

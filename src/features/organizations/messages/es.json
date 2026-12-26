@@ -219,6 +219,7 @@
       "body": "{company} pasa a ser de {name}.",
       "effectOwner": "{name} puede cerrar la empresa, gestionar los cobros y volver a traspasarla.",
       "effectYou": "Sigues en la empresa con el rol que elijas abajo. No puedes recuperar la propiedad a menos que {name} te la traspase.",
+      "effectCard": "Si guardaste una tarjeta en esta empresa, se quita y no se vuelve a cobrar. El plan sigue hasta el día que ya está pagado; desde ahí lo paga {name}.",
       "effectSignIn": "Tu sesión en esta empresa termina: vuelves a entrar con tu nuevo rol.",
       "roleLabel": "Tu rol después",
       "roleHint": "Si dejas que el sistema elija, quedas como administrador si la empresa tiene ese rol, y como miembro si no lo tiene.",

@@ -75,7 +75,7 @@ describe("handing a space over", () => {
   ];
 
   it("with nobody of the client inside, says what is missing and opens its invitations", () => {
-    renderIntl(<TransferCard clientId="ws-1" clientName="Bella Bakery" people={[]} />);
+    renderIntl(<TransferCard clientId="ws-1" clientName="Bella Bakery" people={[]} savedCards />);
     expect(screen.getByTestId("transfer-card")).toHaveTextContent(
       "Nobody of Bella Bakery has joined this space yet",
     );
@@ -86,14 +86,16 @@ describe("handing a space over", () => {
   });
 
   it("in a paused space it says to resume it first (nobody enters it to invite)", () => {
-    renderIntl(<TransferCard clientId="ws-1" clientName="Bella Bakery" people={[]} paused />);
+    renderIntl(
+      <TransferCard clientId="ws-1" clientName="Bella Bakery" people={[]} savedCards paused />,
+    );
     expect(screen.getByTestId("transfer-card")).toHaveTextContent("Resume it first");
     expect(screen.queryByRole("button", { name: /Invite someone/ })).toBeNull();
   });
 
   it("the new owner is chosen by name, and the confirmation says who and which space", async () => {
     const { user } = renderIntl(
-      <TransferCard clientId="ws-1" clientName="Bella Bakery" people={people} />,
+      <TransferCard clientId="ws-1" clientName="Bella Bakery" people={people} savedCards />,
     );
     expect(screen.getByRole("button", { name: "Hand over…" })).toBeDisabled();
     await user.click(screen.getByRole("combobox", { name: "New owner" }));
@@ -101,6 +103,10 @@ describe("handing a space over", () => {
     await user.click(screen.getByRole("option", { name: "Berta Baker (berta@example.com)" }));
     await user.click(screen.getByRole("button", { name: "Hand over…" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("Hand Bella Bakery over to Berta Baker?");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Any card your agency saved in Bella Bakery is taken out and never charged again.",
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("from then on Berta Baker pays it.");
   });
 });
 

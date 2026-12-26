@@ -219,6 +219,7 @@
       "body": "{name} becomes the owner of {company}.",
       "effectOwner": "{name} can close the company, manage billing and hand it over again.",
       "effectYou": "You stay in the company with the role you choose below. You cannot take the ownership back unless {name} hands it over.",
+      "effectCard": "If you saved a card in this company, it is taken out and never charged again. The plan goes on until the day it is already paid for; from then on {name} pays it.",
       "effectSignIn": "Your session in this company ends: you sign in again with your new role.",
       "roleLabel": "Your role afterwards",
       "roleHint": "If you let the system choose, you become an administrator when this company has that role, and a member when it does not.",
