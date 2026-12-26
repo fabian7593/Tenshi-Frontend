@@ -9,7 +9,7 @@ parallel project of Tenshi Backend and it **adapts to it**: it asks the backend 
 `GET /me/context`) and shows only that. Next.js talks to the backend only from its own server (backend-for-frontend),
 with sealed `httpOnly` session cookies, a strict Content-Security-Policy and no secret in the browser.
 
-> **Status: 2.2.0.** It goes with Tenshi Backend 2.2.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
+> **Status: 2.3.0.** It goes with Tenshi Backend 2.3.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
 
 ## Quick start with Claude Code
 
@@ -109,7 +109,7 @@ The same guides are on the [website](https://fabian7593.github.io/Tenshi-Website
 
 | Repository                                                       | What it is                                                                                                                                        |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | The API: Express, TypeORM and MariaDB or MySQL, the modules, the generator and the skills                                                         |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | The API: Express, TypeORM and MariaDB, MySQL, PostgreSQL or SQL Server, the modules, the generator and the skills                                 |
 | [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | This repository: the app, every screen, in five languages                                                                                         |
 | [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website)   | The website: the docs of both repositories and the course, at [fabian7593.github.io/Tenshi-Website](https://fabian7593.github.io/Tenshi-Website/) |
 

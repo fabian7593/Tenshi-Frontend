@@ -2,6 +2,10 @@
 
 All notable changes to Tenshi Frontend are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). A version of this web goes with the same version of [Tenshi Backend](https://github.com/fabian7593/Tenshi-Backend).
 
+## [2.3.0] - 2026-12-26
+
+It needs Tenshi Backend 2.3.0, which also works on PostgreSQL and SQL Server. The app itself does not change: this version only goes with the one of the backend, because both are downloaded with the same number.
+
 ## [2.2.0] - 2026-12-25
 
 It needs Tenshi Backend 2.2.0.

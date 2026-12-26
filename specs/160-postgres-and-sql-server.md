@@ -1,8 +1,15 @@
 # 160 · PostgreSQL and SQL Server
 
-Status: **planned** (owner, 24-dic-2026: "it is not there yet, but we will do it soon"). The architecture video ("Tenshi por dentro") says it is done: do not publish it before this is true.
+Status: **done in Tenshi-Backend 2.3.0**. The page for people is `docs/en/DATABASES.md` of the backend, and the reasons are in its ADR 0034.
 
-## What there is today
+What changed from the plan below:
+
+- **The migrations were not replaced.** The translator also writes `CREATE TABLE` and `ALTER TABLE`, so a new PostgreSQL or SQL Server runs the same migrations as MariaDB, in order. There is no first migration of its own.
+- **Dates keep their milliseconds** on the two new engines (`timestamptz(3)`, `datetime2(3)`): they round to the next second, and a date of "now" would be in the future.
+- **The CI runs a short set** (`npm run test:engines`) on the two new engines, and the whole suite on MariaDB.
+- **A unit test translates every statement** written in `tenshi/` and `src/` for the two engines.
+
+## What there was before
 
 `DB.TYPE` accepts `mariadb`, `mysql`, `postgres` and `mssql` since the first version of `tenshi-config.json`, and there is an adapter for each one. Only MariaDB and MySQL work. Measured on 24-dic:
 

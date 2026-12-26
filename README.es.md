@@ -10,7 +10,7 @@ proyecto paralelo de Tenshi Backend y **se adapta a él**: le pregunta al backen
 (backend-for-frontend), con cookies de sesión selladas y `httpOnly`, una Content-Security-Policy estricta y ningún
 secreto en el navegador.
 
-> **Estado: 2.2.0.** Va con Tenshi Backend 2.2.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
+> **Estado: 2.3.0.** Va con Tenshi Backend 2.3.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
 
 ## Inicio rápido con Claude Code
 
@@ -81,7 +81,7 @@ Las mismas guías están en el [sitio web](https://fabian7593.github.io/Tenshi-W
 
 | Repositorio                                                      | Qué es                                                                                                                                               |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB o MySQL, los módulos, el generador y los skills                                                                   |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB, MySQL, PostgreSQL o SQL Server, los módulos, el generador y los skills                                           |
 | [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas                                                                                      |
 | [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website)   | El sitio web: los docs de los dos repositorios y el curso, en [fabian7593.github.io/Tenshi-Website](https://fabian7593.github.io/Tenshi-Website/es/) |
 
