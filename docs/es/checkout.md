@@ -310,7 +310,7 @@ El estado de un pago es siempre el del backend: un pago está **Pagado** solo cu
 ## Métodos de pago: `/billing/payment-methods`
 
 Una cuarta pestaña de dinero, **Métodos de pago**, lista las tarjetas y billeteras a las que se cobran las renovaciones
-(backend 2.1x, `/me/payment_methods`). Aparece donde algún proveedor activo puede guardar un método (`GET /app/capabilities`
+(backend 2.1, `/me/payment_methods`). Aparece donde algún proveedor activo puede guardar un método (`GET /app/capabilities`
 `billing.payment_methods`); con solo transferencia bancaria no hay nada que guardar y la pestaña no está.
 
 | Qué                            | Cómo funciona                                                                                                                                                                                                                                                                                                                 |

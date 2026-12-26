@@ -4,12 +4,7 @@ What the web follows when the product is a SaaS: which kind of SaaS it is, how o
 the ladder of roles, roles per company, seats, and how errors reach a person. The full design is in
 [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Status.** The backend part is ready (Tenshi 2.1: companies, roles and the platform console). Phases 2a.1 (bases and companies), 2a.2 (members, invitations,
-> seats and the hand-over of the company), 2a.3 (the roles of the company) and 2a.4 (the console of the super admin for
-> companies) are done: the screens are below. Then come 2b to 2d (billing) and 2e (branding and agency). Each phase
-> updates this page with its screens.
-
-## Screens of phase 2a.1
+## Signing up, the company and its team
 
 | Screen                | Where                                         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +30,7 @@ account page a notice offers **Create your company** (or **See my invitations** 
 `/welcome`. Every other page of the app sends it to `/welcome`; the menu shows only its account. The pages decide it
 (`requireContext`, like the gate of the terms), never the layout of the shell, which is not drawn again from page to page.
 
-## Screens of phase 2a.2
+## The account and the settings of the company
 
 The company area is `/org`, with tabs **Members**, **Invitations**, **Roles** (2a.3, below) and **Settings**. Each tab
 appears only for who holds its permission (`organization.member_read`, `organization.invite`, `organization.role_manage`;
@@ -81,7 +76,7 @@ Notes.
   where the company creates the accounts of its staff: the backend may turn it on (`saas.members_direct_add` in
   `/app/capabilities` says so), and the screen for it is yours to add.
 
-## Screens of phase 2a.3: the roles of the company
+## The roles of the company
 
 A fourth tab, **Roles**, joins the company page: **Members, Invitations, Roles, Settings**. It exists only when all of
 this is true, and otherwise there is no tab, no page (`/org/roles` answers 404 or "no access") and no entry in the
@@ -153,7 +148,7 @@ Errors on this screen come as codes and the web writes the text: `custom_roles_d
 `not_editable`, `not_customized`, `roles_limit`, `permission_not_held`, `scope_not_held`, `forbidden_level`. The `info`
 of the backend never reaches the screen.
 
-## Screens of phase 2a.4: the console of the companies
+## The console of the companies
 
 The super admin runs the companies of the platform from `/platform/organizations`. It exists only in a multi-company
 app (`single` and `personal` answer 404) and only for who holds `organization.get_all`; a company admin does not see it,
@@ -226,7 +221,7 @@ Errors on these screens come as codes and the web writes the text: `organization
 `not_suspended`, `organization_closed`, `support_read_only`, `support_not_allowed`, `support_visit_ended`,
 `not_in_support`. The `info` of the backend never reaches the screen.
 
-## Screens of phase 2g.2: owners, kinds and members in the console
+## Owners, kinds and members in the console
 
 The console of the companies answers the first questions of a support ticket without entering the company: who owns it,
 what it is, and who is in it.
@@ -378,7 +373,7 @@ Two quiet places, so the frame does not grow:
 - **The account menu** (the avatar): under the name and the email, one line, **Owner at _the company_**, **Role: Admin** in a
   single-tenant app, or **Member at _the client_, through _the agency_** inside a client space entered through an agency.
 - **My account › Profile**, the card **Your role**: the name in a badge and an (i) that opens, on hover, focus or tap, what the
-  role lets the person do. The text is the role's description when it has one (backend 2.1x, `role.description` of
+  role lets the person do. The text is the role's description when it has one (backend 2.1, `role.description` of
   `/me/context`, translated for the roles Tenshi ships); otherwise the web says it for the four kinds every app has (platform
   owner, admin, company owner, user) and, for a role the project or a company made, that the people who manage the roles chose
   what it can do. A line says who can change it: an administrator, or in a company the people who manage its team.

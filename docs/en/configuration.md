@@ -38,6 +38,14 @@ the path and never the value.
 | `FONTS.SANS`                                                           | `inter`                                                                   | Font of the text                                                                               |
 | `FONTS.DISPLAY`                                                        | `unbounded` (default), `inter`                                            | Font of the titles                                                                             |
 
+**Your logo is in three places**, because the emails and the receipts are made by the backend:
+
+| Where it shows               | Setting                                                             | File                                |
+| ---------------------------- | ------------------------------------------------------------------- | ----------------------------------- |
+| The app and the sign-in page | `BRAND.LOGO`                                                        | `tenshi-frontend-config.json`       |
+| The emails                   | `EMAIL.BRAND.LOGO_URL` (your own HTML templates use `COMPANY.LOGO`) | `tenshi-config.json` of the backend |
+| The receipts in PDF          | `PAYMENTS.RECEIPTS.SELLER.LOGO_PATH`                                | `tenshi-config.json` of the backend |
+
 ### `THEME`
 
 | Key               | Values                              | Meaning                                                                                                                                         |

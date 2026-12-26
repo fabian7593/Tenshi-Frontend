@@ -1,8 +1,25 @@
 # AI: chat, levels, plans and monthly caps
 
 The chat, the files the AI reads, the agents and the tasks; how much AI a company may use, what each plan brings of it, and who in
-the company spends it. This page grows with phase 3 (how much was used and what it cost: [The use and the cost of the AI](ai-usage.md); what the AI is told and how it searches: [The prompts of the AI](ai-prompts.md)). Everything here is **optional**: an app without the module
+the company spends it. How much was used and what it cost is in [The use and the cost of the AI](ai-usage.md); what the AI is told and how it searches, in [The prompts of the AI](ai-prompts.md). Everything here is **optional**: an app without the module
 `ai` shows none of it, with no empty menu and no dead address. What runs by itself at an hour is in [Scheduled](schedules.md). Outside the chat, the AI is also in [Ctrl+K](ai-search.md) and [inside a form](ai-complete.md).
+
+## Turn it on
+
+1. **In the folder of the backend**, `npm run tenshi module enable ai`. Add `credits` if the plans bring AI, and `rag` if it has to answer from files. Then `npm run migration:run`, and start the backend again.
+2. **Choose who answers**, with `AI.PROVIDER` and `AI.MODEL` in `tenshi-config.json`:
+
+| Which one do I choose?                   | `AI.PROVIDER`                     | What it needs                                                                                              |
+| ---------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Free, in your computer, to develop       | `ollama` (how it comes)           | [Ollama](https://ollama.com) installed, and `ollama pull qwen2.5:7b-instruct`                              |
+| Paid, better answers, for your customers | `anthropic`, `openai` or `gemini` | The key in the `.env` of the backend, for example `TENSHI_AI_ANTHROPIC_API_KEY`, and the name of the model |
+| No model yet, only to see the screens    | `fake`                            | Nothing. The answers are invented                                                                          |
+
+3. **Open Chat in the menu** and ask something.
+
+With Claude Code, `/tenshi-ai-setup` asks and writes it for you. All the settings: [AI and agents](https://github.com/fabian7593/Tenshi-Backend/blob/main/docs/en/modules/ai-and-agents.md).
+
+## What each switch shows
 
 | Switch (backend)                     | What it turns on                                                       | Menu and screens                                                                           |
 | ------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -58,7 +75,7 @@ you is read only ([Share a conversation](#share-a-conversation)).
 The even pace is `revealStep` in `chat-rules.ts` (at least 2 characters a frame, all that came within about a third of a
 second, cut at the end of a word); with "reduce motion" in the system the text shows as it comes. Following the end is
 `useStickToBottom`: the page scrolls, not a box inside it, so the end of the page is where the box of the question sits
-under the last answer. The tokens of each answer come from the backend (`usage` of each message, backend 3.1.16).
+under the last answer. The tokens of each answer come from the backend (`usage` of each message).
 
 ### If you leave while it answers
 
@@ -99,7 +116,7 @@ With the module `rag`, over the box of the question:
 | **Uses: …**                  | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
 | A citation opened            | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
 | Nothing in the sources       | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
-| A company with no files      | 3.2.5: with **Our files** on and no file in the company (nor one its agency shares), the chat says **There are no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                                  |
+| A company with no files      | With **Our files** on and no file in the company (nor one its agency shares), the chat says **There are no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                                         |
 | **Attach a file**            | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | The name of an attached file | Opens what the AI reads of it, and **Download** takes the file. Only the owner of the conversation may: see [opening and downloading a file](#opening-and-downloading-a-file).                                                                                                                                                                                                                                                 |
 | **Save in the sources**      | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
@@ -141,7 +158,7 @@ a search set up) is not offered. The last kind on cannot be turned off. The choi
   about something else costs no tokens of files. A citation number that points to no source (`[5]` with four, `[1-4]`)
   is left out of the text. A small local model may still cite a file for what it knows: a bigger model, or the search by
   meaning, makes the note steadier.
-- **It never makes up a fact of the company** (backend 3.2.4). With the general knowledge on, the model answers the
+- **It never makes up a fact of the company**. With the general knowledge on, the model answers the
   general part ("how do I keep bread fresh?"), never a price, a fee or a policy of the company that the files do not have:
   it says that it does not have it and that the file can be added. It speaks for no one: no credits, money, refunds,
   discounts, exceptions, deadlines nor "the team will call you", and never "done" unless a tool did it. What the person
@@ -289,8 +306,7 @@ Nothing is cut without saying so: you see how full it is, and the oldest message
 | The line of the summary               | In the conversation, after the last message it covers: "The AI summarized the earlier part · 2 credits", which opens the summary. Every message is still shown: the summary is only what the model reads instead of them.                                                                  |
 | Full                                  | A question that does not fit even after a summary (or with `AUTO_SUMMARY` off) is refused: "This conversation is full: summarize it to go on, or start a new one." The question goes back to the box. The first question of a new conversation that does not fit says to write it shorter. |
 
-The numbers come from the backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`,
-backend 3.1.18): the window of the model of the level (`AI.CONTEXT_TOKENS` or the one of its profile), the reserve for
+The numbers come from the backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`): the window of the model of the level (`AI.CONTEXT_TOKENS` or the one of its profile), the reserve for
 the answer and the point of the summary (`AI.CHAT.CONTEXT`). The meter reads them again after each answer and when the
 level changes. A conversation shared with you has no meter: it is read, not continued.
 

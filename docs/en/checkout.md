@@ -306,7 +306,7 @@ The state of a payment is always the backend's: a payment is **Paid** only when 
 
 ## Payment methods: `/billing/payment-methods`
 
-A fourth money tab, **Payment methods**, lists the cards and wallets the renewals are charged to (backend 2.1x,
+A fourth money tab, **Payment methods**, lists the cards and wallets the renewals are charged to (backend 2.1,
 `/me/payment_methods`). It appears where some active provider can save a method (`GET /app/capabilities`
 `billing.payment_methods`); with bank transfer only there is nothing to save, and the tab is not there.
 

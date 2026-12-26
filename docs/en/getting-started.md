@@ -7,7 +7,7 @@ offers.
 
 - Node.js 22.13 or newer.
 - A running Tenshi backend, 2.2 or newer (it has `GET /app/capabilities` and `GET /me/context`).
-- The API key the backend expects in `x-api-key` (its `SECRET_API_KEY`).
+- The API key of the backend: `TENSHI_SECRET_API_KEY`, in its `.env`. The installer of the backend made it.
 
 ## With Claude Code: one sentence
 
@@ -22,15 +22,21 @@ Claude Code:
 Then say what you want: "I want a SaaS for hair salons". For the screens of your own tables install the second plugin too,
 `/plugin install tenshi-frontend@tenshi` ([generator.md](generator.md#skills-for-ai-agents)).
 
-## Three steps
+## Four steps
+
+The web is another project. Put it **next to** the folder of your backend:
 
 ```bash
-npm ci                 # 1. install
-npm run tf -- init     # 2. answer the questions
-npm run dev            # 3. open http://localhost:3001/sign-in
+git clone https://github.com/fabian7593/Tenshi-Frontend.git web     # 1. download it, next to `backend`
+cd web
+npm ci                                                              # 2. install
+npx tsx scripts/tf.ts init --backend-env=../backend/.env            # 3. answer the questions; it takes the API key from that file
+npm run dev                                                         # 4. open http://localhost:3001/sign-in
 ```
 
-On PowerShell, quote the double dash: `npm run tf '--' init`.
+Sign in with the email and the password of the administrator you gave to the installer of the backend.
+
+`npx tsx scripts/tf.ts` is the same as `npm run tf --`. On Windows PowerShell, the second one needs the double dash between quotes: `npm run tf '--' init`.
 
 ### What `init` does
 

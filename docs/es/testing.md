@@ -27,7 +27,7 @@ la barra lateral) para las tres plantillas en los dos temas, y para varios acent
 
 Este proyecto nunca descarga los navegadores: pon `PLAYWRIGHT_BROWSERS_PATH` en una carpeta que los tenga (el CI los
 instala en su runner con `npx playwright install`). El backend falso vive en `e2e/mock-backend` y usa usuarios
-inventados y valores solo de prueba; responde `GET /app/capabilities` y `GET /me/context` como Tenshi 2.1.
+inventados y valores solo de prueba; responde `GET /app/capabilities` y `GET /me/context` como la versión de `contract/VERSION`.
 
 Si un `next dev` está corriendo en la misma carpeta, compila en otro lugar para no romperlo:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (sirve cualquier carpeta `.next-<nombre>`).

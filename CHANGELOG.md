@@ -2,6 +2,23 @@
 
 All notable changes to Tenshi Frontend are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). A version of this web goes with the same version of [Tenshi Backend](https://github.com/fabian7593/Tenshi-Backend).
 
+## [Unreleased]
+
+## [2.4.0] - 2026-12-26
+
+It needs Tenshi Backend 2.4.0. The screens do not change: what changes is the installation with Docker and the guides.
+
+### Fixed
+
+- **Docker Compose gives the backend all its secrets.** The encryption keys and the keys of payments, email and AI go in `../backend/.env.production`; before, Compose had no place for them.
+- **The payment provider, the email service and connected assistants reach the backend** at your address: Caddy opens `/payments/webhooks/`, `/email/webhooks/` and `/mcp`, and nothing else.
+- **The button to sign in of the emails opens your address**, not `localhost`: Compose writes `COMPANY.LOGIN_URL` too.
+- **The files people upload are kept** in the volume `backend-files` when the container changes.
+
+### Docs
+
+- [Map of all the screens](docs/en/screens.md), how to turn the AI on, which kind of screen to generate, and four steps to install from zero.
+
 ## [2.3.0] - 2026-12-26
 
 It needs Tenshi Backend 2.3.0, which also works on PostgreSQL and SQL Server. The app itself does not change: this version only goes with the one of the backend, because both are downloaded with the same number.

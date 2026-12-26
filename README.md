@@ -9,7 +9,7 @@ parallel project of Tenshi Backend and it **adapts to it**: it asks the backend 
 `GET /me/context`) and shows only that. Next.js talks to the backend only from its own server (backend-for-frontend),
 with sealed `httpOnly` session cookies, a strict Content-Security-Policy and no secret in the browser.
 
-> **Status: 2.3.0.** It goes with Tenshi Backend 2.3.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
+> **Status: 2.4.0.** It goes with Tenshi Backend 2.4.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
 
 ## Quick start with Claude Code
 
@@ -24,19 +24,23 @@ You have nothing yet? The plugin of Tenshi downloads the backend and this web, i
 Then say what you want to sell: "I want a SaaS for hair salons". The first plugin creates the project; the second one builds
 the screens of your own tables. By hand, or with another tool:
 
-## Quick start (3 steps)
+## Quick start (4 steps)
 
 You need Node.js 22.13 or newer and a running Tenshi backend (2.2 or newer).
 
+The web is another project. Put it **next to** the folder of your backend:
+
 ```bash
-npm ci                          # 1. install
-npm run tf -- init              # 2. answer the questions (or: npm run tf -- init --yes --template=halo)
-npm run dev                     # 3. http://localhost:3001
+git clone https://github.com/fabian7593/Tenshi-Frontend.git web     # 1. download it, next to `backend`
+cd web
+npm ci                                                              # 2. install
+npx tsx scripts/tf.ts init --backend-env=../backend/.env            # 3. answer the questions; it takes the API key from that file
+npm run dev                                                         # 4. open http://localhost:3001/sign-in
 ```
 
 `init` asks for the name, the backend address, the template, the mobile navigation and which features to hide. It
 reads what your backend offers, writes `tenshi-frontend-config.json` and `.env.local` (it generates the session key and
-asks for the API key without showing it) and ends by checking the result. On PowerShell, quote the double dash:
+takes the API key without showing it) and ends by checking the result. On PowerShell, quote the double dash:
 `npm run tf '--' init`.
 
 Try another look without touching your files: `npm run tf -- preview --template=halo --mobile-navigation=drawer`.
@@ -69,6 +73,7 @@ The same guides are on the [website](https://fabian7593.github.io/Tenshi-Website
 | [Complete with AI, in a form](docs/en/ai-complete.md)                                 | [Completar con IA, en un formulario](docs/es/ai-complete.md)                                      |
 | [Scheduled: tasks and dashboards by themselves](docs/en/schedules.md)                 | [Programados: tareas y tableros que corren solos](docs/es/schedules.md)                           |
 | [The business panel (metrics)](docs/en/business-metrics.md)                           | [El panel de negocio (métricas)](docs/es/business-metrics.md)                                     |
+| [Map of all the screens](docs/en/screens.md)                                          | [Mapa de todas las pantallas](docs/es/screens.md)                                                 |
 | [The menu, its groups and the modules](docs/en/menu-and-modules.md)                   | [El menú, sus grupos y los módulos](docs/es/menu-and-modules.md)                                  |
 | [Connect your AI (Claude, Cursor) to the app](docs/en/connect-your-ai.md)             | [Conecta tu IA (Claude, Cursor) a la app](docs/es/connect-your-ai.md)                             |
 | [The AI tools of the platform](docs/en/ai-tools.md)                                   | [Las herramientas de IA de la plataforma](docs/es/ai-tools.md)                                    |

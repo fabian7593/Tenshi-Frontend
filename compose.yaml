@@ -3,7 +3,8 @@
 #   docker compose up --build
 # The backend image is built from ../backend (next to this folder; another one: TENSHI_BACKEND_CONTEXT in
 # .env) or taken from TENSHI_BACKEND_IMAGE.
-# Names of the backend variables: see its docs; the values below are read from your .env.
+# Names of the backend variables: see its docs; the values below are read from your .env, and the others from
+# ../backend/.env.production. Needs Docker Compose 2.24 or newer.
 # In a server of your own, with your own address and its padlock: write APP_DOMAIN and ACME_EMAIL in .env and run the
 # same command (docs/en/deployment.md). That adds compose.https.yaml; without them this file works alone.
 
@@ -30,6 +31,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # The rest of the secrets of the backend: its encryption keys, the payment provider, the email, the AI. What is
+    # written under "environment" wins over this file
+    env_file:
+      - path: ${TENSHI_BACKEND_ENV_FILE:-../backend/.env.production}
+        required: false
     environment:
       NODE_ENV: production
       TENSHI_DB_HOST: db
@@ -50,6 +56,8 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      # The files people upload (FILE_STORAGE.LOCAL.PATH, "storage/files")
+      - backend-files:/app/storage
     expose:
       - "3000"
 
@@ -67,3 +75,4 @@ services:
 
 volumes:
   db-data:
+  backend-files:

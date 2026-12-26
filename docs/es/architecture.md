@@ -62,5 +62,3 @@ Ahora solo se pide lo que se toca.
   sus mensajes, debajo del campo cuando lo hay. Nunca muestra `info` ni el nombre de un campo o de una
   columna. Un código desconocido recibe el error genérico con una forma de intentar otra vez. Ver
   [Tipos de SaaS, empresas y roles](saas-and-roles.md#los-errores-que-lee-una-persona).
-  _Pendiente conocido, se cierra en la fase 2a:_ algunas pantallas de la fase 1 todavía leen `info` (los formularios
-  de la cuenta, el paso de 2FA, el registro y la recuperación); pasan a los códigos.

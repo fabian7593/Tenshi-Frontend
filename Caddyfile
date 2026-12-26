@@ -11,7 +11,15 @@
 
 # The address of your app
 {$APP_DOMAIN} {
-	reverse_proxy web:3001
+	# Other machines call these three: the payment providers, the email service and the assistants of your customers.
+	# Each one is checked by the backend (a signature or a token). Nothing else of the backend is open
+	@machines path /payments/webhooks/* /email/webhooks/* /mcp
+	handle @machines {
+		reverse_proxy backend:3000
+	}
+	handle {
+		reverse_proxy web:3001
+	}
 }
 
 # Any other name: the domain of a company, when the web says yes. The name arrives in Host, as the visitor wrote it

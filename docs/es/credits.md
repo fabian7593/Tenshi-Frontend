@@ -134,7 +134,7 @@ abre su detalle con un clic, y su fecha es un botón, así el teclado también l
 créditos disponibles después, y para una compra lo pagado, con qué (**Visa •••• 4242**, **Apple Pay**), el estado del pago, su
 referencia y el recibo: **Ver recibo** y **Descargar recibo (PDF)**, el mismo PDF de `/billing/receipts`. Quien no puede leer
 recibos ve el dinero pero no los enlaces. Así muestran una compra de créditos Stripe, OpenAI o Twilio: los créditos en el
-libro, el dinero y la factura a un clic (backend 2.1x, `payment` de cada fila de compra).
+libro, el dinero y la factura a un clic (backend 2.1, `payment` de cada fila de compra).
 
 ### Una agencia y sus clientes
 

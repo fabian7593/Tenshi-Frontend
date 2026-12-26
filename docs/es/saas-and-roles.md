@@ -4,12 +4,7 @@ Lo que la web sigue cuando el producto es un SaaS: qué tipo de SaaS es, cómo u
 empresas, la escalera de roles, los roles por empresa, los asientos y cómo llegan los errores a una persona. El diseño
 completo está en [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Estado.** La parte del backend está lista (Tenshi 2.1: empresas, roles y la consola de plataforma). Las fases 2a.1 (bases y empresas), 2a.2 (miembros,
-> invitaciones, asientos y el traspaso de la empresa), 2a.3 (los roles de la empresa) y 2a.4 (la consola del super admin
-> para empresas) están hechas: las pantallas están abajo. Después vienen 2b a 2d (cobros) y 2e (marca y agencia). Cada
-> fase actualiza esta página con sus pantallas.
-
-## Pantallas de la fase 2a.1
+## El registro, la empresa y su equipo
 
 | Pantalla                 | Dónde                                           | Qué hace                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +31,7 @@ dos van a `/welcome`. Cualquier otra página de la app la manda a `/welcome`; el
 páginas (`requireContext`, como la puerta de los términos), nunca el layout del shell, que no se vuelve a dibujar de una
 página a otra.
 
-## Pantallas de la fase 2a.2
+## La cuenta y los ajustes de la empresa
 
 El área de la empresa es `/org`, con las pestañas **Miembros**, **Invitaciones**, **Roles** (2a.3, más abajo) y
 **Ajustes**. Cada pestaña aparece solo para quien tiene su permiso (`organization.member_read`, `organization.invite`,
@@ -81,7 +76,7 @@ Notas.
   interna donde la empresa crea las cuentas de su personal: el backend puede encenderlo (`saas.members_direct_add` en
   `/app/capabilities` lo indica) y la pantalla para eso la agregas tú.
 
-## Pantallas de la fase 2a.3: los roles de la empresa
+## Los roles de la empresa
 
 Una cuarta pestaña, **Roles**, se suma a la página de la empresa: **Miembros, Invitaciones, Roles, Ajustes**. Existe
 solo cuando se cumple todo esto; si no, no hay pestaña, no hay página (`/org/roles` responde 404 o "sin acceso") y no
@@ -153,7 +148,7 @@ Los errores de esta pantalla llegan como códigos y la web escribe el texto: `cu
 `code_taken`, `not_editable`, `not_customized`, `roles_limit`, `permission_not_held`, `scope_not_held`,
 `forbidden_level`. El `info` del backend nunca llega a la pantalla.
 
-## Pantallas de la fase 2a.4: la consola de las empresas
+## La consola de las empresas
 
 El super admin maneja las empresas de la plataforma desde `/platform/organizations`. Existe solo en una app con varias
 empresas (`single` y `personal` responden 404) y solo para quien tiene `organization.get_all`; un admin de empresa no la
@@ -226,7 +221,7 @@ Los errores de estas pantallas llegan como códigos y la web escribe el texto: `
 `already_suspended`, `not_suspended`, `organization_closed`, `support_read_only`, `support_not_allowed`,
 `support_visit_ended`, `not_in_support`. El `info` del backend nunca llega a la pantalla.
 
-## Pantallas de la fase 2g.2: dueños, tipos y miembros en la consola
+## Dueños, tipos y miembros en la consola
 
 La consola de las empresas responde las primeras preguntas de un caso de soporte sin entrar a la empresa: de quién es,
 qué es y quién está adentro.
@@ -380,7 +375,7 @@ Dos lugares discretos, para que el marco no crezca:
   en una app de una sola empresa, o **Miembro en _el cliente_, por _la agencia_** dentro del espacio de un cliente al que se
   entró por una agencia.
 - **Mi cuenta › Perfil**, la tarjeta **Tu rol**: el nombre en una insignia y una (i) que abre, al pasar el mouse, al enfocarla
-  o al tocarla, qué permite hacer el rol. El texto es la descripción del rol cuando tiene una (backend 2.1x,
+  o al tocarla, qué permite hacer el rol. El texto es la descripción del rol cuando tiene una (backend 2.1,
   `role.description` de `/me/context`, traducida para los roles que trae Tenshi); si no, la web lo dice para los cuatro tipos
   que tiene toda app (dueño de la plataforma, administrador, dueño de la empresa, usuario) y, para un rol que creó el proyecto o
   una empresa, que lo que puede hacer lo eligió quien administra los roles. Una línea dice quién puede cambiarlo: un

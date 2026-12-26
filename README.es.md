@@ -10,7 +10,7 @@ proyecto paralelo de Tenshi Backend y **se adapta a él**: le pregunta al backen
 (backend-for-frontend), con cookies de sesión selladas y `httpOnly`, una Content-Security-Policy estricta y ningún
 secreto en el navegador.
 
-> **Estado: 2.3.0.** Va con Tenshi Backend 2.3.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
+> **Estado: 2.4.0.** Va con Tenshi Backend 2.4.0. Las fases 1 a 4 están terminadas: la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
 
 ## Inicio rápido con Claude Code
 
@@ -25,19 +25,23 @@ secreto en el navegador.
 Después di qué quieres vender: «quiero un SaaS para peluquerías». El primer plugin crea el proyecto; el segundo hace las
 pantallas de tus propias tablas. A mano, o con otra herramienta:
 
-## Inicio rápido (3 pasos)
+## Inicio rápido (4 pasos)
 
 Necesitas Node.js 22.13 o más nuevo y un backend de Tenshi en marcha (2.2 o más nuevo).
 
+La web es otro proyecto. Ponla **al lado** de la carpeta de tu backend:
+
 ```bash
-npm ci                          # 1. instalar
-npm run tf -- init              # 2. responde las preguntas (o: npm run tf -- init --yes --template=halo)
-npm run dev                     # 3. http://localhost:3001
+git clone https://github.com/fabian7593/Tenshi-Frontend.git web     # 1. descárgala, al lado de `backend`
+cd web
+npm ci                                                              # 2. instala
+npx tsx scripts/tf.ts init --backend-env=../backend/.env            # 3. responde las preguntas; toma la API key de ese archivo
+npm run dev                                                         # 4. abre http://localhost:3001/sign-in
 ```
 
 `init` pregunta el nombre, la dirección del backend, la plantilla, la navegación en el teléfono y qué funciones
 ocultar. Lee lo que ofrece tu backend, escribe `tenshi-frontend-config.json` y `.env.local` (genera la llave de
-sesión y pide la llave de la API sin mostrarla) y termina revisando el resultado. En PowerShell hay que poner el doble
+sesión y toma la llave de la API sin mostrarla) y termina revisando el resultado. En PowerShell hay que poner el doble
 guion entre comillas: `npm run tf '--' init`.
 
 Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=halo --mobile-navigation=drawer`.
@@ -56,6 +60,7 @@ Las mismas guías están en el [sitio web](https://fabian7593.github.io/Tenshi-W
 | [Despliegue](docs/es/deployment.md)                          | [Deployment](docs/en/deployment.md)                   |
 | [Pruebas](docs/es/testing.md)                                | [Testing](docs/en/testing.md)                         |
 | [Generador y skills](docs/es/generator.md)                   | [Generator and skills](docs/en/generator.md)          |
+| [Mapa de todas las pantallas](docs/es/screens.md)            | [Map of all the screens](docs/en/screens.md)          |
 | [Idiomas](docs/es/languages.md)                              | [Languages](docs/en/languages.md)                     |
 | [Glosario de traducción](docs/es/i18n-glossary.md)           | [Translation glossary](docs/en/i18n-glossary.md)      |
 
@@ -81,7 +86,7 @@ Las mismas guías están en el [sitio web](https://fabian7593.github.io/Tenshi-W
 
 | Repositorio                                                      | Qué es                                                                                                                                               |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB, MySQL, PostgreSQL o SQL Server, los módulos, el generador y los skills                                           |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB, MySQL, PostgreSQL o SQL Server, los módulos, el generador y las skills                                           |
 | [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas                                                                                      |
 | [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website)   | El sitio web: los docs de los dos repositorios y el curso, en [fabian7593.github.io/Tenshi-Website](https://fabian7593.github.io/Tenshi-Website/es/) |
 

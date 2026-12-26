@@ -58,5 +58,3 @@ tabs and one for each conversation of the list), so opening four screens in a mi
   `data.reason` and `data.errors[{ field, code, params? }]` and shows its own text from its messages, under
   the field when there is one. It never shows `info` nor the name of a field or a column. An unknown code gets the
   generic error with a way to try again. See [SaaS shapes, companies and roles](saas-and-roles.md#errors-a-person-reads).
-  _Known gap, closed in phase 2a:_ a few phase 1 screens still read `info` (the account forms, the 2FA step, sign-up
-  and recovery); they move to the codes.

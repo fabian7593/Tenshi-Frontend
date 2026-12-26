@@ -2,7 +2,7 @@
 
 Una pantalla nueva para un módulo del backend es un comando y una revisión. Los scripts hacen lo repetitivo; las personas y los agentes deciden.
 
-Todos los comandos funcionan a mano. En PowerShell de Windows `npm run` se come algunas banderas, así que los ejemplos usan `npx tsx scripts/tf.ts` (lo mismo que `npm run tf --`).
+Todos los comandos funcionan a mano. Los ejemplos usan `npx tsx scripts/tf.ts`, lo mismo que `npm run tf --`: funciona en cualquier terminal. En PowerShell de Windows, el segundo necesita el doble guion entre comillas, `npm run tf '--' map`.
 
 ## Conocer el backend
 
@@ -14,6 +14,8 @@ Todos los comandos funcionan a mano. En PowerShell de Windows `npm run` se come 
 
 `roles` entra como super admin de desarrollo con `TENSHI_DEV_ADMIN_EMAIL` y `TENSHI_DEV_ADMIN_PASSWORD` de `.env.local` (o del entorno), nunca por argumentos, y no imprime ningún valor. Una prueba falla si el mapa está viejo: corre `map` al añadir un feature, una ruta o una prueba.
 
+`--from` es la **carpeta** del backend (`--from=../backend`), no el archivo.
+
 ## Generar un feature
 
 ```
@@ -22,6 +24,18 @@ npx tsx scripts/tf.ts generate feature <módulo> [--kind=read-only|detail|dashbo
 ```
 
 En una terminal pregunta antes: para qué es la pantalla, qué operaciones, el área y las columnas. Lista cada operación con su `x-permission` y, si existe `roles.json`, los roles que la tienen. Una pantalla de solo lectura usa solo las operaciones `GET`. Las respuestas quedan en `.tenshi-frontend/specs/<módulo>.json`; se regenera con `--spec=` sin preguntar. `--defaults` salta las preguntas.
+
+**¿Qué tipo elijo?**
+
+| Tipo        | Cuándo                                                         | Ejemplo                            |
+| ----------- | -------------------------------------------------------------- | ---------------------------------- |
+| `crud`      | La gente escribe las filas en esta pantalla. **El de siempre** | Clientes, pedidos, citas           |
+| `detail`    | Las escribe otra cosa; aquí solo se leen, una por una          | Pedidos que llegan de otro sistema |
+| `read-only` | Basta con una lista                                            | Una lista de precios               |
+| `dashboard` | Números y ninguna fila                                         | Las ventas del mes                 |
+| `wizard`    | Un formulario largo, por pasos                                 | Una matrícula                      |
+
+Sin `--kind` y sin preguntas (`--defaults`) solo te da la lista: escribe `--kind=crud` cuando la gente tiene que crear.
 
 Desde el contrato escribe:
 
@@ -53,20 +67,19 @@ La tarjeta del inicio dice la `description` de los mensajes de la pantalla: escr
 
 ### Un módulo con varias tablas
 
-Da **una pantalla por tabla**. `generate feature bookings`, con las tablas `Appointment` y `BarberService`, escribe `/org/appointment` y `/org/barber-service`, cada una con su entrada del menú; las dos se ocultan cuando el módulo `bookings` está apagado. Para una sola, nombra la tabla: `generate feature barber-service`. Con un nombre que no existe se detiene y muestra los del contrato.
+Da **una pantalla por tabla**. `generate feature bookings`, con las tablas `Appointment` y `BarberService`, escribe `/app/appointment` y `/app/barber-service`, cada una con su entrada del menú (en los ajustes de la empresa con `--area=org`); las dos se ocultan cuando el módulo `bookings` está apagado. Para una sola, nombra la tabla: `generate feature barber-service`. Con un nombre que no existe se detiene y muestra los del contrato.
 
 ### En qué se convierte cada campo
 
-| En el backend                                           | En la pantalla                                                                                                                                                                                            |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ManyToOne` a otra tabla (`x-relation` en el contrato) | Una lista para **elegir por nombre**, con búsqueda. La lista y el detalle muestran el nombre, nunca el id. Pide el permiso de listar esa tabla: quien no lo tiene no ve la lista                          |
-| `date`                                                  | Un calendario sin hora: el mismo día en todos los países                                                                                                                                                  |
-| `datetime`                                              | Un calendario con la hora, con el reloj del proyecto (`PLANS.TIMEZONE` del backend)                                                                                                                       |
-| `decimal`                                               | Un número con decimales                                                                                                                                                                                   |
-| `text` (`x-multiline`)                                  | Un cuadro de varias líneas. No es una columna de la lista hasta que la agregas a `columns`                                                                                                                |
-| `options` (`enum` en el contrato)                       | Una lista con sus valores en palabras (`values.<campo>.<valor>` en los mensajes). Solo cambian con una versión nueva de la app                                                                            |
-| `list` (`x-list` en el contrato)                        | Una lista con las opciones que quien opera el SaaS edita en **Plataforma › Listas**. La pantalla siempre muestra el nombre, también el de una opción que se quitó. Ver [las listas de opciones](lists.md) |
-| `user_id`, `tenant_id`                                  | Nada: los escribe el backend                                                                                                                                                                              |
+| En el backend                                           | En la pantalla                                                                                                                                                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ManyToOne` a otra tabla (`x-relation` en el contrato) | Una lista para **elegir por nombre**, con búsqueda. La lista y el detalle muestran el nombre, nunca el id. Pide los permisos de listar esa tabla (`get_all`) y de leer una fila (`get_by_id`): quien no los tiene no ve el nombre |
+| `date`                                                  | Un calendario sin hora: el mismo día en todos los países                                                                                                                                                                          |
+| `datetime`                                              | Un calendario con la hora, con el reloj del proyecto (`PLANS.TIMEZONE` del backend)                                                                                                                                               |
+| `text` (`x-multiline`)                                  | Un cuadro de varias líneas. No es una columna de la lista hasta que la agregas a `columns`                                                                                                                                        |
+| `options` (`enum` en el contrato)                       | Una lista con sus valores en palabras (`values.<campo>.<valor>` en los mensajes). Solo cambian con una versión nueva de la app                                                                                                    |
+| `list` (`x-list` en el contrato)                        | Una lista con las opciones que quien opera el SaaS edita en **Plataforma › Listas**. La pantalla siempre muestra el nombre, también el de una opción que se quitó. Ver [las listas de opciones](lists.md)                         |
+| `user_id`, `tenant_id`                                  | Nada: los escribe el backend                                                                                                                                                                                                      |
 
 ¿Dudas entre `options`, `list` y otra tabla? Pregunta quién cambia las opciones: [¿Cuál elijo?](lists.md#cuál-elijo).
 
@@ -89,10 +102,10 @@ El nombre de la otra tabla es su `name`, `title` o `label`, o si no su primer te
 
 El generador escribe un archivo de mensajes por idioma activo (`I18N.LOCALES`), más `en`, del que parten los demás:
 
-| Texto                                                                                                                     | Qué recibes                                                               |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Las frases que comparten todas las pantallas («Guardar cambios», «¿Eliminar este registro?», «No se guardó: completa o…») | Ya traducidas en en, es, pt-BR, zh-CN y ja, con las palabras del glosario |
-| Las palabras de **tu** módulo (título, etiquetas, ayuda, ejemplos, motivos sin traducción)                                | En inglés en todos los archivos, y anotadas como pendientes de traducir   |
+| Texto                                                                                                                                                                                   | Qué recibes                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Las frases que comparten todas las pantallas («Guardar cambios», «¿Eliminar este registro?», «No se guardó: completa o…»)                                                               | Ya traducidas en en, es, pt-BR, zh-CN y ja, con las palabras del glosario |
+| Las palabras de **tu** módulo (título, etiquetas, ayuda, ejemplos, motivos sin traducción). Los `labels` que le diste al generador del backend nombran sus permisos, no estas pantallas | En inglés en todos los archivos, y anotadas como pendientes de traducir   |
 
 La lista vive en `.tenshi-frontend/untranslated.json` (súbela al repositorio). `npm run messages` imprime lo que falta, como un aviso que no falla:
 
@@ -167,11 +180,24 @@ MySQL y MariaDB responden `TINYINT` como `0`/`1` aunque el contrato diga boolean
 
 Documentos no se puede generar: en el contrato `GET /Document/get_all` devuelve `data: {}` sin esquema de fila. El backend debe tiparlo; el generador lo avisa y no escribe nada.
 
+## La tabla cambió en el backend
+
+Agregaste una columna, u otra tabla al módulo. Trae el contrato y genera otra vez con las mismas respuestas:
+
+```bash
+npx tsx scripts/tf.ts contract sync --from=../backend
+npx tsx scripts/tf.ts generate feature customer --spec=.tenshi-frontend/specs/customer.json
+```
+
+La lista, el formulario y el detalle reciben el campo nuevo. Los mensajes nunca se reescriben, así que agrega su nombre a mano en `columns` y `fields` de `src/features/customer/messages/`, en cada idioma. La parte del backend: [Agregar una columna](https://github.com/fabian7593/Tenshi-Backend/blob/main/docs/es/core/modules-and-generator.md#agregar-una-columna-a-una-tabla-que-ya-tienes).
+
 ## Una pantalla más
 
 ```
 npx tsx scripts/tf.ts generate screen <módulo>/<nombre> --kind=list|detail|form|wizard|dashboard [--dry-run]
 ```
+
+Por ejemplo, `generate screen orders/today --kind=list` hace una página para los pedidos de hoy dentro del feature `orders`. Es un comienzo vacío con el estilo de la app: tú escribes qué muestra.
 
 Crea la pantalla y su ruta dentro de un feature existente y añade su `title` y `description` a los archivos de mensajes de cada idioma activo. El título empieza en inglés y queda anotado como pendiente de traducir.
 

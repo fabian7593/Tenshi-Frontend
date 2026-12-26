@@ -27,10 +27,13 @@ The image is multi-stage, uses the standalone output, runs as a non-root user an
 ## Docker Compose
 
 `cp .env.example .env`, fill the required values and run `docker compose up --build`: backend, MariaDB and web. The
-backend image is built from `../backend` (another folder: `TENSHI_BACKEND_CONTEXT`) or taken from `TENSHI_BACKEND_IMAGE`. Two things of the backend that Compose does not invent:
+backend image is built from `../backend` (another folder: `TENSHI_BACKEND_CONTEXT`) or taken from `TENSHI_BACKEND_IMAGE`. It needs Docker Compose 2.24.4 or newer (`docker compose version`). Three things of the backend that Compose does not invent:
 
 - **Its settings file.** The image of the backend brings none and does not start without one. Compose mounts
   `../backend/tenshi-config.prod.json`, or the file you name in `TENSHI_BACKEND_CONFIG`.
+- **Its other secrets**, in `../backend/.env.production` (another file: `TENSHI_BACKEND_ENV_FILE`): the encryption keys of the
+  second step and of the webhooks, and the keys of your payment provider, your email service and your AI. The backend does not
+  start in production without the encryption keys of the modules you turned on. Never commit that file.
 - **Its tables, the first time.** Run `docker compose run --rm backend npm run setup:prod -- --yes` once: it creates the tables
   and the first administrator, with the password you wrote in `TENSHI_SUPER_ADMIN_PASSWORD`.
 
@@ -55,7 +58,10 @@ certificate, install one or renew one.
 What those two lines do: they add `compose.https.yaml` (a line of `.env.example` that you do not touch takes care of it), which
 puts [Caddy](https://caddyserver.com) in front of the web. Caddy is a free web server that gets the certificates from Let's
 Encrypt and renews them. The web stops answering on the port 3001 by itself, the links of the emails use your address, and the
-backend learns the IP of each visitor. It needs Docker Compose 2.24.4 or newer (`docker compose version`).
+backend learns the IP of each visitor. Your payment provider, your email
+service and the assistants of your customers also reach the backend at your address, only at these three places:
+`/payments/webhooks/`, `/email/webhooks/` and `/mcp`. Nothing else of the backend is open. With the module `mcp`, write
+`MCP.SERVER.PUBLIC_URL` as `https://app.example.com/mcp` in the settings of the backend.
 
 ### The domains of the companies
 
@@ -104,7 +110,15 @@ Caddy; the big ones use Cloudflare for SaaS or the hosting they are on.
 | The domain of a company says "This address is not ready yet" | the name arrives but the backend does not have it as checked: look at **Company > Brand** of that company             |
 | The domain of a company does not connect at all              | the CNAME does not point here, or the domain is not checked yet                                                       |
 
-Keep the volume `caddy-data`: it has the certificates. Without it every restart would ask for all of them again.
+Keep these volumes, and never delete them with `docker compose down -v`:
+
+| Volume          | What it has                                                                |
+| --------------- | -------------------------------------------------------------------------- |
+| `db-data`       | The database: everything                                                   |
+| `backend-files` | The files the people uploaded                                              |
+| `caddy-data`    | The certificates. Without it every restart would ask for all of them again |
+
+The first two go in your backups: [Backups](https://github.com/fabian7593/Tenshi-Backend/blob/main/docs/en/DEPLOYMENT.md#backups).
 
 ## Behind a reverse proxy
 

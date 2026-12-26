@@ -27,7 +27,7 @@ your configuration.
 
 The browsers are never downloaded by this project: set `PLAYWRIGHT_BROWSERS_PATH` to a folder that has them (the CI
 installs them on its runner with `npx playwright install`). The mock backend lives in `e2e/mock-backend` and uses
-invented users and test-only values; it answers `GET /app/capabilities` and `GET /me/context` like Tenshi 2.1.
+invented users and test-only values; it answers `GET /app/capabilities` and `GET /me/context` like the version in `contract/VERSION`.
 
 If a `next dev` is running in the same folder, build somewhere else so you do not break it:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (any `.next-<name>` folder works).

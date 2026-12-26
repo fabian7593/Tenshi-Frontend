@@ -52,6 +52,15 @@ describe("the Caddyfile", () => {
     expect(caddyfile).not.toMatch(/header_up|trusted_proxies/);
   });
 
+  it("lets other machines reach only the three doors of the backend that check who calls", () => {
+    expect(caddyfile).toContain(
+      "@machines path /payments/webhooks/* /email/webhooks/* /mcp\n\thandle @machines {\n\t\treverse_proxy backend:3000\n\t}",
+    );
+    expect(caddyfile.match(/backend:/g)).toHaveLength(1);
+    // Only at the address of the app, never at the domain of a company
+    expect(caddyfile.split(/^https:\/\/ \{$/m)[1]).not.toContain("backend");
+  });
+
   it("serves the address of the app and any other name, and reads nothing that Compose does not give it", () => {
     expect(caddyfile).toMatch(/^\{\$APP_DOMAIN\} \{$/m);
     expect(caddyfile).toMatch(/^https:\/\/ \{$/m);
@@ -86,6 +95,7 @@ describe("the Compose files", () => {
     expect(backend).toMatch(
       /TENSHI__COMPANY__FRONT_END_HOST: https:\/\/\$\{APP_DOMAIN:\?[^}]+\}\/$/m,
     );
+    expect(backend).toMatch(/TENSHI__COMPANY__LOGIN_URL: https:\/\/\$\{APP_DOMAIN:\?[^}]+\}\/$/m);
     expect(backend).toMatch(/TENSHI__TENANCY__CUSTOM_DOMAIN_TARGET: \$\{APP_DOMAIN:\?[^}]+\}$/m);
   });
 
@@ -97,6 +107,19 @@ describe("the Compose files", () => {
     const ofWeb = /TENSHI_FRONTEND_TRUSTED_PROXY_KEY: (\S+)/.exec(web)?.[1];
     expect(ofWeb).toBeDefined();
     expect(/TENSHI_TRUSTED_PROXY_KEY: (\S+)/.exec(backend)?.[1]).toBe(ofWeb);
+  });
+
+  it("give the backend the secrets of its own file, which may not exist", () => {
+    const backend = service(base, "backend");
+    expect(backend).toMatch(
+      /env_file:\n {6}- path: \$\{TENSHI_BACKEND_ENV_FILE:-\.\.\/backend\/\.env\.production\}\n {8}required: false$/m,
+    );
+    expect(valueIn(example, "TENSHI_BACKEND_ENV_FILE")).toBe("");
+  });
+
+  it("keep in a volume the files people upload", () => {
+    expect(service(base, "backend")).toContain("- backend-files:/app/storage");
+    expect(base).toMatch(/^ {2}backend-files:$/m);
   });
 
   it("change nothing for who does not want it", () => {

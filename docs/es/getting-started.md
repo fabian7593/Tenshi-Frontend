@@ -7,7 +7,7 @@ ofrece.
 
 - Node.js 22.13 o más nuevo.
 - Un backend de Tenshi en marcha, 2.2 o más nuevo (tiene `GET /app/capabilities` y `GET /me/context`).
-- La llave de la API que el backend espera en `x-api-key` (su `SECRET_API_KEY`).
+- La API key del backend: `TENSHI_SECRET_API_KEY`, en su `.env`. La creó el instalador del backend.
 
 ## Con Claude Code: una frase
 
@@ -22,15 +22,21 @@ Code:
 Después di lo que quieres: «quiero un SaaS para peluquerías». Para las pantallas de tus propias tablas instala también el
 segundo plugin, `/plugin install tenshi-frontend@tenshi` ([generator.md](generator.md#skills-para-agentes-de-ia)).
 
-## Tres pasos
+## Cuatro pasos
+
+La web es otro proyecto. Ponla **al lado** de la carpeta de tu backend:
 
 ```bash
-npm ci                 # 1. instalar
-npm run tf -- init     # 2. responder las preguntas
-npm run dev            # 3. abrir http://localhost:3001/sign-in
+git clone https://github.com/fabian7593/Tenshi-Frontend.git web     # 1. descárgala, al lado de `backend`
+cd web
+npm ci                                                              # 2. instala
+npx tsx scripts/tf.ts init --backend-env=../backend/.env            # 3. responde las preguntas; toma la API key de ese archivo
+npm run dev                                                         # 4. abre http://localhost:3001/sign-in
 ```
 
-En PowerShell hay que poner el doble guion entre comillas: `npm run tf '--' init`.
+Entra con el correo y la contraseña del administrador que le diste al instalador del backend.
+
+`npx tsx scripts/tf.ts` es lo mismo que `npm run tf --`. En PowerShell de Windows, el segundo necesita el doble guion entre comillas: `npm run tf '--' init`.
 
 ### Qué hace `init`
 

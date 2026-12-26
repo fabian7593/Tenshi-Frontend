@@ -133,7 +133,7 @@ a click, and its date is a button, so the keyboard reaches it too: the movement 
 available credits after it, and for a purchase what was paid, with what (**Visa •••• 4242**, **Apple Pay**), the state of the
 payment, its reference and the receipt: **See receipt** and **Download receipt (PDF)**, the same PDF as
 `/billing/receipts`. Whoever may not read receipts sees the money but not the links. This is how Stripe, OpenAI or Twilio
-show a credit purchase: the credits in the ledger, the money and the invoice one click away (backend 2.1x, `payment` of
+show a credit purchase: the credits in the ledger, the money and the invoice one click away (backend 2.1, `payment` of
 each purchase row).
 
 ### An agency and its clients

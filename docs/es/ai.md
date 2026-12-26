@@ -1,8 +1,25 @@
 # IA: chat, niveles, planes y topes del mes
 
 El chat, los archivos que lee la IA, los agentes y las tareas; cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la
-gasta dentro de la empresa. Esta página crece con la fase 3 (cuánto se usó y cuánto costó: [El uso y el costo de la IA](ai-usage.md); lo que se le pide a la IA y cómo busca: [Los prompts de la IA](ai-prompts.md)). Todo esto es **opcional**: una app sin el módulo
+gasta dentro de la empresa. Cuánto se usó y cuánto costó está en [El uso y el costo de la IA](ai-usage.md); lo que se le pide a la IA y cómo busca, en [Los prompts de la IA](ai-prompts.md). Todo esto es **opcional**: una app sin el módulo
 `ai` no muestra nada de esto, sin menú vacío ni dirección muerta. Lo que corre solo a una hora está en [Programados](schedules.md). Fuera del chat, la IA también está en [Ctrl+K](ai-search.md) y [dentro de un formulario](ai-complete.md).
+
+## Enciéndela
+
+1. **En la carpeta del backend**, `npm run tenshi module enable ai`. Agrega `credits` si los planes traen IA, y `rag` si tiene que responder con archivos. Después `npm run migration:run`, y arranca otra vez el backend.
+2. **Elige quién responde**, con `AI.PROVIDER` y `AI.MODEL` en `tenshi-config.json`:
+
+| ¿Cuál elijo?                                  | `AI.PROVIDER`                    | Qué necesita                                                                                         |
+| --------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Gratis, en tu computadora, para desarrollar   | `ollama` (así viene)             | [Ollama](https://ollama.com) instalado, y `ollama pull qwen2.5:7b-instruct`                          |
+| Pagado, mejores respuestas, para tus clientes | `anthropic`, `openai` o `gemini` | La llave en el `.env` del backend, por ejemplo `TENSHI_AI_ANTHROPIC_API_KEY`, y el nombre del modelo |
+| Todavía ninguno, solo para ver las pantallas  | `fake`                           | Nada. Las respuestas son inventadas                                                                  |
+
+3. **Abre Chat en el menú** y pregunta algo.
+
+Con Claude Code, `/tenshi-ai-setup` pregunta y lo escribe por ti. Todos los ajustes: [IA y agentes](https://github.com/fabian7593/Tenshi-Backend/blob/main/docs/es/modules/ai-and-agents.md).
+
+## Qué muestra cada interruptor
 
 | Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                                                 |
 | ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -59,7 +76,7 @@ El ritmo parejo es `revealStep` en `chat-rules.ts` (al menos 2 caracteres por cu
 tercio de segundo, cortando al final de una palabra); con «reducir movimiento» en el sistema el texto se muestra tal como
 llega. Seguir el final es `useStickToBottom`: la que se desplaza es la página, no una caja dentro de ella, así que el final
 de la página es donde la caja de la pregunta queda debajo de la última respuesta. Los tokens de cada respuesta vienen del
-backend (`usage` de cada mensaje, backend 3.1.16).
+backend (`usage` de cada mensaje).
 
 ### Si te vas mientras responde
 
@@ -101,7 +118,7 @@ Con el módulo `rag`, sobre la caja de la pregunta:
 | **Usa: …**                 | Lo que usa la pregunta: **Nuestros archivos** (las fuentes de la empresa, citadas), **Conocimiento general** (lo que sabe el modelo) y **Web** (una búsqueda en la web, citada con su enlace). Abre tres interruptores; mira [Lo que usa la IA](#lo-que-usa-la-ia).                                                                                                                                                    |
 | Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                           |
 | Nada en las fuentes        | Con **Solo los archivos**, cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Responder con lo que sabe** (la misma pregunta con el conocimiento general; no cuando la empresa lo mantiene apagado) y **Agregar un archivo** (`/ai/sources`).                                                                                        |
-| Una empresa sin archivos   | 3.2.5: con **Nuestros archivos** encendido y ningún archivo en la empresa (ni uno que comparta su agencia), el chat dice **Todavía no hay archivos** antes de una pregunta, con **Agregar un archivo** para quien puede agregarlos, o a quién pedírselo.                                                                                                                                                               |
+| Una empresa sin archivos   | Con **Nuestros archivos** encendido y ningún archivo en la empresa (ni uno que comparta su agencia), el chat dice **Todavía no hay archivos** antes de una pregunta, con **Agregar un archivo** para quien puede agregarlos, o a quién pedírselo.                                                                                                                                                                      |
 | **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, use lo que use el chat. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | El nombre de un adjunto    | Abre lo que la IA lee de él, y **Descargar** se lleva el archivo. Solo puede el dueño de la conversación: mira [abrir y descargar un archivo](#abrir-y-descargar-un-archivo).                                                                                                                                                                                                                                          |
 | **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                            |
@@ -144,7 +161,7 @@ dispositivo.
   así una pregunta sobre otra cosa no gasta tokens de archivos. Un número de cita que no apunta a ninguna fuente (`[5]`
   con cuatro, `[1-4]`) no se muestra. Un modelo local pequeño todavía puede citar un archivo para lo que sabe: un modelo
   más grande, o la búsqueda por significado, hacen la nota más estable.
-- **Nunca inventa un dato de la empresa** (backend 3.2.4). Con el conocimiento general encendido, el modelo responde la
+- **Nunca inventa un dato de la empresa**. Con el conocimiento general encendido, el modelo responde la
   parte general («¿cómo hago que el pan dure fresco?»), nunca un precio, una tarifa o una política de la empresa que los
   archivos no tienen: dice que no lo tiene y que se puede agregar el archivo. No habla en nombre de nadie: ni créditos,
   dinero, devoluciones, descuentos, excepciones, plazos ni «el equipo te llama», y nunca «listo» si no lo hizo una
@@ -295,8 +312,7 @@ la llena. Nada se corta sin avisar: ves qué tan llena va, y los mensajes más v
 | La línea del resumen                      | En la conversación, después del último mensaje que cubre: «La IA resumió lo anterior · 2 créditos», que abre el resumen. Todos los mensajes se siguen viendo: el resumen es solo lo que el modelo lee en su lugar.                                                                         |
 | Llena                                     | Una pregunta que no cabe ni después de un resumen (o con `AUTO_SUMMARY` apagado) se rechaza: «Esta conversación está llena: resúmela para seguir, o empieza una nueva». La pregunta vuelve a la caja. La primera pregunta de una conversación nueva que no cabe pide escribirla más corta. |
 
-Los números vienen del backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`, backend
-3.1.18): la ventana del modelo del nivel (`AI.CONTEXT_TOKENS` o la de su perfil), la reserva para la respuesta y el punto
+Los números vienen del backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`): la ventana del modelo del nivel (`AI.CONTEXT_TOKENS` o la de su perfil), la reserva para la respuesta y el punto
 del resumen (`AI.CHAT.CONTEXT`). El medidor los lee otra vez después de cada respuesta y cuando cambia el nivel. Una
 conversación compartida contigo no tiene medidor: se lee, no se continúa.
 
