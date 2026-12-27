@@ -3,7 +3,6 @@ import {
   configureMock,
   emailTokens,
   mockCalls,
-  clickInMenu,
   open,
   openAccountMenu,
   openLanguages,
@@ -106,7 +105,7 @@ test("an invitation goes in the language of who invites: the invited person may 
   await signIn(page, USERS.owner);
   // Signed in, the language is in the account menu (LAYOUT.TOPBAR.LANGUAGE is off by default)
   await openLanguages(page, "Language: English");
-  await clickInMenu(page, page.getByRole("menuitemradio", { name: "日本語" }));
+  await page.getByRole("menuitemradio", { name: "日本語" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await open(page, "/org/invitations");
   await page.getByLabel("メールアドレス", { exact: true }).fill("yui@example.com");
@@ -154,6 +153,6 @@ test("the top bar holds the company, the credits, the notifications and the acco
   // The theme, from the account menu, changes the page at once
   await openAccountMenu(page);
   await page.getByTestId("menu-theme").click();
-  await clickInMenu(page, page.getByRole("menuitemradio", { name: "Dark" }));
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

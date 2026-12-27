@@ -4,6 +4,23 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-27
+
+It needs Tenshi Backend 2.4.2.
+
+### Fixed
+
+- **On a phone, the theme and the language are chosen inside the account menu.** They opened at its side: part of the list was out of the screen, and a tap could sign the person out. Now the options open under the item. The same for the size and the download of a chart in Reports.
+- **The page to pay is not wider than a phone** when the name of a payment method or a test card is long.
+- **The menus mark the theme people see.** With `THEME.MODE` at `light` or `dark`, who had not chosen a theme saw “System” marked, and signing in replaced the theme of the app with the one of the device.
+- **The notices of a plan limit say what to do** (“Change your plan to keep going”) instead of promising “more room”, which makes no sense for messages, people or analyses.
+- **`npm run messages` and the tests check the languages of your project** (`I18N.LOCALES`), as the guide says. They asked for the five languages of Tenshi, also in a project that uses two.
+
+### Changed
+
+- **A longer menu than the screen scrolls inside.**
+- **For your own menus**, `DropdownMenuChoices` of `@/components/ui` opens its options under the item. Use it instead of a submenu.
+
 ## [2.4.1] - 2026-12-26
 
 It needs Tenshi Backend 2.4.1.

@@ -1,11 +1,15 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+import { projectLanguages } from "../scripts/lib/languages";
 import { checkMessages, flatten, placeholders, tagNames } from "../scripts/lib/messages";
+import { loadFrontendConfig } from "../src/lib/frontend-config/load";
 import globalErrorTexts from "../src/app/global-error-texts.json";
-import { LANGUAGES } from "../src/lib/i18n/languages";
+import { LANGUAGES as KNOWN } from "../src/lib/i18n/languages";
 import { featureMessageLoaders } from "../src/messages/features";
 import { messagesOf } from "./render";
 
+/** The languages of this project: the other ones Tenshi knows are off, and their texts may be behind. */
+const LANGUAGES = projectLanguages();
 const english = flatten(messagesOf("en"));
 
 /** The texts that are a name written the same in every language, so they stay the English one, and why. */
@@ -15,6 +19,13 @@ const SAME_IN_EVERY_LANGUAGE: Record<string, string> = {
 };
 
 describe("the texts of every language", () => {
+  it("are the ones of the project: in Tenshi, every language it knows", () => {
+    expect(LANGUAGES.length).toBeGreaterThan(0);
+    const project = loadFrontendConfig(process.cwd());
+    if (project.ok && project.config.BRAND.NAME === "Tenshi")
+      expect([...LANGUAGES].sort()).toEqual([...KNOWN].sort());
+  });
+
   it("have the same keys, the same values and no empty text", () => {
     expect(checkMessages(process.cwd(), LANGUAGES)).toEqual([]);
   });
@@ -49,7 +60,9 @@ describe("the texts of every language", () => {
       const same = [...flatten(messagesOf(language))].filter(
         ([key, text]) => text === english.get(key) && /[a-z]{3,} [a-z]{3,}/i.test(text),
       );
-      expect(same.map(([key]) => key).sort()).toEqual(Object.keys(SAME_IN_EVERY_LANGUAGE).sort());
+      expect(same.map(([key]) => key).filter((key) => !(key in SAME_IN_EVERY_LANGUAGE))).toEqual(
+        [],
+      );
     }
   });
 

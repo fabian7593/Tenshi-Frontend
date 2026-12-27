@@ -8,6 +8,7 @@ import { brandCss } from "@/lib/design/brand";
 import { taglineOf } from "@/lib/frontend-config/tagline";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { THEME_COOKIE } from "@/lib/session/cookies";
+import { shownTheme } from "@/lib/session/theme";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 import type { PublicBrand } from "./dal/public";
 
@@ -32,8 +33,7 @@ export async function PublicFrame({
     cookies(),
     headers(),
   ]);
-  const saved = cookieStore.get(THEME_COOKIE)?.value;
-  const theme = saved === "light" || saved === "dark" ? saved : "system";
+  const theme = shownTheme(cookieStore.get(THEME_COOKIE)?.value);
   const name = brand?.displayName ?? publicConfig.brandName;
   const tenshi = brand === null && publicConfig.isTenshi;
   const logo = brand?.logoSrc ?? publicConfig.logo;

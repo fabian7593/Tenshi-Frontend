@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     clearChallengeCookie: vi.fn(),
     writeLocaleCookie: vi.fn(),
     writeThemeCookie: vi.fn(),
+    keepThemeOfAccount: vi.fn(),
     readInvitationToken: vi.fn<() => Promise<string | null>>(() => Promise.resolve(null)),
   },
   readSession: vi.fn(),
@@ -149,7 +150,7 @@ describe("signInAction", () => {
     };
     expect(stored).toMatchObject({ at: "at", rt: "rt", locale: "es" });
     expect(mocks.write.writeLocaleCookie).toHaveBeenCalledWith("es");
-    expect(mocks.write.writeThemeCookie).toHaveBeenCalledWith("dark");
+    expect(mocks.write.keepThemeOfAccount).toHaveBeenCalledWith("dark");
 
     mocks.loadSessionContext.mockResolvedValue({ ok: true, value: asRole("super_admin") });
     expect(await redirectOf(signInAction({}, form(credentials)))).toBe("REDIRECT /platform");
@@ -164,7 +165,7 @@ describe("signInAction", () => {
     });
     await redirectOf(signInAction({}, form(credentials)));
     expect(mocks.write.writeLocaleCookie).toHaveBeenCalled();
-    expect(mocks.write.writeThemeCookie).not.toHaveBeenCalled();
+    expect(mocks.write.keepThemeOfAccount).not.toHaveBeenCalled();
   });
 
   it("goes back to a safe return path and ignores an external one", async () => {

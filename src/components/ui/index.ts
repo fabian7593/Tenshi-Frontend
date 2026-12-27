@@ -25,6 +25,7 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuChoices,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,

@@ -12,6 +12,7 @@ import { themeCss } from "@/lib/design/theme-css";
 import { DRAWN_FOR_HEADER, PAYS_HEADER } from "@/lib/drawn-for";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { THEME_COOKIE } from "@/lib/session/cookies";
+import { shownTheme } from "@/lib/session/theme";
 import { identityOf, signedTitle } from "@/lib/site";
 import { frontendConfig, publicConfig } from "../../tenshi-web.config";
 
@@ -43,7 +44,6 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-const THEMES = new Set(["light", "dark"]);
 // Computed once: the configuration does not change while the server runs
 const templateCss = themeCss(frontendConfig.BRAND);
 
@@ -55,13 +55,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     headers(),
     landingMessages(),
   ]);
-  const { THEME } = frontendConfig;
-  const saved = cookieStore.get(THEME_COOKIE)?.value;
-  // The saved choice counts only when people may change the theme; otherwise THEME.MODE is for everybody
-  const chosen =
-    THEME.USER_CAN_CHANGE && saved !== undefined && THEMES.has(saved) ? saved : undefined;
+  const shown = shownTheme(cookieStore.get(THEME_COOKIE)?.value);
   // No attribute means "system": the operating system decides
-  const theme = chosen ?? (THEME.MODE === "system" ? undefined : THEME.MODE);
+  const theme = shown === "system" ? undefined : shown;
   const nonce = requestHeaders.get(NONCE_HEADER) ?? undefined;
   return (
     <html

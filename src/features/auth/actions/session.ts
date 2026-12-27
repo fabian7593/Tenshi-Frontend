@@ -8,10 +8,10 @@ import { landingPath, needsCompany } from "@/lib/session/place";
 import { landingAt, type CompanySite } from "@/lib/site";
 import { settlePlanIntent } from "../plan-landing";
 import {
+  keepThemeOfAccount,
   readInvitationToken,
   writeLocaleCookie,
   writeSessionCookie,
-  writeThemeCookie,
 } from "@/lib/session/write";
 import { resolveLocale } from "@/lib/i18n/locale";
 import { loadSessionContext } from "../dal/site-access";
@@ -76,7 +76,7 @@ async function keepPreferences(session: SessionData, context: SessionContext): P
     await writeLocaleCookie(locale);
   }
   // Without the module the backend knows no theme: the one of this browser stays
-  if (hasModule(context, "preferences")) await writeThemeCookie(context.theme);
+  if (hasModule(context, "preferences")) await keepThemeOfAccount(context.theme);
 }
 
 /**

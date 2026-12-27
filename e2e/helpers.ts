@@ -144,18 +144,6 @@ export async function fileOf(page: Page, path: string): Promise<string> {
 export const overflow = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/**
- * Clicks [item] of an open menu the way a person does: the pointer travels to it. A submenu closes when a mouse jumps out of
- * its trigger in one step (Playwright's click), while a person's mouse, a finger and the keyboard keep it open.
- */
-export async function clickInMenu(page: Page, item: Locator): Promise<void> {
-  await item.waitFor({ state: "visible" });
-  const box = await item.boundingBox();
-  if (box !== null)
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
-  await item.click();
-}
-
 /** Opens the account menu that is on screen (in the "More" sheet on a phone). */
 export async function openAccountMenu(page: Page): Promise<void> {
   const menu = page.getByTestId("user-menu").and(page.locator(":visible"));
@@ -165,7 +153,7 @@ export async function openAccountMenu(page: Page): Promise<void> {
 
 /**
  * Opens the language menu: the button of the public pages (or of the top bar, with LAYOUT.TOPBAR.LANGUAGE), or, signed in,
- * the "Language" submenu of the account menu (by default). [buttonName] is part of the name of the button.
+ * "Language" in the account menu (by default). [buttonName] is part of the name of the button.
  */
 export async function openLanguages(page: Page, buttonName: string): Promise<void> {
   const button = visible(page, "button", buttonName);
@@ -180,7 +168,7 @@ export async function openLanguages(page: Page, buttonName: string): Promise<voi
 /** Changes the language of the page from the picker of the shell, with the page in English. */
 export async function inLanguage(page: Page, name: string, code: string): Promise<void> {
   await openLanguages(page, "Language");
-  await clickInMenu(page, page.getByRole("menuitemradio", { name }));
+  await page.getByRole("menuitemradio", { name }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", code);
   await page.waitForLoadState("networkidle");
 }
@@ -204,7 +192,7 @@ export async function speak(page: Page, code: (typeof LANGUAGES)[number]): Promi
   await page.setViewportSize({ width: 1366, height: 900 });
   // The button says the language of now with its own name («Idioma: Español»), so it is found in any of them
   await openLanguages(page, `: ${OWN_NAME[now] ?? now}`);
-  await clickInMenu(page, page.locator(`[role="menuitemradio"][lang="${code}"]`));
+  await page.locator(`[role="menuitemradio"][lang="${code}"]`).click();
   await expect(html).toHaveAttribute("lang", code);
   await page.waitForLoadState("networkidle");
   if (size !== null) await page.setViewportSize(size);

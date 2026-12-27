@@ -7,14 +7,12 @@ import {
   Card,
   CardContent,
   DropdownMenu,
+  DropdownMenuChoices,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   IconButton,
   Skeleton,
@@ -77,24 +75,22 @@ export function WidgetCard({
               {editing === null ? null : (
                 <>
                   <DropdownMenuItem onSelect={editing.onEdit}>{t("edit")}</DropdownMenuItem>
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>{t("size")}</DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                      <DropdownMenuRadioGroup
-                        value={widget.size}
-                        onValueChange={(name) => {
-                          const size = WIDGET_SIZES.find((item) => item === name);
-                          if (size !== undefined) editing.onSize(size);
-                        }}
-                      >
-                        {WIDGET_SIZES.map((size) => (
-                          <DropdownMenuRadioItem key={size} value={size}>
-                            {t(`sizes.${size}`)}
-                          </DropdownMenuRadioItem>
-                        ))}
-                      </DropdownMenuRadioGroup>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
+                  <DropdownMenuChoices label={t("size")} current={t(`sizes.${widget.size}`)}>
+                    <DropdownMenuRadioGroup
+                      aria-label={t("size")}
+                      value={widget.size}
+                      onValueChange={(name) => {
+                        const size = WIDGET_SIZES.find((item) => item === name);
+                        if (size !== undefined) editing.onSize(size);
+                      }}
+                    >
+                      {WIDGET_SIZES.map((size) => (
+                        <DropdownMenuRadioItem key={size} value={size}>
+                          {t(`sizes.${size}`)}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuChoices>
                   {editing.first ? null : (
                     <DropdownMenuItem
                       onSelect={() => {
@@ -115,12 +111,9 @@ export function WidgetCard({
                   )}
                 </>
               )}
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>{download("title")}</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <FormatItems several={false} onPick={onDownload} />
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+              <DropdownMenuChoices label={download("title")}>
+                <FormatItems several={false} onPick={onDownload} />
+              </DropdownMenuChoices>
               {editing === null ? null : (
                 <>
                   <DropdownMenuSeparator />

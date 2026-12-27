@@ -60,6 +60,7 @@ import {
   type NavEntry,
 } from "@/lib/session";
 import { NAV_FOLDED_COOKIE, SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
+import { shownThemeOf } from "@/lib/session/theme";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 
 const actions: ShellActions = {
@@ -223,8 +224,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
       ? "/platform/organizations"
       : null;
 
-  const saved = cookieStore.get(THEME_COOKIE)?.value;
-  const theme: ShellTheme = saved === "light" || saved === "dark" ? saved : context.theme;
+  const theme: ShellTheme = shownThemeOf(cookieStore.get(THEME_COOKIE)?.value, context.theme);
   const shell = (
     <AppShell
       props={{

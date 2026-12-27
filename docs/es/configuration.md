@@ -50,7 +50,7 @@ nombra la ruta y nunca el valor.
 
 | Clave             | Valores                                 | Significado                                                                                                                                            |
 | ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `MODE`            | `system` (por defecto), `light`, `dark` | `system` sigue al dispositivo                                                                                                                          |
+| `MODE`            | `system` (por defecto), `light`, `dark` | `system` sigue al dispositivo. Es el tema de quien no ha elegido uno, y el que marcan los menús                                                        |
 | `USER_CAN_CHANGE` | `true` (por defecto), `false`           | `true` muestra el selector de tema y guarda la elección de cada persona; `false` fija `MODE` para todos: sin selector y se ignora la elección guardada |
 
 ### `LAYOUT`

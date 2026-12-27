@@ -94,7 +94,7 @@ In `tenshi-frontend-config.json`:
 
 Do the same in the backend (`PREFERENCES.LANGUAGES` and `SERVER.DEFAULT_LANGUAGE`), so the emails agree with the web.
 `npm run tf -- config check --backend` warns when the web offers a language the backend does not have. The message files you do not
-use can stay where they are: they are not sent to the browser and `npm run messages` does not look at them. An account in a language you took out sees the default one.
+use can stay where they are: they are not sent to the browser, and neither `npm run messages` nor the tests look at them. An account in a language you took out sees the default one.
 
 ## Add a language
 

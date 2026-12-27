@@ -7,6 +7,7 @@ import { setPreferenceAction } from "@/features/auth/server";
 import { languageAddress } from "@/lib/i18n/address";
 import { LOCALES } from "@/lib/i18n/locale";
 import { THEME_COOKIE } from "@/lib/session/cookies";
+import { shownTheme } from "@/lib/session/theme";
 import { publicConfig } from "../../../../tenshi-web.config";
 import { menuOf } from "../plan";
 import type { SectionContext } from "../sections/context";
@@ -23,8 +24,7 @@ export async function LandingHeader({
 }) {
   const { plan, locale } = context;
   const [t, cookieStore] = await Promise.all([getTranslations("landing"), cookies()]);
-  const saved = cookieStore.get(THEME_COOKIE)?.value;
-  const theme = saved === "light" || saved === "dark" ? saved : "system";
+  const theme = shownTheme(cookieStore.get(THEME_COOKIE)?.value);
   const controls = (
     <PublicControls
       theme={theme}

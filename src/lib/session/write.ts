@@ -114,6 +114,15 @@ export const writeLocaleCookie = (locale: string): Promise<void> =>
 export const writeThemeCookie = (theme: string): Promise<void> =>
   writePreferenceCookie(THEME_COOKIE, theme);
 
+/**
+ * Keeps in this browser the theme of the account that signs in. The backend says "system" also of who never chose one: a browser
+ * with no choice of its own goes on with the one of the app (`THEME.MODE`).
+ */
+export async function keepThemeOfAccount(theme: string): Promise<void> {
+  if (theme === "system" && (await cookies()).get(THEME_COOKIE) === undefined) return;
+  await writeThemeCookie(theme);
+}
+
 /** Keeps the token of an invitation the person opened (it is used once, by the welcome page). */
 export async function writeInvitationToken(token: string): Promise<void> {
   const config = getConfig();

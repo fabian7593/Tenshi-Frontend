@@ -5,6 +5,7 @@ import { LoadError } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { hasModule, shownRole } from "@/lib/session";
 import { THEME_COOKIE } from "@/lib/session/cookies";
+import { shownTheme, type Theme } from "@/lib/session/theme";
 import { setPreferenceAction } from "@/features/auth";
 import {
   loadFeatures,
@@ -104,10 +105,9 @@ export async function ConnectedPage({
   return <ConnectedList identities={identities.value} available={available} notice={notice} />;
 }
 
-/** The theme this browser keeps: the only one there is when the backend has the module `preferences` off. */
-async function themeHere(): Promise<"light" | "dark" | "system"> {
-  const saved = (await cookies()).get(THEME_COOKIE)?.value;
-  return saved === "light" || saved === "dark" ? saved : "system";
+/** The theme this browser shows: the only one there is when the backend has the module `preferences` off. */
+async function themeHere(): Promise<Theme> {
+  return shownTheme((await cookies()).get(THEME_COOKIE)?.value);
 }
 
 /** `/account/preferences`: language, theme and which notices to receive. */
@@ -126,7 +126,8 @@ export async function PreferencesPage() {
       <PreferencesForm
         locale={locale}
         locales={locales}
-        theme={everywhere ? context.theme : await themeHere()}
+        // "system" is also what the backend says of who never chose
+        theme={everywhere && context.theme !== "system" ? context.theme : await themeHere()}
         everywhere={everywhere}
         setPreference={setPreferenceAction}
       />

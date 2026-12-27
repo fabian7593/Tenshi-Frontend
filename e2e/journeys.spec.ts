@@ -3,7 +3,6 @@ import { E2E } from "./env";
 import {
   USERS,
   alerts,
-  clickInMenu,
   inLanguage,
   openAccountMenu,
   openCommandPalette,
@@ -328,7 +327,7 @@ test.describe("theme and language", () => {
     // In the account menu by default (LAYOUT.TOPBAR.THEME)
     await openAccountMenu(page);
     await page.getByTestId("menu-theme").click();
-    await clickInMenu(page, page.getByRole("menuitemradio", { name: "Light" }));
+    await page.getByRole("menuitemradio", { name: "Light" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect
       .poll(async () =>

@@ -50,7 +50,7 @@ the path and never the value.
 
 | Key               | Values                              | Meaning                                                                                                                                         |
 | ----------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MODE`            | `system` (default), `light`, `dark` | `system` follows the device                                                                                                                     |
+| `MODE`            | `system` (default), `light`, `dark` | `system` follows the device. It is the theme of who has not chosen one, and the one the menus mark for them                                     |
 | `USER_CAN_CHANGE` | `true` (default), `false`           | `true` shows the theme switcher and saves each person's choice; `false` fixes `MODE` for everybody: no switcher and the saved choice is ignored |
 
 ### `LAYOUT`

@@ -1,8 +1,9 @@
-import { publicConfig } from "../tenshi-web.config";
+import { projectLanguages } from "./lib/languages";
 import { UNTRANSLATED_FILE, checkMessages, untranslatedTexts } from "./lib/messages";
 
-const problems = checkMessages(process.cwd(), publicConfig.locales);
-const untranslated = untranslatedTexts(process.cwd(), publicConfig.locales);
+const languages = projectLanguages();
+const problems = checkMessages(process.cwd(), languages);
+const untranslated = untranslatedTexts(process.cwd(), languages);
 if (untranslated.length > 0) {
   console.warn(
     `WARNING  Texts still in English (listed in ${UNTRANSLATED_FILE}); translate them by hand:\n${untranslated
@@ -16,5 +17,5 @@ if (problems.length > 0) {
   );
   process.exitCode = 1;
 } else {
-  console.log(`Messages complete in ${publicConfig.locales.join(", ")}.`);
+  console.log(`Messages complete in ${languages.join(", ")}.`);
 }

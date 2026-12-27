@@ -8,15 +8,13 @@ import {
   Avatar,
   ConfirmDialog,
   DropdownMenu,
+  DropdownMenuChoices,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   IconButton,
 } from "@/components/ui";
@@ -109,7 +107,7 @@ export function UserMenu({
   );
 }
 
-/** The theme and the language as submenus of the account menu, each one when it is not in the top bar. */
+/** The theme and the language in the account menu, each one when it is not in the top bar. */
 function PreferenceItems({
   actions,
   locale,
@@ -133,45 +131,53 @@ function PreferenceItems({
   return (
     <>
       {withTheme ? (
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger data-testid="menu-theme">
-            <ThemeIcon aria-hidden="true" />
-            {t("theme")}
-            <span className="ms-auto ps-3 text-[13px] text-muted">
-              {t(`themes.${shellTheme.theme}`)}
-            </span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup value={shellTheme.theme} onValueChange={chooseTheme}>
-              {THEMES.map((value) => (
-                <DropdownMenuRadioItem key={value} value={value}>
-                  {t(`themes.${value}`)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+        <DropdownMenuChoices
+          data-testid="menu-theme"
+          label={
+            <>
+              <ThemeIcon aria-hidden="true" />
+              {t("theme")}
+            </>
+          }
+          current={t(`themes.${shellTheme.theme}`)}
+        >
+          <DropdownMenuRadioGroup
+            aria-label={t("theme")}
+            value={shellTheme.theme}
+            onValueChange={chooseTheme}
+          >
+            {THEMES.map((value) => (
+              <DropdownMenuRadioItem key={value} value={value}>
+                {t(`themes.${value}`)}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuChoices>
       ) : null}
       {withLanguage ? (
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger
-            data-testid="menu-language"
-            aria-busy={language.pending || undefined}
+        <DropdownMenuChoices
+          data-testid="menu-language"
+          aria-busy={language.pending || undefined}
+          label={
+            <>
+              <Languages aria-hidden="true" />
+              {t("language")}
+            </>
+          }
+          current={languageName(locale)}
+        >
+          <DropdownMenuRadioGroup
+            aria-label={t("language")}
+            value={locale}
+            onValueChange={language.choose}
           >
-            <Languages aria-hidden="true" />
-            {t("language")}
-            <span className="ms-auto ps-3 text-[13px] text-muted">{languageName(locale)}</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup value={locale} onValueChange={language.choose}>
-              {locales.map((value) => (
-                <DropdownMenuRadioItem key={value} value={value} lang={value}>
-                  {languageName(value)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+            {locales.map((value) => (
+              <DropdownMenuRadioItem key={value} value={value} lang={value}>
+                {languageName(value)}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuChoices>
       ) : null}
     </>
   );

@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
     writeSessionCookie: vi.fn(),
     clearSessionCookie: vi.fn(),
     writeLocaleCookie: vi.fn(),
-    writeThemeCookie: vi.fn(),
+    keepThemeOfAccount: vi.fn(),
     readPlanIntent: () => Promise.resolve(null),
     clearPlanIntent: vi.fn(),
   },

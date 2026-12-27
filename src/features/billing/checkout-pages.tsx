@@ -153,7 +153,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
           </Button>
         }
       />
-      <div className="grid w-full max-w-4xl gap-6 md:grid-cols-[1fr_minmax(0,24rem)]">
+      <div className="grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-[1fr_minmax(0,24rem)]">
         {order === null ? null : (
           <CheckoutOrder
             order={order}

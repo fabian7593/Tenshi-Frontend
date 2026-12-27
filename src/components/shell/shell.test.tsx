@@ -259,20 +259,19 @@ describe("AppShell menu", () => {
   });
 });
 
-/**
- * A submenu of the account menu, by keyboard (jsdom has no geometry: a pointer that leaves the trigger closes it, while a real
- * browser keeps it open across its grace area; the e2e tests click it).
- */
-async function openSubmenu(user: ReturnType<typeof renderShell>["user"], name: RegExp) {
-  screen.getByRole("menuitem", { name }).focus();
-  await user.keyboard("{ArrowRight}");
+/** The choices of an item of the account menu open under it, inside the menu. */
+async function openChoices(user: ReturnType<typeof renderShell>["user"], name: RegExp) {
+  const item = screen.getByRole("menuitem", { name });
+  expect(item).toHaveAttribute("aria-expanded", "false");
+  await user.click(item);
+  expect(item).toHaveAttribute("aria-expanded", "true");
 }
 async function pickFocused(user: ReturnType<typeof renderShell>["user"], option: string) {
   (await screen.findByRole("menuitemradio", { name: option })).focus();
   await user.keyboard("{Enter}");
 }
 async function choose(user: ReturnType<typeof renderShell>["user"], name: RegExp, option: string) {
-  await openSubmenu(user, name);
+  await openChoices(user, name);
   await pickFocused(user, option);
 }
 
@@ -336,7 +335,7 @@ describe("AppShell top bar", () => {
     const { user } = renderShell(props);
     expect(screen.queryByRole("button", { name: "Language: English" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Menu of Ana Rojas" }));
-    await openSubmenu(user, /^Language/);
+    await openChoices(user, /^Language/);
     expect(await screen.findByRole("menuitemradio", { name: "English" })).toBeChecked();
     await pickFocused(user, "Español");
     expect(props.actions.setPreference).toHaveBeenCalledWith({ language: "es" });

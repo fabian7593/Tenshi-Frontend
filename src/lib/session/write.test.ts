@@ -110,6 +110,16 @@ describe("cookie writers", () => {
     });
     expect(jar.get("tenshi_theme")?.value).toBe("dark");
   });
+
+  it("keeps the theme of the account, but “system” does not hide the one of the app on a new browser", async () => {
+    arrange();
+    await write.keepThemeOfAccount("system");
+    expect(jar.has("tenshi_theme")).toBe(false);
+    await write.keepThemeOfAccount("dark");
+    expect(jar.get("tenshi_theme")?.value).toBe("dark");
+    await write.keepThemeOfAccount("system");
+    expect(jar.get("tenshi_theme")?.value).toBe("system");
+  });
 });
 
 describe("the mark of a social sign-in", () => {

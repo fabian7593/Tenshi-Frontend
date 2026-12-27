@@ -160,7 +160,8 @@ describe("messages", () => {
     ["ja", "ログイン"],
   ] as const)("loads the shared messages of %s", async (locale, signIn) => {
     const messages = await loadMessages(locale);
-    expect((messages.app as { name: string }).name).toBe("Tenshi Frontend");
+    // The name is the one of the project
+    expect((messages.app as { name: string }).name).not.toBe("");
     expect((messages.common as { signIn: string }).signIn).toBe(signIn);
   });
 
