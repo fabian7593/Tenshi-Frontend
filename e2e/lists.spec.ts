@@ -110,6 +110,8 @@ for (const theme of THEMES)
       await expect(page.getByTestId("option-list")).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       await page.getByTestId("option-add").click();
+      // Away from the window: an (i) that lands under the mouse opens its note while the colors are being judged
+      await page.mouse.move(0, 0);
       await expectNoViolations(page, `a new option, ${language}, ${theme}`, true);
       await page.keyboard.press("Escape");
     }
