@@ -193,7 +193,9 @@ export function PlanChooser({
             trialMode,
           });
           // Free days are written only where the button gives them: not to who used the trial, or pays a plan already
-          const trial = trialNote(givesTrial(offer) ? price : null, trialMode, when);
+          // and not where the free days ask for a card that cannot be given here
+          const gives = givesTrial(offer) && (payable || offer.kind !== "trialWithCard");
+          const trial = trialNote(gives ? price : null, trialMode, when);
           const primary = plan.code === featured;
           return (
             <div

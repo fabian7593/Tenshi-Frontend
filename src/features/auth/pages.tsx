@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { legalLinksHere } from "@/features/legal/server";
 import { currentCompanySite } from "@/features/site/server";
-import { resolveRequiredConsents } from "@/lib/capabilities";
+import { asksForNews, resolveRequiredConsents } from "@/lib/capabilities";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
@@ -25,6 +25,7 @@ import { RegisterForm, type RegisterChoice } from "./components/register-form";
 import { ResetPasswordForm } from "./components/reset-form";
 import { loadBilling, loadCapabilities, loadFeatures } from "./dal/features";
 import { loadPasswordPolicy } from "./dal/policy";
+import { gateAsksForNews } from "./news";
 import { requireContext } from "./require-context";
 
 /**
@@ -46,6 +47,7 @@ export async function AcceptTermsPage({
       missing={context.consentsMissing}
       links={await legalLinksHere()}
       returnTo={returnTo}
+      askNews={await gateAsksForNews(context)}
     />
   );
 }
@@ -91,7 +93,8 @@ export async function RegisterPage({
   // Nobody buys a plan at the own domain of a company: its prices page is not there
   const site = await currentCompanySite();
   const choice = site === null ? await chosenPlan(planIntentFrom(plan, price, seats)) : null;
-  const consents = resolveRequiredConsents(await loadCapabilities());
+  const capabilities = await loadCapabilities();
+  const consents = resolveRequiredConsents(capabilities);
   return (
     <RegisterForm
       policy={await loadPasswordPolicy(await ip())}
@@ -100,6 +103,8 @@ export async function RegisterPage({
       choice={choice}
       consents={consents}
       legalLinks={consents.length > 0 ? await legalLinksHere() : null}
+      // The news are of the application: the own domain of a company does not ask for them
+      askNews={site === null && asksForNews(capabilities, features)}
     />
   );
 }

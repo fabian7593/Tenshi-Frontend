@@ -7,7 +7,8 @@ import type { MockUser } from "./users";
  * The consents and the plan chosen before paying, as backend 2.1k.4 answers them: `required_consents` in the
  * capabilities, `consents_required` when a sign-up lacks one, `consents_missing` and `plan_intent` in `/me/context`,
  * `POST /privacy/consents/batch` and `PUT/DELETE /me/plan_intent`. Test-only. `control` (`/__auth`) turns the consents on
- * (`consents: "on"`), publishes a new version of the terms (`"newTerms"`) or turns them off again.
+ * (`consents: "on"`), publishes a new version of the terms (`"newTerms"`) or turns them off again. The news by email
+ * (`newsletter: true`) live here too: who said yes, who said no and who was never asked.
  */
 
 type Plans = ReturnType<typeof createPlansMock>;
@@ -48,6 +49,10 @@ export function createIntentsMock(plans: Plans) {
   /** The people who registered through the form: their consents were sent with the sign-up. */
   let registered: { email: string; consents: Consent[] }[] = [];
 
+  /** EMAIL.NEWSLETTER (backend 2.5): off as in a new project; `newsletter: true` of the control turns it on. */
+  let newsletter = false;
+  let news = new Map<string, boolean>();
+
   const acceptedBy = (email: string): Map<string, string> => {
     const key = email.toLowerCase();
     const found = accepted.get(key);
@@ -74,11 +79,14 @@ export function createIntentsMock(plans: Plans) {
   return {
     reset: () => {
       required = [];
+      newsletter = false;
+      news = new Map();
       accepted = new Map();
       intents = new Map();
       registered = [];
     },
     control: (body: Record<string, unknown>) => {
+      if (typeof body.newsletter === "boolean") newsletter = body.newsletter;
       if (body.consents === "off") required = [];
       if (body.consents === "on") required = TERMS_NOW.map((item) => ({ ...item }));
       if (body.consents === "newTerms")
@@ -92,7 +100,14 @@ export function createIntentsMock(plans: Plans) {
         required,
         registered,
         intents: Object.fromEntries(intents),
+        news: Object.fromEntries(news),
       };
+    },
+    /** Backend 2.5, EMAIL.NEWSLETTER: the application asks who wants its news. */
+    newsletter: (): boolean => newsletter,
+    /** The answer of a person, from the sign-up, the switch of the profile or the question of the frame. */
+    answerNews: (email: string, wanted: boolean): void => {
+      news.set(email.toLowerCase(), wanted);
     },
     required: (): Consent[] => required,
     /** A sign-up that lacks a required consent (or has another version) is refused and nothing is created. */
@@ -112,6 +127,7 @@ export function createIntentsMock(plans: Plans) {
       const sent = Array.isArray(call.body.consents) ? (call.body.consents as Consent[]) : [];
       for (const item of sent) acceptedBy(email).set(item.type, item.version);
       registered.push({ email, consents: sent });
+      if (typeof call.body.news_emails === "boolean") news.set(email, call.body.news_emails);
       // A plan that is not valid is ignored at sign-up (only the PUT refuses it)
       const intent =
         typeof call.body.plan_intent === "object" && call.body.plan_intent !== null
@@ -119,11 +135,19 @@ export function createIntentsMock(plans: Plans) {
           : null;
       if (intent !== null) intents.set(email, intent);
     },
-    context: (email: string) => {
+    /** `asked`: false for the super admin, who writes the news. */
+    context: (email: string, asked = true) => {
       const intent = intents.get(email.toLowerCase());
       const plan = intent === undefined ? undefined : plans.lookup.plan(intent.plan_code);
       return {
         consents_missing: missingOf(email),
+        newsletter:
+          newsletter && asked
+            ? {
+                subscribed: news.get(email.toLowerCase()) === true,
+                answered: news.has(email.toLowerCase()),
+              }
+            : null,
         plan_intent:
           intent === undefined || plan === undefined
             ? null

@@ -10,6 +10,9 @@ tenancy behave the same.
 Open to anyone, with no session. The page reads the public list (`GET /plans`, API key only) and draws one card per plan:
 name, description, the final price in US dollars, how often it renews, limits, credits and features, and the free trial.
 
+- **While there is no way to pay**, a plan with a price shows its card with the button off: «Not on sale yet». It happens when no
+  payment provider is on, for example while you wait for your account at Stripe. The free plan, and the free days that ask for no
+  card, still open the sign-up. Turn a provider on and the button comes back by itself, here and in **Choose a plan**.
 - **The selector of the way of paying.** Every price on sale can be found: the options are the ways of paying your plans really have, in this
   order: Monthly, Yearly, Every 3 months (and the like), 3 months at once, One-time payment. It appears only when some plan can be paid in
   two ways or more; with more than three options it is a list. A plan that does not have the chosen way shows its own price. The free days,

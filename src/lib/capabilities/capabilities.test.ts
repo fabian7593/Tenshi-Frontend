@@ -4,6 +4,7 @@ import {
   capabilitiesWireSchema,
   capabilityWarnings,
   resolveBilling,
+  asksForNews,
   resolveFeatures,
   resolveLocales,
   resolveTimeZone,
@@ -185,6 +186,16 @@ describe("resolveFeatures", () => {
       resolveFeatures(features, { ...all, oauth_providers: ["google"] }, ["github", "google"])
         .oauthProviders,
     ).toEqual(["google"]);
+  });
+});
+
+describe("asksForNews", () => {
+  it("asks only when the backend does and the switch to change it later is shown", () => {
+    expect(asksForNews({ newsletter: true }, { NEWS_PREFERENCES: true })).toBe(true);
+    expect(asksForNews({ newsletter: true }, { NEWS_PREFERENCES: false })).toBe(false);
+    expect(asksForNews({ newsletter: false }, { NEWS_PREFERENCES: true })).toBe(false);
+    expect(asksForNews({}, { NEWS_PREFERENCES: true })).toBe(false);
+    expect(asksForNews(null, { NEWS_PREFERENCES: true })).toBe(false);
   });
 });
 

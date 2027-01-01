@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui";
 import { AppShell } from "./app-shell";
 import { applyTheme } from "./theme-menu";
 import { isPaletteShortcut } from "./command-center";
-import { isActive, isEntryActive } from "./nav-list";
+import { activeEntryOf, isActive } from "./nav-list";
 import type { ShellActions, ShellProps } from "./types";
 
 const navigation = vi.hoisted(() => ({ pathname: "/app", push: vi.fn(), refresh: vi.fn() }));
@@ -118,12 +118,22 @@ describe("helpers", () => {
     expect(isActive("/org/members", "/org", true)).toBe(false);
     expect(isActive("/org/members", "/org", false)).toBe(true);
     expect(isActive("/organization", "/org", false)).toBe(false);
-    const company = { href: "/org", pageTabs: [{ href: "/org/members" }] };
-    expect(isEntryActive("/org", company)).toBe(true);
-    expect(isEntryActive("/org/members", company)).toBe(true);
-    expect(isEntryActive("/org/members/5", company)).toBe(true);
-    expect(isEntryActive("/org/billing", company)).toBe(false);
-    expect(isEntryActive("/org/members", { href: "/org" })).toBe(false);
+  });
+
+  it("the menu says where the person is, also in a page that is not in it", () => {
+    const home = { id: "home", href: "/org" };
+    const company = { id: "company", href: "/org/settings", pageTabs: [{ href: "/org/members" }] };
+    const plans = { id: "plans", href: "/platform/plans" };
+    const at = (pathname: string) => activeEntryOf(pathname, [home, company, plans])?.id ?? null;
+    expect(at("/org")).toBe("home");
+    expect(at("/org/settings")).toBe("company");
+    expect(at("/org/members/5")).toBe("company");
+    // The editor of a plan is under the plans
+    expect(at("/platform/plans/4")).toBe("plans");
+    expect(at("/platform/plans/new")).toBe("plans");
+    // The home of an area does not stand for the pages below it, and a name that starts the same is another page
+    expect(at("/org/billing")).toBeNull();
+    expect(at("/platform/plansets")).toBeNull();
   });
 
   it("applies a theme at once: no attribute means system", () => {

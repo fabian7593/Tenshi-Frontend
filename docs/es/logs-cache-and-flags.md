@@ -72,7 +72,8 @@ La pantalla lista cada una de tu proyecto, **solo lectura**, cada uno descrito e
 
 - **Encendido para todos.** / **Apagado para todos.**
 - **Encendido para el rol Administrador, 2 personas elegidas a mano, o el 20 % de la gente.**
-- **Solo en el plan Pro.**
+
+Lo que da un plan no está aquí: se ve y se cambia en el plan ([Planes y precios](plans-and-prices.md)).
 
 Nunca muestra quiénes son las personas elegidas, solo cuántas. Las funciones que venden los planes tienen nombre en cinco idiomas;
 las de tu proyecto toman el nombre y la descripción que escribas en `FEATURE_FLAGS` (`NAME`, `DESCRIPTION`), un texto o uno por idioma.

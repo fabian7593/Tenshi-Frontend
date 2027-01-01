@@ -11,9 +11,7 @@ import {
   saveProfile,
   setNewsEmails,
 } from "../dal/profile";
-import { setConsent } from "../dal/privacy";
 import {
-  CONSENT_VERSION,
   emailChangeSchema,
   passwordChangeSchema,
   profileSchema,
@@ -119,15 +117,14 @@ export async function cancelEmailChangeAction(): Promise<AccountState> {
   return { ok: true };
 }
 
-/** The "Receive news" switch: saves at once. */
+/** The "Receive news" switch and the question of the frame: saves at once. */
 export async function setNewsEmailsAction(on: boolean): Promise<AccountState> {
   const access = await actionContext();
   if (access === null) return { error: "notAllowed" };
   const result = await setNewsEmails(access.session, on);
   if (!result.ok) return stateOf(result.error);
-  // The same choice as a consent, for a project that asks one for its announcements (EMAIL.ANNOUNCEMENT_CONSENT of the
-  // backend). The switch is already saved: a backend without the privacy module only says there is no such address.
-  await setConsent(access.session, { type: "marketing", version: CONSENT_VERSION, granted: on });
-  revalidatePath("/account/preferences");
+  // The backend keeps the consent with its version and the state of the address as one thing. The whole frame is drawn
+  // again: the question "Do you want news?" goes away with the answer
+  revalidatePath("/", "layout");
   return { ok: true };
 }

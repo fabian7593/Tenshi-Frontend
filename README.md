@@ -9,7 +9,7 @@ parallel project of Tenshi Backend and it **adapts to it**: it asks the backend 
 `GET /me/context`) and shows only that. Next.js talks to the backend only from its own server (backend-for-frontend),
 with sealed `httpOnly` session cookies, a strict Content-Security-Policy and no secret in the browser.
 
-> **Status: 2.4.2.** It goes with Tenshi Backend 2.4.2. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
+> **Status: 2.5.0.** It goes with Tenshi Backend 2.5.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
 
 ## Quick start with Claude Code
 

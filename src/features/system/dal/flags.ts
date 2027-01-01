@@ -21,7 +21,10 @@ const flagsWire = z.object({
   ),
 });
 
-/** `GET /features/flags`: every feature flag, described; read only. */
+/**
+ * `GET /features/flags`: every feature flag, described; read only. What only a plan gives is not one (nobody turns it on step by
+ * step): it is chosen in the editor of the plan.
+ */
 export async function listFlags(session: SessionData): Promise<Result<FeatureFlag[], ApiError>> {
   const result = await tenshi().request({
     path: "/features/flags",
@@ -32,15 +35,21 @@ export async function listFlags(session: SessionData): Promise<Result<FeatureFla
   if (!result.ok) return result;
   return {
     ok: true,
-    value: result.value.data.flags.map((flag) => ({
-      name: flag.name,
-      label: flag.label ?? null,
-      description: flag.description ?? "",
-      reach: flag.reach,
-      roles: flag.roles.map((role) => role.name),
-      people: flag.people,
-      percentage: flag.percentage ?? null,
-      plans: flag.plans.map((plan) => plan.name),
-    })),
+    value: result.value.data.flags.flatMap((flag) =>
+      flag.reach === "plans_only"
+        ? []
+        : [
+            {
+              name: flag.name,
+              label: flag.label ?? null,
+              description: flag.description ?? "",
+              reach: flag.reach,
+              roles: flag.roles.map((role) => role.name),
+              people: flag.people,
+              percentage: flag.percentage ?? null,
+              plans: flag.plans.map((plan) => plan.name),
+            },
+          ],
+    ),
   };
 }

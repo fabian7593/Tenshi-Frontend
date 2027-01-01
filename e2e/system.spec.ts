@@ -92,9 +92,8 @@ test.describe("the feature flags (phase 4)", () => {
       ),
     ).toBeVisible();
     const list = page.getByTestId("flag-list");
-    await expect(list.locator('[data-flag="weekly_reports"]')).toContainText(
-      "Only in the plan Pro.",
-    );
+    // What only a plan gives is chosen in the editor of the plan, not here
+    await expect(list.locator('[data-flag="weekly_reports"]')).toHaveCount(0);
     await expect(list.locator('[data-flag="dark_mode"]')).toContainText("On for everyone.");
     await expect(list.locator('[data-flag="beta_import"]')).toContainText("Off for everyone.");
     await expect(list.locator('[data-flag="new_dashboard"]')).toContainText(

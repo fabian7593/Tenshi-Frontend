@@ -86,15 +86,15 @@ bar clean:
 a feature the backend does not have (`config check` warns). The backend decides what exists
 (`GET /app/capabilities` before sign-in, `GET /me/context` after), the file decides what is shown.
 
-| Key                 | Where                                                                                                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `REGISTRATION`      | The "create account" link and `/register`                                                                                                                              |
-| `PASSWORD_RECOVERY` | The "forgot your password" link and its pages                                                                                                                          |
-| `TWO_FACTOR`        | The two-factor panel in Account, Security                                                                                                                              |
-| `SOCIAL_SIGN_IN`    | The social buttons on sign-in, register and the invitation page (the providers are the ones the backend lists; `TENSHI_FRONTEND_OAUTH_PROVIDERS` can only narrow them) |
-| `NEWS_PREFERENCES`  | The switch of the news emails in Account, Preferences                                                                                                                  |
-| `SESSIONS_PAGE`     | `true`/`false` only: Account, Sessions                                                                                                                                 |
-| `PRIVACY_PAGE`      | `true`/`false` only: Account, Privacy                                                                                                                                  |
+| Key                 | Where                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `REGISTRATION`      | The "create account" link and `/register`                                                                                                                                     |
+| `PASSWORD_RECOVERY` | The "forgot your password" link and its pages                                                                                                                                 |
+| `TWO_FACTOR`        | The two-factor panel in Account, Security                                                                                                                                     |
+| `SOCIAL_SIGN_IN`    | The social buttons on sign-in, register and the invitation page (the providers are the ones the backend lists; `TENSHI_FRONTEND_OAUTH_PROVIDERS` can only narrow them)        |
+| `NEWS_PREFERENCES`  | The switch of the news emails in Account, Preferences, and the question and the box of [the newsletter](email-and-announcements.md#the-newsletter-news-only-for-who-says-yes) |
+| `SESSIONS_PAGE`     | `true`/`false` only: Account, Sessions                                                                                                                                        |
+| `PRIVACY_PAGE`      | `true`/`false` only: Account, Privacy                                                                                                                                         |
 
 ### `SAAS`
 

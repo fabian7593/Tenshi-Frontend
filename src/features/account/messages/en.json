@@ -60,7 +60,12 @@
       "on": "You will receive news.",
       "off": "You will not receive news.",
       "failed": "We could not save it. Try again.",
-      "blocked": "We cannot send email to this address. Update your email to receive news."
+      "blocked": "We cannot send email to this address. Update your email to receive news.",
+      "question": {
+        "text": "Do you want to get our news and offers by email?",
+        "yes": "Yes, send them",
+        "no": "No, thanks"
+      }
     },
     "password": {
       "title": "Password",

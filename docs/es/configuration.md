@@ -86,15 +86,15 @@ la barra limpia:
 función que el backend no tiene (`config check` avisa). El backend decide qué existe (`GET /app/capabilities` antes de
 entrar, `GET /me/context` después) y el archivo decide qué se muestra.
 
-| Clave               | Dónde                                                                                                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `REGISTRATION`      | El enlace "crear cuenta" y `/register`                                                                                                                                                 |
-| `PASSWORD_RECOVERY` | El enlace "olvidé mi contraseña" y sus páginas                                                                                                                                         |
-| `TWO_FACTOR`        | El panel de dos factores en Cuenta, Seguridad                                                                                                                                          |
-| `SOCIAL_SIGN_IN`    | Los botones sociales en inicio de sesión, registro y la página de la invitación (los proveedores son los que lista el backend; `TENSHI_FRONTEND_OAUTH_PROVIDERS` solo puede acotarlos) |
-| `NEWS_PREFERENCES`  | El interruptor de los correos de novedades en Cuenta, Preferencias                                                                                                                     |
-| `SESSIONS_PAGE`     | Solo `true`/`false`: Cuenta, Sesiones                                                                                                                                                  |
-| `PRIVACY_PAGE`      | Solo `true`/`false`: Cuenta, Privacidad                                                                                                                                                |
+| Clave               | Dónde                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `REGISTRATION`      | El enlace "crear cuenta" y `/register`                                                                                                                                                      |
+| `PASSWORD_RECOVERY` | El enlace "olvidé mi contraseña" y sus páginas                                                                                                                                              |
+| `TWO_FACTOR`        | El panel de dos factores en Cuenta, Seguridad                                                                                                                                               |
+| `SOCIAL_SIGN_IN`    | Los botones sociales en inicio de sesión, registro y la página de la invitación (los proveedores son los que lista el backend; `TENSHI_FRONTEND_OAUTH_PROVIDERS` solo puede acotarlos)      |
+| `NEWS_PREFERENCES`  | El interruptor de los correos de novedades en Cuenta, Preferencias, y la pregunta y la casilla de [el boletín](email-and-announcements.md#el-boletín-novedades-solo-para-quien-dice-que-sí) |
+| `SESSIONS_PAGE`     | Solo `true`/`false`: Cuenta, Sesiones                                                                                                                                                       |
+| `PRIVACY_PAGE`      | Solo `true`/`false`: Cuenta, Privacidad                                                                                                                                                     |
 
 ### `SAAS`
 

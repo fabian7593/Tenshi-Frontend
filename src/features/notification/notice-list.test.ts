@@ -69,6 +69,15 @@ describe("groupNotices", () => {
     ]);
   });
 
+  it("leaves out what the platform cannot send with what it has turned on", () => {
+    const rows = [
+      { ...row({ id: 1, code: "DOMAIN", language: "en", is_system: true }), in_use: false },
+      { ...row({ id: 2, code: "PAID", language: "en", is_system: true }), in_use: true },
+      row({ id: 3, code: "ORDER", language: "en" }),
+    ];
+    expect(groupNotices(rows, "en", "en").map((found) => found.id)).toEqual(["2", "3"]);
+  });
+
   it("says a text was changed when it was changed in any language", () => {
     const [found] = groupNotices(
       [

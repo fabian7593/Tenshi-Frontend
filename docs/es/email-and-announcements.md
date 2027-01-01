@@ -35,7 +35,7 @@ La primera tarjeta lo dice en palabras, con una etiqueta de color:
 Debajo, cada línea tiene una **(i)**: quién envía (tu servidor de correo, Brevo, Resend), la dirección del remitente que
 ve la gente, si los correos salen en segundo plano (y se reintentan cuando el proveedor falla un momento), si se siguen
 los rebotes, y a quién le pueden llegar los anuncios. Dos tarjetas cuentan lo que este servidor envió desde que arrancó,
-y cuántas direcciones no reciben novedades (dadas de baja, rebotadas, marcadas como spam). Esas direcciones siguen
+cuántas personas reciben tus novedades y cuántas direcciones no (dadas de baja, rebotadas, marcadas como spam). Esas direcciones siguen
 recibiendo lo que deben recibir: un cambio de contraseña, un recibo.
 
 **Enviar un correo de prueba** envía un correo, ahora, a **tu propia** dirección. Es la forma más rápida de saber que el
@@ -78,13 +78,32 @@ y «Enviado a 238 de 240 personas».
 - **Algunas empresas** para unas pocas cuentas: quienes prueban una función en beta, o las empresas de un servidor viejo
   que estás mudando.
 
-### Consentimiento para correos de marketing
+## El boletín: novedades solo para quien dice que sí
 
-Algunos países piden un sí explícito antes de los correos de marketing (el RGPD en Europa, por ejemplo). Los anuncios
-siempre respetan «darse de baja de las novedades» y cada correo lleva el enlace para darse de baja. Si tu proyecto también
-necesita un sí explícito, tu desarrollador pone en el backend `EMAIL.ANNOUNCEMENT_CONSENT` con el consentimiento que la
-gente acepta (por ejemplo, `marketing`), y solo a ellos les llegan los anuncios. La línea **Los anuncios llegan a** de la
-primera tarjeta muestra cuál se usa.
+Los anuncios siempre respetan la baja y cada uno lleva un botón para darse de baja. En muchos países eso no alcanza: la ley
+pide un sí explícito antes de un correo comercial (el RGPD en Europa, por ejemplo). Tu desarrollador lo enciende con una línea
+en el backend, y la web hace lo demás:
+
+```bash
+npm run tenshi config set -- EMAIL.NEWSLETTER.ENABLED=true
+```
+
+| Quién                                        | Qué ve                                                                                                                                                                                                                |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Quien crea una cuenta**                    | La casilla «Quiero recibir novedades y ofertas por correo», aparte de los términos. Empieza vacía y nadie la necesita para registrarse                                                                                |
+| **Quien entró con Google o ya tenía cuenta** | Una línea encima de la página, **una sola vez**: «¿Quieres recibir nuestras novedades y ofertas por correo?». El sí y el no son una respuesta. Si todavía tiene términos por aceptar, la casilla sale en esa pantalla |
+| **Cualquiera, después**                      | El interruptor **Recibir novedades** en Cuenta → Preferencias. Cuenta → Privacidad lleva ahí, y el botón de cada correo cambia lo mismo                                                                               |
+| **Super admin**                              | Cuántas personas hay **Suscritas** en la pantalla de Correo y, al escribir, «Hoy 152 personas reciben tus anuncios»                                                                                                   |
+
+_Ejemplo._ Una escuela de idiomas lo enciende con 400 clientes. Ese día dice «Hoy nadie recibe tus anuncios», y está bien:
+nadie ha dicho que sí todavía. Durante la semana 152 personas contestan la pregunta, y el siguiente anuncio sale para ellas.
+
+**¿Cuál elijo?** Encendido, cuando vendes a gente de varios países o vas a escribir ofertas. Apagado, para una herramienta
+interna. Si ya tienes clientes empiezas de cero, y de eso se trata: un sí que nadie dio no vale nada.
+
+A quien entra por [el dominio propio de una empresa](security.md#el-dominio-de-una-empresa) no se le pregunta: las novedades
+son tuyas, no de esa empresa. Los detalles (la prueba de cada sí, cómo pedir otro consentimiento) están en la guía del backend,
+«El boletín».
 
 ## Qué avisos llegan también por correo
 

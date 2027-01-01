@@ -4,7 +4,7 @@ export interface FeatureFlag {
   /** The name the project gave it, in the language of the person; null without one. */
   label: string | null;
   description: string;
-  reach: "off" | "everyone" | "some" | "plans_only";
+  reach: "off" | "everyone" | "some";
   roles: string[];
   /** How many people were chosen by hand (never who). */
   people: number;

@@ -597,7 +597,8 @@
       "cta": {
         "trial": "Start free trial",
         "free": "Start free",
-        "choose": "Choose {name}"
+        "choose": "Choose {name}",
+        "notOnSale": "Not on sale yet"
       },
       "way": {
         "label": "Billing period",

@@ -46,6 +46,8 @@ export interface TemplateView {
 
 /** A row of `GET /Notification/versions`. */
 export type VersionSource = Omit<NotificationRow, "variables"> & {
+  /** False: the platform cannot send it with what it has turned on (backend 2.5). */
+  in_use?: boolean | null;
   variables?: readonly { name: string; example: string }[] | null;
 };
 

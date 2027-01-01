@@ -25,15 +25,24 @@ export function isActive(pathname: string, href: string, exact: boolean): boolea
   return pathname === href || (!exact && pathname.startsWith(`${href}/`));
 }
 
-/** True when the entry is the current page: its own page, or a tab inside it (and the pages under that tab). */
-export function isEntryActive(
-  pathname: string,
-  entry: { href: string; pageTabs?: readonly { href: string }[] },
-): boolean {
-  return (
-    isActive(pathname, entry.href, true) ||
-    (entry.pageTabs ?? []).some((tab) => isActive(pathname, tab.href, false))
+/**
+ * The entry of the page that is open: its own page, a tab inside it, or the closest entry above a page that is not in the menu
+ * (the editor of a plan is under the plans), so the menu always says where the person is. The home of an area, with other entries
+ * below it, is only its own page.
+ */
+export function activeEntryOf<
+  Entry extends { href: string; pageTabs?: readonly { href: string }[] },
+>(pathname: string, entries: readonly Entry[]): Entry | null {
+  const isHome = ({ href }: Entry) => entries.some((other) => other.href.startsWith(`${href}/`));
+  const reached = entries.flatMap((entry) =>
+    [
+      { href: entry.href, exact: isHome(entry) },
+      ...(entry.pageTabs ?? []).map((tab) => ({ href: tab.href, exact: false })),
+    ]
+      .filter(({ href, exact }) => isActive(pathname, href, exact))
+      .map(({ href }) => ({ entry, length: href.length })),
   );
+  return reached.sort((a, b) => b.length - a.length)[0]?.entry ?? null;
 }
 
 interface NavFold {
@@ -88,9 +97,13 @@ export function NavList({
   useEffect(() => {
     list.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
+  const here = activeEntryOf(
+    pathname,
+    groups.flatMap((group) => group.entries),
+  );
   const item = (entry: ShellEntry) => {
     const Icon = iconFor(entry.icon);
-    const active = isEntryActive(pathname, entry);
+    const active = entry.id === here?.id;
     const label = t(entry.labelKey);
     const link = (
       <Link
@@ -166,7 +179,7 @@ export function NavList({
                   );
                 }
                 // The group of the page open now never hides it
-                const holdsActive = part.entries.some((entry) => isEntryActive(pathname, entry));
+                const holdsActive = part.entries.some((entry) => entry.id === here?.id);
                 const open = !folded.has(part.key) || holdsActive;
                 const listId = `nav-group-${part.key.replace(".", "-")}`;
                 return (

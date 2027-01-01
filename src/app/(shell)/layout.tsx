@@ -11,7 +11,7 @@ import {
   type ShellTheme,
 } from "@/components/shell";
 import { foldedGroupsOf } from "@/components/shell/nav-groups";
-import { accountNavFor } from "@/features/account";
+import { accountNavFor, NewsQuestion } from "@/features/account";
 import {
   setPreferenceAction,
   signOutAction,
@@ -20,6 +20,7 @@ import {
 } from "@/features/auth";
 import {
   companyGateCovers,
+  gateAsksForNews,
   listOrganizations,
   loadFeatures,
   loadLocales,
@@ -117,6 +118,10 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     site === null ? everywhere : everywhere.filter((entry) => existsAtCompany(entry.href));
   // Without a company the menu has only what it can open: its account
   const nav = noCompany ? placed.filter((entry) => !companyGateCovers(entry.href)) : placed;
+  // Who was never asked about the news is asked once. Not while they must accept the terms (that screen asks it too),
+  // nor before they have a company to work in
+  const askNews =
+    !noCompany && context.consentsMissing.length === 0 && (await gateAsksForNews(context));
   // The brand the company wears (the backend sends it only when the switch and the plan allow it)
   const branding = context.branding;
   const companyBrand =
@@ -274,6 +279,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         })()}
         <ClosingNotice />
         <AppNotices />
+        {askNews ? <NewsQuestion /> : null}
         <NeedSheet />
         {/* A consent the backend says is missing (a social sign-up, a new version of the terms) stops the app pages:
             each page calls `requireContext`, which sends the person to `/accept-terms` before it runs, on the server */}

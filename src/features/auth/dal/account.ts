@@ -22,6 +22,8 @@ export async function register(
     language: string;
     /** The consents accepted, each with the version the backend named (`required_consents`). */
     consents?: readonly { type: string; version: string }[];
+    /** The box of the news, only where it was shown: yes or no are both the answer of the person. */
+    newsEmails?: boolean;
     /** The plan chosen on the price page: the backend keeps it for the person (an invalid one is ignored there). */
     planIntent?: PlanIntent | null;
   },
@@ -39,6 +41,7 @@ export async function register(
       ...(input.consents !== undefined && input.consents.length > 0
         ? { consents: input.consents.map(({ type, version }) => ({ type, version })) }
         : {}),
+      ...(input.newsEmails === undefined ? {} : { news_emails: input.newsEmails }),
       ...(input.planIntent === undefined || input.planIntent === null
         ? {}
         : { plan_intent: planIntentBody(input.planIntent) }),

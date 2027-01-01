@@ -32,6 +32,7 @@ import {
   visible,
 } from "./helpers";
 import { logo } from "./picture";
+import { needsLanguages } from "./project";
 
 /**
  * A company opens the whole app at its own address (specs/020-security.md section 8 and specs/110-saas-shapes-and-roles.md
@@ -592,6 +593,7 @@ test.describe("how it looks", () => {
       });
 
   test("in Japanese: the sign-in, the refusal and the address of nobody", async ({ page }) => {
+    needsLanguages("ja");
     await page.setViewportSize({ width: 390, height: 844 });
     await speaking(page, "ja");
     await page.goto(`${ACME.origin}/sign-in?access=none`);

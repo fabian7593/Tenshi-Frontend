@@ -1220,7 +1220,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), timezone (the time zone of the dates people read), billing (null when the module billing is off, otherwise currency: the one currency of every price, pack and amount coupon, timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), timezone (the time zone of the dates people read), billing (null when the module billing is off, otherwise currency: the one currency of every price, pack and amount coupon, timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on), newsletter (EMAIL.NEWSLETTER.ENABLED: the sign-up shows the box of the news, and who never answered is asked once) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -1649,7 +1649,7 @@ export interface paths {
         put?: never;
         /**
          * Create an account (the answer is the same whether the email already has one)
-         * @description The body is the user (first_name, last_name, email, password and the optional fields of the user) plus two optional lists. consents: [{ type, version }] saved with the account in the same transaction; with PRIVACY.REQUIRED_CONSENTS set (GET /app/capabilities required_consents) the body must carry every required type at its current version, otherwise 400 with data { reason: "consents_required", missing: [{ type, version }] } and nothing is created. plan_intent: { plan_code, price_id?, quantity? } is the plan (and the seats, for a price per seat) the visitor chose on the price page; it is kept for the account (GET /me/context plan_intent) when the module billing is on. An invalid plan_intent (an unknown, archived or private plan, a price of another plan or an archived price, seats of a price that has none) never breaks the registration: it is ignored, written to the log, and the visitor is told nothing.
+         * @description The body is the user (first_name, last_name, email, password and the optional fields of the user) plus three optional parts. consents: [{ type, version }] saved with the account in the same transaction; with PRIVACY.REQUIRED_CONSENTS set (GET /app/capabilities required_consents) the body must carry every required type at its current version, otherwise 400 with data { reason: "consents_required", missing: [{ type, version }] } and nothing is created. news_emails: the box "I want to get news by email" (GET /app/capabilities newsletter says whether to show it, never ticked): true gives the consent of the news at the version of the server, false leaves the account without news; without it the account was not asked (GET /me/context newsletter). plan_intent: { plan_code, price_id?, quantity? } is the plan (and the seats, for a price per seat) the visitor chose on the price page; it is kept for the account (GET /me/context plan_intent) when the module billing is on. An invalid plan_intent (an unknown, archived or private plan, a price of another plan or an archived price, seats of a price that has none) never breaks the registration: it is ignored, written to the log, and the visitor is told nothing.
          */
         post: operations["postAuthRegister"];
         delete?: never;
@@ -2437,7 +2437,7 @@ export interface paths {
         put?: never;
         /**
          * How many people get an announcement, and the email in each language
-         * @description Changes nothing. The news rules apply: who unsubscribed, bounced or complained is left out, and with EMAIL.ANNOUNCEMENT_CONSENT who did not give it. by_language: how many get each text (a person whose language has no text gets the default language, else the first one written). previews: the email of each language as I would get it (html and plain text). 400 data { reason: "invalid_texts" | "invalid_audience" }.
+         * @description Changes nothing. The news rules apply: who unsubscribed, bounced or complained is left out, and with EMAIL.NEWSLETTER on (or EMAIL.ANNOUNCEMENT_CONSENT) who did not give it. by_language: how many get each text (a person whose language has no text gets the default language, else the first one written). previews: the email of each language as I would get it (html and plain text). 400 data { reason: "invalid_texts" | "invalid_audience" }.
          */
         post: operations["postEmailAnnouncementsPreview"];
         delete?: never;
@@ -2529,7 +2529,7 @@ export interface paths {
         };
         /**
          * Whether email works (for the Email screen of the super admin)
-         * @description Never a secret. state: connected (a provider with its settings: emails go out), not_configured (the provider lacks a host or a key: nothing goes out), log (EMAIL.PROVIDER "log": nothing goes out on purpose) or outbox (saved in a folder, development only). since_start counts what this process sent, failed and did not send (an address that unsubscribed or bounced). people counts the addresses that do not get news.
+         * @description Never a secret. state: connected (a provider with its settings: emails go out), not_configured (the provider lacks a host or a key: nothing goes out), log (EMAIL.PROVIDER "log": nothing goes out on purpose) or outbox (saved in a folder, development only). since_start counts what this process sent, failed and did not send (an address that unsubscribed or bounced). people.subscribed is who gets the news today; the others count the addresses that do not. newsletter: EMAIL.NEWSLETTER.ENABLED, only who said yes gets them (announcement_consent is the consent it needs).
          */
         get: operations["getEmailSettings"];
         put?: never;
@@ -8162,6 +8162,8 @@ export interface components {
             readonly customized?: boolean | null;
             /** @description false = a system notice of the code of the project that did not declare its variables (declareSystemNotice): its text comes from the code and an edit is refused (400 not_editable). */
             editable?: boolean;
+            /** @description false = a system notice this SaaS cannot send with what it has on (a module that is off, companies in a SaaS without them, domains, bank transfers): a screen leaves it out. Its text is kept for the day it is turned on. */
+            in_use?: boolean;
             /** @description The variables the texts of a system notice may have, written {name}; any other one is refused when it is saved. [] in a template. */
             variables?: {
                 /**
@@ -8648,12 +8650,19 @@ export interface components {
                 plan_name: string;
                 /** Format: date-time */
                 created_date: string;
+                /** @description Who pays in this session has a plan already (bought, on trial or given by an admin): the choice is only an idea of another plan, and the web does not send the person to choose again. Added in 2.5 */
+                has_plan: boolean;
             } | null;
             /** @description The consents of PRIVACY.REQUIRED_CONSENTS (the same list as required_consents of GET /app/capabilities) that this account has not accepted at their current version: a social login brings none, and a project that publishes a new version of a text asks again. [] when it has them all. The backend only informs; the front end shows the screen and sends POST /privacy/consents (or /privacy/consents/batch). */
             consents_missing: {
                 type: string;
                 version: string;
             }[];
+            /** @description The news by email of this person, while the application asks for them (EMAIL.NEWSLETTER.ENABLED, the same as newsletter of GET /app/capabilities); null when it does not, and for the super admin. answered false: nobody asked them yet (a social login, or an account from before), so the front end asks once and sends the yes or the no in PUT /me/profile news_emails. */
+            newsletter: {
+                subscribed: boolean;
+                answered: boolean;
+            } | null;
         };
         MyCoupons: components["schemas"]["CouponRedemption"][];
         CouponQuote: {
@@ -9091,6 +9100,8 @@ export interface components {
              * @description When it was chosen; it expires PLANS.INTENT_TTL_DAYS days later
              */
             created_date: string;
+            /** @description Only in GET /me/context: who pays in this session has a plan already (bought, on trial or given by an admin), so the choice is only an idea of another plan and nobody is sent to choose again. Added in 2.5 */
+            has_plan?: boolean;
         };
         ReceiptsList: components["schemas"]["ReceiptSummary"][];
         Receipt: {
@@ -16253,6 +16264,7 @@ export interface operations {
                      *           "on_limit": "close_oldest"
                      *         },
                      *         "news_emails": true,
+                     *         "newsletter": true,
                      *         "leads": false,
                      *         "languages": [
                      *           "en",
@@ -16370,6 +16382,7 @@ export interface operations {
                                 on_limit?: "close_oldest" | "refuse_new";
                             };
                             news_emails?: boolean;
+                            newsletter?: boolean;
                             leads?: boolean;
                             languages?: string[];
                             /** @description What a front end needs for the screens of the notifications */
@@ -17593,6 +17606,7 @@ export interface operations {
                  *           "version": "2026-01"
                  *         }
                  *       ],
+                 *       "news_emails": true,
                  *       "plan_intent": {
                  *         "plan_code": "pro",
                  *         "price_id": 12
@@ -17604,6 +17618,7 @@ export interface operations {
                         type: string;
                         version: string;
                     }[];
+                    news_emails?: boolean;
                     plan_intent?: {
                         plan_code: string;
                         price_id?: number | null;
@@ -20720,7 +20735,7 @@ export interface operations {
                             recipients?: number;
                             /** @description Left out: they unsubscribed from the news, or their address bounced or complained */
                             unsubscribed?: number;
-                            /** @description Left out: they did not give EMAIL.ANNOUNCEMENT_CONSENT (0 when it is not set) */
+                            /** @description Left out: they did not say yes to the news (0 when the application does not ask: EMAIL.NEWSLETTER and EMAIL.ANNOUNCEMENT_CONSENT) */
                             without_consent?: number;
                             by_language?: {
                                 /** @enum {string} */
@@ -21053,13 +21068,15 @@ export interface operations {
                      *         "from": "no-reply@example.com",
                      *         "queue": true,
                      *         "tracks_bounces": true,
-                     *         "announcement_consent": null,
+                     *         "announcement_consent": "marketing",
+                     *         "newsletter": true,
                      *         "since_start": {
                      *           "sent": 120,
                      *           "failed": 0,
                      *           "not_sent": 3
                      *         },
                      *         "people": {
+                     *           "subscribed": 120,
                      *           "unsubscribed": 15,
                      *           "bounced": 2,
                      *           "complained": 0
@@ -21079,12 +21096,14 @@ export interface operations {
                             queue?: boolean;
                             tracks_bounces?: boolean;
                             announcement_consent?: string | null;
+                            newsletter?: boolean;
                             since_start?: {
                                 sent?: number;
                                 failed?: number;
                                 not_sent?: number;
                             };
                             people?: {
+                                subscribed?: number;
                                 unsubscribed?: number;
                                 bounced?: number;
                                 complained?: number;
@@ -24011,14 +24030,19 @@ export interface operations {
                      *           "price_id": 12,
                      *           "quantity": null,
                      *           "plan_name": "Pro",
-                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "has_plan": false
                      *         },
                      *         "consents_missing": [
                      *           {
                      *             "type": "terms",
                      *             "version": "2026-01"
                      *           }
-                     *         ]
+                     *         ],
+                     *         "newsletter": {
+                     *           "subscribed": false,
+                     *           "answered": false
+                     *         }
                      *       },
                      *       "info": "The context of the session: user, role, organization, permissions, modules, tenancy and preferences"
                      *     }
@@ -26940,7 +26964,7 @@ export interface operations {
                             account_status?: string;
                             /** @enum {string} */
                             email_status?: "ok" | "unsubscribed" | "bounced" | "complained";
-                            /** @description true when the user receives the emails of news (email_status ok) */
+                            /** @description true when the user receives the emails of news (email_status ok and, with EMAIL.NEWSLETTER on, their yes) */
                             news_emails?: boolean;
                             /** @description The new email that waits for its link (POST /me/email), or null */
                             pending_email?: string | null;
@@ -27031,7 +27055,7 @@ export interface operations {
                             account_status?: string;
                             /** @enum {string} */
                             email_status?: "ok" | "unsubscribed" | "bounced" | "complained";
-                            /** @description true when the user receives the emails of news (email_status ok) */
+                            /** @description true when the user receives the emails of news (email_status ok and, with EMAIL.NEWSLETTER on, their yes) */
                             news_emails?: boolean;
                             /** @description The new email that waits for its link (POST /me/email), or null */
                             pending_email?: string | null;
@@ -28605,6 +28629,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "customized": false,
                      *         "editable": false,
+                     *         "in_use": false,
                      *         "variables": [
                      *           {
                      *             "name": "plan",
@@ -28672,6 +28697,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "customized": false,
                      *         "editable": false,
+                     *         "in_use": false,
                      *         "variables": [
                      *           {
                      *             "name": "plan",
@@ -28757,6 +28783,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "customized": false,
                      *         "editable": false,
+                     *         "in_use": false,
                      *         "variables": [
                      *           {
                      *             "name": "plan",
@@ -28825,6 +28852,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "customized": false,
                      *         "editable": false,
+                     *         "in_use": false,
                      *         "variables": [
                      *           {
                      *             "name": "plan",
@@ -28902,6 +28930,7 @@ export interface operations {
                      *           "is_system": false,
                      *           "customized": false,
                      *           "editable": false,
+                     *           "in_use": false,
                      *           "variables": [
                      *             {
                      *               "name": "plan",
@@ -28977,6 +29006,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "customized": false,
                      *         "editable": false,
+                     *         "in_use": false,
                      *         "variables": [
                      *           {
                      *             "name": "plan",
@@ -29043,6 +29073,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "customized": false,
                      *         "editable": false,
+                     *         "in_use": false,
                      *         "variables": [
                      *           {
                      *             "name": "plan",
@@ -29183,6 +29214,7 @@ export interface operations {
                      *           "is_system": false,
                      *           "customized": false,
                      *           "editable": false,
+                     *           "in_use": false,
                      *           "variables": [
                      *             {
                      *               "name": "plan",

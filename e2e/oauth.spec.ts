@@ -65,8 +65,9 @@ test.describe("sign in with a provider", () => {
   test("goes through the provider and lands signed in", async ({ page }) => {
     await open(page, "/sign-in");
     await page.getByRole("link", { name: "Continue with Google" }).click();
-    await expect(page).toHaveURL(/\/app/);
-    await expect(page.getByRole("heading", { name: /^Hello, / })).toBeVisible();
+    // The first page is of the project: what says they are in is their menu
+    await expect(page).not.toHaveURL(/\/(sign-in|oauth)/);
+    await expect(page.getByRole("button", { name: /^Menu of / })).toBeVisible();
   });
 
   test("a code started in another browser (another client_state) is refused with a notice", async ({

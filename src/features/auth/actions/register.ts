@@ -3,7 +3,8 @@
 import { failedRulesOf } from "@/lib/validation";
 import { getLocale } from "next-intl/server";
 import { errorViewOf, reasonOfError } from "@/lib/api-error";
-import { resolveRequiredConsents } from "@/lib/capabilities";
+import { asksForNews, resolveRequiredConsents } from "@/lib/capabilities";
+import { NEWS_FIELD } from "@/features/legal";
 import { planIntentFrom } from "@/lib/session/plan-intent";
 import { writePlanIntent } from "@/lib/session/write";
 import { register } from "../dal/account";
@@ -33,11 +34,15 @@ export async function registerAction(
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error), values };
   // At the own domain of a company an account is created only with an invitation: the page is not there without one, and
   // a call that skips the page is refused here
-  if ((await currentCompanySite()) !== null && !(await loadFeatures()).REGISTRATION)
-    return { error: "invalidForm", values };
+  const [site, features, capabilities] = await Promise.all([
+    currentCompanySite(),
+    loadFeatures(),
+    loadCapabilities(),
+  ]);
+  if (site !== null && !features.REGISTRATION) return { error: "invalidForm", values };
 
   // The consents are the ones the BACKEND asks now, each at its current version: what the browser sends is only "ticked"
-  const required = resolveRequiredConsents(await loadCapabilities());
+  const required = resolveRequiredConsents(capabilities);
   const unticked = required.filter(({ type }) => formData.get(`consent_${type}`) !== "on");
   if (unticked.length > 0) {
     const fields = Object.fromEntries(
@@ -46,9 +51,20 @@ export async function registerAction(
     return { fields, values };
   }
 
+  // The news are of the application, so the own domain of a company never asks for them
+  const newsEmails =
+    site === null && asksForNews(capabilities, features)
+      ? formData.get(NEWS_FIELD) === "on"
+      : undefined;
   const intent = planIntentFrom(formData.get("plan"), formData.get("price"), formData.get("seats"));
   const result = await register(
-    { ...parsed.data, language: await getLocale(), consents: required, planIntent: intent },
+    {
+      ...parsed.data,
+      language: await getLocale(),
+      consents: required,
+      ...(newsEmails === undefined ? {} : { newsEmails }),
+      planIntent: intent,
+    },
     await visitorIp(),
   );
   if (result.ok) {

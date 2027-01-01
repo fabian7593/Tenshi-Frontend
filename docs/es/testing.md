@@ -29,6 +29,10 @@ Este proyecto nunca descarga los navegadores: pon `PLAYWRIGHT_BROWSERS_PATH` en 
 instala en su runner con `npx playwright install`). El backend falso vive en `e2e/mock-backend` y usa usuarios
 inventados y valores solo de prueba; responde `GET /app/capabilities` y `GET /me/context` como la versión de `contract/VERSION`.
 
+**¿Tu proyecto habla menos idiomas o tiene su propia portada?** Las pruebas lo leen (`e2e/project.ts` mira
+`tenshi-frontend-config.json` y `content/landing`): la prueba de un idioma que no tienes se salta y lo dice. Le hablan a la app
+en inglés, así que deja `en` en `I18N.LOCALES` para correrlas, aunque no sea tu idioma principal.
+
 Si un `next dev` está corriendo en la misma carpeta, compila en otro lugar para no romperlo:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (sirve cualquier carpeta `.next-<nombre>`).
 

@@ -34,6 +34,17 @@ describe("the plan chosen: the server against the cookie", () => {
     expect(mocks.clear).toHaveBeenCalledTimes(1);
   });
 
+  it("forgets the choice somebody with a plan left days ago, not the one they just made", async () => {
+    const left = { ...SERVER, hasPlan: true };
+    expect(await settlePlanIntent(session, context(left))).toBeNull();
+    expect(await settlePlanIntent(session, context({ ...left, hasPlan: false }))).toEqual({
+      plan: "agency",
+      price: 3,
+    });
+    mocks.cookie = { plan: "agency", price: 3 };
+    expect(await settlePlanIntent(session, context(left))).toEqual({ plan: "agency", price: 3 });
+  });
+
   it("does not bother the server when the cookie says what it already has", async () => {
     mocks.cookie = { plan: "agency", price: 3 };
     expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "agency", price: 3 });

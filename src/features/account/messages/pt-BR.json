@@ -60,7 +60,12 @@
       "on": "Você vai receber novidades.",
       "off": "Você não vai receber novidades.",
       "failed": "Não foi possível salvar. Tente de novo.",
-      "blocked": "Não conseguimos enviar e-mails para este endereço. Atualize seu e-mail para receber novidades."
+      "blocked": "Não conseguimos enviar e-mails para este endereço. Atualize seu e-mail para receber novidades.",
+      "question": {
+        "text": "Você quer receber nossas novidades e ofertas por e-mail?",
+        "yes": "Sim, quero",
+        "no": "Não, obrigado"
+      }
     },
     "password": {
       "title": "Senha",

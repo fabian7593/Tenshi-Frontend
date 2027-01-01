@@ -20,3 +20,18 @@ export async function acceptConsents(
   });
   return result.ok ? { ok: true, value: true } : result;
 }
+
+/** `PUT /me/profile` with only the answer about the news: the backend keeps the consent and its version. */
+export async function answerNews(
+  session: SessionData,
+  wanted: boolean,
+): Promise<Result<true, ApiError>> {
+  const result = await tenshi().request({
+    method: "PUT",
+    path: "/me/profile",
+    accessToken: session.at,
+    body: { news_emails: wanted },
+    schema: envelope(z.unknown()),
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}

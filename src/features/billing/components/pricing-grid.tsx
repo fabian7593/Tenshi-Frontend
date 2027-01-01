@@ -16,6 +16,7 @@ import {
   type PriceView,
 } from "../plan-rules";
 import { seatsFor } from "../seat-rules";
+import { NO_TRIAL, NotOnSale } from "./not-on-sale";
 import { PayWaySwitch } from "./pay-way-switch";
 import { PlanGrid } from "./plan-grid";
 import { PriceCard } from "./price-card";
@@ -27,6 +28,8 @@ export interface PricingData {
   trialMode: TrialPaymentMethod;
   /** When the page was drawn (ISO), so the day of the first charge is counted from it. */
   now: string;
+  /** There is a way to pay here. Without one a plan with a price is shown, but it cannot be chosen: it is not on sale yet. */
+  payable: boolean;
   /** The visitor can have the free days: anybody without a session, and a customer who has not used them. */
   offersTrial: boolean;
   /** Where the button of a card goes: the sign-up with the plan chosen, the sign-in, or the screen of the plans. */
@@ -42,6 +45,7 @@ export function PricingGrid({
   plans,
   trialMode,
   now,
+  payable,
   offersTrial,
   destination,
   onLanding = false,
@@ -81,7 +85,10 @@ export function PricingGrid({
       <PlanGrid count={plans.length}>
         {plans.map((plan) => {
           const price = priceFor(plan, way);
-          const trial = trialNote(offersTrial ? price : null, trialMode, new Date(now));
+          const offered = trialNote(offersTrial ? price : null, trialMode, new Date(now));
+          // Free, paid here, or free days that ask for no card: anything else would end in a page that cannot charge
+          const onSale = price === null || payable || offered.kind === "noCard";
+          const trial = onSale ? offered : NO_TRIAL;
           const label =
             trial.kind !== "none"
               ? t("cta.trial")
@@ -108,14 +115,18 @@ export function PricingGrid({
                 ) : null
               }
               action={
-                <Button
-                  asChild
-                  variant={plan.code === featured ? "primary" : "secondary"}
-                  size="lg"
-                  className="w-full"
-                >
-                  <ToPlan href={href}>{label}</ToPlan>
-                </Button>
+                onSale ? (
+                  <Button
+                    asChild
+                    variant={plan.code === featured ? "primary" : "secondary"}
+                    size="lg"
+                    className="w-full"
+                  >
+                    <ToPlan href={href}>{label}</ToPlan>
+                  </Button>
+                ) : (
+                  <NotOnSale />
+                )
               }
             />
           );

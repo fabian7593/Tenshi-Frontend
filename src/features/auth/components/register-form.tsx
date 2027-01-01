@@ -14,7 +14,7 @@ import {
   PasswordInput,
   useRuleMessages,
 } from "@/components/ui";
-import { ConsentBoxes, type LegalKind, type LegalLink } from "@/features/legal";
+import { ConsentBoxes, NewsBox, type LegalKind, type LegalLink } from "@/features/legal";
 import type { OAuthErrorCode } from "@/lib/config/oauth";
 import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
 import { registerAction } from "../actions/register";
@@ -37,12 +37,15 @@ export function RegisterForm({
   choice = null,
   consents = [],
   legalLinks = null,
+  askNews = false,
 }: {
   choice?: RegisterChoice | null;
   /** The consents the backend asks at sign-up (`required_consents`); none = the plain form. */
   consents?: readonly { type: string }[];
   /** Where the terms and the privacy text live (the pages of the web or the project's own links). */
   legalLinks?: Record<LegalKind, LegalLink> | null;
+  /** The application asks who wants its news (`newsletter` of the capabilities): one more box, never needed. */
+  askNews?: boolean;
   policy?: PasswordPolicy;
   /** Login providers the backend offers: the same buttons as the sign-in page, with the "or". */
   providers?: readonly string[];
@@ -54,6 +57,8 @@ export function RegisterForm({
   const [state, action, pending] = useActionState<AuthFormState, FormData>(registerAction, {});
   const [password, setPassword] = useState("");
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  // Kept here: the fields start again when the server refuses the form, and the answer must not be lost
+  const [news, setNews] = useState(false);
   const [triedWithout, setTriedWithout] = useState(false);
   const ruleText = useRuleMessages();
   const { errors, onSubmit: validate } = useClientValidation(
@@ -191,6 +196,7 @@ export function RegisterForm({
           }}
         />
       ) : null}
+      {askNews ? <NewsBox checked={news} onChange={setNews} /> : null}
       <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">
         {t("register.submit")}
       </Button>

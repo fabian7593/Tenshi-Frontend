@@ -131,7 +131,8 @@ después activas otro idioma, las pestañas salen solas y lo que tenías es la v
 
 «Tu plan Pro está activo», «Tu plan termina el 24 de diciembre»: los manda el backend, ya escritos en los cinco idiomas. No
 tienes que hacer nada. Si quieres decirlo a tu manera, abre el aviso en la misma lista: se llama por lo que dice, y una línea te
-cuenta que la gente recibe el texto original.
+cuenta que la gente recibe el texto original. La lista trae solo los avisos que tu app puede mandar: sin empresas, los de los
+miembros no están, y aparecen cuando enciendes las empresas.
 
 1. Escribe el **asunto**, el **mensaje** y el **texto corto** de la campana, en la pestaña del idioma que quieres cambiar.
 2. **Datos que puedes usar** tiene lo que cambia en cada aviso (`{plan}`, una fecha): toca uno y va donde estabas escribiendo. Al

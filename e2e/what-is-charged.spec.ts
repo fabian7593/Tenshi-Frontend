@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
 import {
+  LANGUAGES,
   THEMES,
   USERS,
   open,
@@ -133,14 +134,14 @@ test.describe("a first purchase", () => {
       page,
       request,
     }) => {
-      test.setTimeout(180_000); // Five languages, two pages in each
+      test.setTimeout(180_000); // Every language, two pages in each
       await billing(request, { trialAvailable: false, providers: "fake", credit: 500 });
       await refreshPrices(page);
       await useTheme(page, theme);
       await signIn(page, USERS.client);
       await redeem(page, "FIVEOFF");
       await page.setViewportSize({ width: 390, height: 844 });
-      for (const code of ["en", "es", "pt-BR", "zh-CN", "ja"] as const) {
+      for (const code of LANGUAGES) {
         await speak(page, code);
         await open(page, AGENCY_MONTHLY);
         await expect(page.getByTestId("checkout-credit")).toBeVisible();

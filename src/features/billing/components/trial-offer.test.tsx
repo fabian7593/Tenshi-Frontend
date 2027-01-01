@@ -67,16 +67,19 @@ const paid = (status: SubscriptionView["status"]): SubscriptionView => ({
   nextCharge: null,
 });
 
-const choose = (mine: Pick<MySubscription, "trialAvailable" | "subscription">) => {
+const choose = (
+  mine: Pick<MySubscription, "trialAvailable" | "subscription">,
+  { payable = true, trialMode = "end" }: { payable?: boolean; trialMode?: "start" | "end" } = {},
+) => {
   renderIntl(
     <PlanChooser
       plans={[pro]}
-      trialMode="end"
+      trialMode={trialMode}
       now="2026-12-09T12:00:00Z"
       mine={{ plan: null, ownerCredit: [], covered: false, seats: null, ...mine }}
       canManage
       intent={null}
-      payable
+      payable={payable}
     />,
   );
   return screen.getByTestId("choose-card").textContent;
@@ -102,6 +105,7 @@ describe("the free days of a card", () => {
           plans={[pro]}
           trialMode="end"
           now="2026-12-09T12:00:00Z"
+          payable
           offersTrial={offersTrial}
           destination="plans"
         />,
@@ -112,5 +116,48 @@ describe("the free days of a card", () => {
     grid(false);
     expect(screen.getByTestId("price-trial")).toBeEmptyDOMElement();
     expect(screen.getByRole("link", { name: "Choose Pro" })).toBeVisible();
+  });
+});
+
+describe("a plan with a price while the app has no way to charge", () => {
+  const free: PlanView = { ...pro, id: 1, code: "free", name: "Free", isDefault: true, prices: [] };
+  const grid = (trialMode: "start" | "end", offersTrial: boolean) =>
+    renderIntl(
+      <PricingGrid
+        plans={[free, pro]}
+        trialMode={trialMode}
+        now="2026-12-09T12:00:00Z"
+        payable={false}
+        offersTrial={offersTrial}
+        destination="register"
+      />,
+    );
+
+  it("says it is not on sale yet in the public prices, and the free one still opens the sign-up", () => {
+    grid("start", true);
+    expect(screen.getByRole("button", { name: "Not on sale yet" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: /Pro/ })).toBeNull();
+    expect(screen.queryByText(/14 days/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Start free" })).toHaveAttribute(
+      "href",
+      "/register?plan=free",
+    );
+  });
+
+  it("keeps the free days that ask for no card", () => {
+    grid("end", true);
+    expect(screen.getByRole("link", { name: "Start free trial" })).toBeVisible();
+    expect(screen.queryByTestId("not-on-sale")).toBeNull();
+  });
+
+  it("says the same to a customer who chooses a plan", () => {
+    expect(
+      choose({ trialAvailable: true, subscription: null }, { payable: false, trialMode: "start" }),
+    ).toContain("Not on sale yet");
+    expect(screen.queryByText(/14 days/)).toBeNull();
+    document.body.replaceChildren();
+    expect(choose({ trialAvailable: false, subscription: null }, { payable: false })).toContain(
+      "Not on sale yet",
+    );
   });
 });

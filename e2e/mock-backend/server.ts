@@ -358,7 +358,7 @@ export function createMockBackend(options: MockOptions) {
           .filter((key) => effective.permissions[key] === undefined)
           .map((key) => ({ key, scope: "own" })),
       ],
-      ...intents.context(session.user.email),
+      ...intents.context(session.user.email, session.user.role.system_key !== "super_admin"),
       ui: session.user.ui,
       modules: withoutHidden([
         // The routes of `/me/preferences` are always here: without this name the web keeps the theme in the browser only
@@ -849,6 +849,8 @@ export function createMockBackend(options: MockOptions) {
       )
         caps.data.required_consents = intents.required();
       if (call.path === "/app/capabilities" && caps?.data !== undefined)
+        caps.data.newsletter = intents.newsletter();
+      if (call.path === "/app/capabilities" && caps?.data !== undefined)
         caps.data.leads = features.some((feature) => feature.modules().includes("leads"));
       return reply(publicReply);
     }
@@ -1083,6 +1085,8 @@ export function createMockBackend(options: MockOptions) {
       support: session.visit !== undefined,
       origin: options.webOrigin ?? origin,
     });
+    if (method === "PUT" && path === "/me/profile" && typeof body.news_emails === "boolean")
+      intents.answerNews(session.user.email, body.news_emails);
     const intentReply = intents.route(call, session.user);
     if (intentReply !== null) return reply(intentReply);
     const subscriptionReply = subscriptions.route(call, {

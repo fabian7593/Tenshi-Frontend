@@ -38,6 +38,7 @@ export function makeContext(overrides: Partial<SessionContext> = {}): SessionCon
     pendingInvitations: 0,
     planIntent: null,
     consentsMissing: [],
+    newsletter: null,
     permissions: new Map([["user.get_all", "all"] as const, ["document.get_one", "own"] as const]),
     ui: new Set(["ui.users"]),
     modules: new Set(["users", "documents", "preferences"]),

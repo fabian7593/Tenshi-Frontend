@@ -49,6 +49,7 @@
         "consent": "Announcements go to",
         "consentHelp": "Who may get your announcements. Some countries ask for an explicit yes before marketing emails: the configuration of the project can ask for that consent.",
         "consentAll": "Everybody who did not unsubscribe from news",
+        "consentNews": "Only people who said they want your news",
         "consentOnly": "Only people who agreed to \"{consent}\""
       },
       "since": {
@@ -60,8 +61,9 @@
         "notSentCaption": "Unsubscribed or bounced addresses"
       },
       "people": {
-        "title": "Addresses that get no news",
-        "help": "They still get what they must get (a password reset, a receipt), never announcements.",
+        "title": "Who gets the news",
+        "help": "Who gets your announcements today, and the addresses that do not. Everybody still gets what they must get (a password reset, a receipt).",
+        "subscribed": "Subscribed",
         "unsubscribed": "Unsubscribed",
         "bounced": "Bounced",
         "complained": "Marked as spam"
@@ -107,6 +109,7 @@
     "composer": {
       "title": "New announcement",
       "description": "Choose who gets it, write it, and check it before it goes out.",
+      "subscribed": "{count, plural, =0 {Nobody gets your announcements today.} one {# person gets your announcements today.} other {# people get your announcements today.}}",
       "stepsLabel": "Steps of the announcement",
       "steps": {
         "audience": "Who gets it",

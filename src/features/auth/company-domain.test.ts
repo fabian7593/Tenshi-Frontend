@@ -106,6 +106,34 @@ describe("at the own domain of a company", () => {
     expect(sent()).toHaveLength(1);
   });
 
+  it("asks for the news only at the main address, with the answer of the box", async () => {
+    request.mockResolvedValue({
+      ok: true,
+      value: { data: { registration: true, news_emails: true, newsletter: true } },
+    });
+    const filled = (news?: string) =>
+      form({
+        firstName: "Ana",
+        lastName: "Mora",
+        email: "ana@example.com",
+        password: "Long-enough-1",
+        ...(news === undefined ? {} : { news_emails: news }),
+      });
+    const sent = async (data: FormData) => {
+      request.mockClear();
+      expect((await registerAction({}, data)).done).toBe(true);
+      const call = request.mock.calls.map(([options]) => options as { body?: object });
+      return call.find((options) => options.body !== undefined)?.body;
+    };
+    here.site = atMain;
+    expect(await sent(filled("on"))).toMatchObject({ news_emails: true });
+    expect(await sent(filled())).toMatchObject({ news_emails: false });
+    // The news are of the application: a company does not offer them at its own address
+    here.site = atCompany;
+    here.invitation = "token";
+    expect(await sent(filled("on"))).not.toHaveProperty("news_emails");
+  });
+
   it("the server refuses a company of one's own", async () => {
     expect(await createCompanyAction({}, form({ name: "Mine" }))).toEqual({
       view: { kind: "refused", reason: "creation_not_allowed" },

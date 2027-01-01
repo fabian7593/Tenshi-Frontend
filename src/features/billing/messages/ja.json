@@ -597,7 +597,8 @@
       "cta": {
         "trial": "無料トライアルを開始",
         "free": "無料で始める",
-        "choose": "{name}を選ぶ"
+        "choose": "{name}を選ぶ",
+        "notOnSale": "まだ販売していません"
       },
       "way": {
         "label": "請求期間",

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { cn, Sheet, VScroll } from "@/components/ui";
 import { iconFor } from "./icons";
 import { LanguageMenu } from "./language-menu";
-import { isEntryActive, NavList } from "./nav-list";
+import { activeEntryOf, NavList } from "./nav-list";
 import { placementOf } from "./placement";
 import { SearchEntry } from "./search-entry";
 import { SpaceLine } from "./space-line";
@@ -20,6 +20,10 @@ export function TabBar({ props }: { props: ShellProps }) {
   const t = useTranslations();
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const here = activeEntryOf(
+    pathname,
+    props.groups.flatMap((group) => group.entries),
+  );
   const tabClasses =
     "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] font-semibold text-muted no-underline transition-[color,background-color,transform] duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 active:translate-y-px motion-reduce:active:translate-y-0";
   return (
@@ -30,7 +34,7 @@ export function TabBar({ props }: { props: ShellProps }) {
       >
         {props.tabs.map((entry) => {
           const Icon = iconFor(entry.icon);
-          const active = isEntryActive(pathname, entry);
+          const active = entry.id === here?.id;
           return (
             <Link
               key={entry.id}

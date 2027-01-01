@@ -34,8 +34,8 @@ The first card says it in words, with a colored badge:
 
 Below, each line has an **(i)**: who sends (your mail server, Brevo, Resend), the sender address people see, whether
 emails go out in the background (and are tried again when the provider fails for a moment), whether bounces are followed,
-and who may get announcements. Two cards count what this server sent since it started, and how many addresses get no
-news (unsubscribed, bounced, marked as spam). Those addresses still get what they must get: a password reset, a receipt.
+and who may get announcements. Two cards count what this server sent since it started, and how many people get your news
+and how many addresses do not (unsubscribed, bounced, marked as spam). Those addresses still get what they must get: a password reset, a receipt.
 
 **Send a test email** sends one email, now, to **your own** address. It is the quickest way to know that the sender,
 the domain and the provider are right. It never goes to anybody else.
@@ -76,13 +76,33 @@ again**) and "Sent to 238 of 240 people".
 - **Some companies** for a few accounts: the beta testers of a feature, or the companies on an old server you are
   moving.
 
-### Consent for marketing emails
+## The newsletter: news only for who says yes
 
-Some countries ask for an explicit yes before marketing emails (the GDPR in Europe, for example). Announcements always
-respect "unsubscribe from news" and every email carries the link to unsubscribe. If your project also needs an explicit
-yes, your developer sets `EMAIL.ANNOUNCEMENT_CONSENT` in the backend to the consent people accept (for example,
-`marketing`), and only they get announcements. The line **Announcements go to** of the first card shows which one is in
-use.
+Announcements always respect "unsubscribe" and every one carries a button to do it. In many countries that is not enough:
+the law asks for an explicit yes before a commercial email (the GDPR in Europe, for example). Your developer turns it on with
+one line in the backend, and the web does the rest:
+
+```bash
+npm run tenshi config set -- EMAIL.NEWSLETTER.ENABLED=true
+```
+
+| Who                                                        | What they see                                                                                                                                                                       |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Who creates an account**                                 | The box "I want to get news and offers by email", apart from the terms. It starts empty and nobody needs it to sign up                                                              |
+| **Who came in with Google, or had an account from before** | One line above the page, **once**: "Do you want to get our news and offers by email?". Yes and no are both an answer. If they still have terms to accept, the box is on that screen |
+| **Anybody, later**                                         | The switch **Receive news** in Account → Preferences. Account → Privacy leads to it, and the button of each email changes the same thing                                            |
+| **Super admin**                                            | How many people are **Subscribed** in the Email screen, and, when writing, "152 people get your announcements today"                                                                |
+
+_Example._ A language school turns it on with 400 customers. That day it says "Nobody gets your announcements today", and that
+is right: nobody has said yes yet. During the week 152 people answer the question, and the next announcement goes to them.
+
+**Which one do I choose?** On, when you sell to people of several countries or you are going to write offers. Off, for an
+internal tool. Turned on with customers already there, you start from zero, and that is the point: a yes that nobody gave is
+not worth anything.
+
+People who visit a company at [its own domain](security.md#the-domain-of-a-company) are not asked: the news are yours, not
+of that company. The details (the proof of each yes, how to ask for a different consent) are in the guide of the backend,
+"The newsletter".
 
 ## Which notices also come by email
 

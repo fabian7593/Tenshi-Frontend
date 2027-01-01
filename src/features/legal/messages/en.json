@@ -18,6 +18,10 @@
       },
       "required": "You need to accept this to continue."
     },
+    "news": {
+      "label": "I want to get news and offers by email",
+      "hint": "Optional. You can unsubscribe whenever you want."
+    },
     "gate": {
       "metaTitle": "Accept the terms",
       "title": "Accept the terms to continue",

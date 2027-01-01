@@ -4,6 +4,26 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-31
+
+It needs Tenshi Backend 2.5.0. Everything new is off until you turn it on in the backend.
+
+### Added
+
+- **The newsletter** (`EMAIL.NEWSLETTER.ENABLED` of the backend): the box "I want to get news and offers by email" in the sign-up, never ticked; one question, once, for who came in with Google or had an account from before; and how many people are subscribed in the Email screen, also while you write an announcement. ([The newsletter](docs/en/email-and-announcements.md#the-newsletter-news-only-for-who-says-yes))
+
+### Changed
+
+- **The Notifications screen lists only the notices your app can send.** Without companies, credits or domains of customers, theirs are not there.
+- **Features in stages lists only your features in stages.** What a plan gives is seen and changed in the plan.
+
+### Fixed
+
+- **A plan that nobody can pay yet says «Not on sale yet».** With no payment provider on, its button led to a sign-up and then to a page with nothing to press. The free plan and the free days with no card work as before.
+- **Who has a plan goes to the app when they sign in**, not to «Choose a plan» for a plan they looked at days ago.
+- **The menu marks where you are also in the pages inside a section**, and only one entry at a time.
+- **The browser tests read the languages and the landing of your project** (`e2e/project.ts`). They asked for the five languages and the sample texts of Tenshi.
+
 ## [2.4.2] - 2026-12-27
 
 It needs Tenshi Backend 2.4.2.

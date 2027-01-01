@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
 import { EmailChangeForm } from "./email-change-form";
+import { NewsQuestion } from "./news-question";
 import { NewsSwitch } from "./news-switch";
 import { SessionsList } from "./sessions-list";
 
@@ -81,6 +82,19 @@ describe("NewsSwitch", () => {
   it("cannot be switched on when the address bounced", () => {
     renderIntl(<NewsSwitch status="bounced" enabled={false} />);
     expect(screen.getByRole("switch", { name: "Receive news" })).toBeDisabled();
+  });
+});
+
+describe("NewsQuestion", () => {
+  it.each([
+    ["Yes, send them", true],
+    ["No, thanks", false],
+  ])("«%s» is an answer and is saved", async (name, wanted) => {
+    actions.news.mockReset();
+    actions.news.mockResolvedValue({ ok: true });
+    const { user } = renderIntl(<NewsQuestion />);
+    await user.click(screen.getByRole("button", { name }));
+    expect(actions.news).toHaveBeenCalledWith(wanted);
   });
 });
 

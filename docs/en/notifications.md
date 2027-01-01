@@ -131,7 +131,8 @@ activate another language later, the tabs appear by themselves and what you had 
 
 «Your Pro plan is active», «Your plan ends on December 24»: the backend sends these, already written in the five languages. You
 do not have to do anything. If you want to say it your own way, open the notice in the same list: it is named by what it says,
-and a line tells you that people get the original text.
+and a line tells you that people get the original text. The list has only the notices your app can send: with no companies, the ones
+about members are not there, and they appear when you turn companies on.
 
 1. Write the **subject**, the **message** and the **short text** of the bell, in the tab of the language you want to change.
 2. **Data you can use** has what changes in each notice (`{plan}`, a date): press one and it goes where you were writing. Beside

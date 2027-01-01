@@ -102,8 +102,9 @@ test.describe("public account flows", () => {
   test("the social sign-in goes through the provider and lands signed in", async ({ page }) => {
     await open(page, "/sign-in");
     await page.getByRole("link", { name: "Continue with Google" }).click();
-    await expect(page).toHaveURL(/\/app/);
-    await expect(page.getByRole("heading", { name: /^Hello, / })).toBeVisible();
+    // The first page is of the project: what says they are in is their menu
+    await expect(page).not.toHaveURL(/\/(sign-in|oauth)/);
+    await expect(page.getByRole("button", { name: /^Menu of / })).toBeVisible();
   });
 
   test("the callback refuses a code in a browser that did not start the sign-in", async ({

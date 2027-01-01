@@ -2,6 +2,9 @@ import { expect, type APIRequestContext, type Page, type Locator } from "@playwr
 import { E2E } from "./env";
 import type { CallRecord, MockConfig } from "./mock-backend/server";
 import { TEST_PASSWORD } from "./mock-backend/users";
+import { needsLanguages, type LanguageCode } from "./project";
+
+export { LANGUAGES } from "./project";
 
 export const USERS = {
   client: "ana.client@example.com",
@@ -165,15 +168,18 @@ export async function openLanguages(page: Page, buttonName: string): Promise<voi
   await page.getByTestId("menu-language").click();
 }
 
-/** Changes the language of the page from the picker of the shell, with the page in English. */
-export async function inLanguage(page: Page, name: string, code: string): Promise<void> {
+/**
+ * Changes the language of the page from the picker of the shell, with the page in English. In a project without that
+ * language the test is skipped.
+ */
+export async function inLanguage(page: Page, name: string, code: LanguageCode): Promise<void> {
+  needsLanguages(code);
   await openLanguages(page, "Language");
   await page.getByRole("menuitemradio", { name }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", code);
   await page.waitForLoadState("networkidle");
 }
 
-export const LANGUAGES = ["en", "es", "pt-BR", "zh-CN", "ja"] as const;
 const OWN_NAME: Record<string, string> = {
   en: "English",
   es: "Español",
@@ -183,7 +189,7 @@ const OWN_NAME: Record<string, string> = {
 };
 
 /** Changes the language of the person who is signed in, from any language (`inLanguage` starts from the English page). */
-export async function speak(page: Page, code: (typeof LANGUAGES)[number]): Promise<void> {
+export async function speak(page: Page, code: LanguageCode): Promise<void> {
   const html = page.locator("html");
   const now = (await html.getAttribute("lang")) ?? "";
   if (now === code) return;

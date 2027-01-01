@@ -21,6 +21,16 @@ vi.mock("../actions/recover", () => ({
 vi.mock("../actions/sign-in", () => ({ signInAction: actions.signIn }));
 
 describe("RegisterForm", () => {
+  it("has the box of the news only when the application asks for them, never ticked", () => {
+    const plain = renderIntl(<RegisterForm />);
+    expect(screen.queryByTestId("news-box")).toBeNull();
+    plain.unmount();
+    renderIntl(<RegisterForm askNews />);
+    expect(
+      screen.getByRole("checkbox", { name: "I want to get news and offers by email" }),
+    ).not.toBeChecked();
+  });
+
   it("validates in the browser with the same schema, per field, and does not call the server", async () => {
     const { user } = renderIntl(<RegisterForm />);
     await user.click(screen.getByRole("button", { name: "Create account" }));

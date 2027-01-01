@@ -6,7 +6,7 @@ import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { Button, Card, CardContent, InlineAlert } from "@/components/ui";
-import { ConsentBoxes, type LegalKind, type LegalLink } from "@/features/legal";
+import { ConsentBoxes, NewsBox, type LegalKind, type LegalLink } from "@/features/legal";
 import { acceptTermsAction, type ConsentGateState } from "../actions/consents";
 
 /**
@@ -18,11 +18,14 @@ export function ConsentGate({
   missing,
   links,
   returnTo,
+  askNews = false,
 }: {
   missing: readonly { type: string }[];
   links: Record<LegalKind, LegalLink>;
   /** The page the person asked for (already checked by the server). */
   returnTo: string;
+  /** Who was never asked about the news says it here, with the terms: one box, apart and optional. */
+  askNews?: boolean;
 }) {
   const t = useTranslations("legal.gate");
   const router = useRouter();
@@ -34,6 +37,7 @@ export function ConsentGate({
     if (state.done === true) router.replace(returnTo);
   }, [state.done, returnTo, router]);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const [news, setNews] = useState(false);
   const [tried, setTried] = useState(false);
   const all = missing.every(({ type }) => ticked[type] === true);
   return (
@@ -67,6 +71,7 @@ export function ConsentGate({
                 setTicked((current) => ({ ...current, [type]: accepted }));
               }}
             />
+            {askNews ? <NewsBox checked={news} onChange={setNews} /> : null}
             <div className="flex flex-wrap items-center gap-3">
               <Button type="submit" variant="primary" size="lg" loading={pending}>
                 {t("submit")}

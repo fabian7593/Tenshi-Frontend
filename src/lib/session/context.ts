@@ -78,9 +78,13 @@ export interface SessionContext {
     name: string;
     /** How many people they chose, only for a price per person; absent otherwise. */
     seats?: number | null;
+    /** Who pays already has a plan (bought, on trial or given): the choice is only an idea of another one. */
+    hasPlan?: boolean;
   } | null;
   /** Consents the account must accept (again) before it uses the app; empty when it has them all. */
   consentsMissing: readonly { type: string; version: string }[];
+  /** The news by email, while the application asks for them; `answered: false` = this person was never asked. */
+  newsletter: { subscribed: boolean; answered: boolean } | null;
   locale: string;
   theme: "light" | "dark" | "system";
 }
@@ -159,10 +163,14 @@ export const meContextSchema = z.object({
       plan_name: z.string(),
       /** Backend 2.1r: the seats chosen, only for a price per person. */
       quantity: z.number().int().min(1).nullish(),
+      /** Backend 2.5: whether who pays already has a plan; an older one does not say it. */
+      has_plan: z.boolean().optional(),
     })
     .nullish(),
   /** Backend 2.1k4: the required consents this account has not accepted at their current version. */
   consents_missing: z.array(z.object({ type: z.string(), version: z.string() })).optional(),
+  /** Backend 2.5: null while the application does not ask for the news. */
+  newsletter: z.object({ subscribed: z.boolean(), answered: z.boolean() }).nullish(),
 });
 export type MeContextWire = z.infer<typeof meContextSchema>;
 
@@ -234,8 +242,10 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
             price: wire.plan_intent.price_id,
             name: wire.plan_intent.plan_name,
             seats: wire.plan_intent.quantity ?? null,
+            hasPlan: wire.plan_intent.has_plan ?? false,
           },
     consentsMissing: wire.consents_missing ?? [],
+    newsletter: wire.newsletter ?? null,
     locale: wire.preferences.locale,
     theme: wire.preferences.theme,
   };

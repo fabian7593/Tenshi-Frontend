@@ -39,7 +39,7 @@ describe("the feature flags screen", () => {
       <FlagList
         flags={[
           flag({ roles: ["Administrator"], people: 2, percentage: 20 }),
-          flag({ name: "weekly_reports", reach: "plans_only", plans: ["Pro", "Team"] }),
+          flag({ name: "weekly_reports", reach: "some", percentage: 0, plans: ["Pro", "Team"] }),
           flag({ name: "beta_import", reach: "off" }),
         ]}
       />,

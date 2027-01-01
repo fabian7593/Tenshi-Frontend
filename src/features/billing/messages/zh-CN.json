@@ -597,7 +597,8 @@
       "cta": {
         "trial": "开始免费试用",
         "free": "免费开始",
-        "choose": "选择 {name}"
+        "choose": "选择 {name}",
+        "notOnSale": "暂未开售"
       },
       "way": {
         "label": "计费周期",

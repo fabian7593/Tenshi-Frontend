@@ -32,7 +32,7 @@ describe("feature flags in words", () => {
         { kind: "plans", names: ["Pro"] },
       ],
     });
-    expect(flagReach(flag({ reach: "plans_only", plans: ["Pro"] }))).toEqual({
+    expect(flagReach(flag({ percentage: 0, plans: ["Pro"] }))).toEqual({
       kind: "some",
       parts: [{ kind: "plans", names: ["Pro"] }],
     });

@@ -12,6 +12,7 @@ import {
   visible,
 } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
+import { needsLanguages } from "./project";
 
 /** The five languages: which one a person sees, how they change it and what the backend is told. */
 test.beforeEach(async ({ request }) => {
@@ -32,6 +33,7 @@ test.describe("a browser in Japanese", () => {
   test("sees the public pages in Japanese, with the names of the languages in their own language", async ({
     page,
   }) => {
+    needsLanguages("en", "es", "pt-BR", "zh-CN", "ja");
     await open(page, "/sign-in");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
     await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
@@ -56,6 +58,7 @@ test.describe("a browser in Simplified Chinese", () => {
     page,
     request,
   }) => {
+    needsLanguages("zh-CN");
     await open(page, "/register");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.getByLabel("名字", { exact: true }).fill("Wei");
@@ -84,6 +87,7 @@ test.describe("a browser in Traditional Chinese", () => {
 test("the language of Preferences applies at once and follows the person to the next sign-in", async ({
   page,
 }) => {
+  needsLanguages("pt-BR");
   await signIn(page, USERS.client);
   await open(page, "/account/preferences");
   await page.getByRole("combobox", { name: "Language" }).click();
@@ -102,6 +106,7 @@ test("an invitation goes in the language of who invites: the invited person may 
   page,
   request,
 }) => {
+  needsLanguages("ja");
   await signIn(page, USERS.owner);
   // Signed in, the language is in the account menu (LAYOUT.TOPBAR.LANGUAGE is off by default)
   await openLanguages(page, "Language: English");
@@ -123,6 +128,7 @@ test("the picker offers only the languages the backend also speaks, and none whe
   page,
   request,
 }) => {
+  needsLanguages("pt-BR");
   await configureMock(request, { languages: ["en", "pt-BR"] });
   await open(page, "/sign-in");
   expect(await offered(page, "Language")).toEqual(["English", "Português (Brasil)"]);

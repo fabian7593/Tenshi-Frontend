@@ -72,6 +72,8 @@ export const capabilitiesWireSchema = z.object({
     .object({ max_per_user: z.number().optional(), on_limit: z.string().optional() })
     .optional(),
   news_emails: z.boolean().optional(),
+  /** Backend 2.5: the application asks who wants its news (the box of the sign-up, and once to who was never asked). */
+  newsletter: z.boolean().optional(),
   /** Backend 2.2: the module of the contacts of the landing is on (`POST /leads`). Missing: it is not there. */
   leads: z.boolean().optional(),
   languages: z.array(z.string()).optional(),
@@ -274,6 +276,17 @@ export interface RequiredConsent {
  */
 export function resolveRequiredConsents(capabilities: Capabilities | null): RequiredConsent[] {
   return capabilities?.required_consents ?? [];
+}
+
+/**
+ * Whether the forms ask for the news (`newsletter` of the capabilities). Not where the switch of the news is hidden
+ * (`FEATURES.NEWS_PREFERENCES`): a person could say yes and not find where to change it.
+ */
+export function asksForNews(
+  capabilities: Capabilities | null,
+  features: Pick<FeatureFlags, "NEWS_PREFERENCES">,
+): boolean {
+  return capabilities?.newsletter === true && features.NEWS_PREFERENCES;
 }
 
 /**

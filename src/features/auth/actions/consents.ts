@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { NEWS_FIELD } from "@/features/legal";
 import { acceptedConsents } from "../consent-gate-rules";
-import { acceptConsents } from "../dal/consents";
+import { acceptConsents, answerNews } from "../dal/consents";
+import { gateAsksForNews } from "../news";
 import { requireContext } from "../require-context";
 
 export interface ConsentGateState {
@@ -28,6 +30,8 @@ export async function acceptTermsAction(
   if (accepted === null) return { error: "required" };
   const result = await acceptConsents(session, accepted);
   if (!result.ok) return { error: "failed" };
+  // The box of the news, when it was there. It never stops the person: if it is not saved, the app asks again
+  if (await gateAsksForNews(context)) await answerNews(session, formData.get(NEWS_FIELD) === "on");
   revalidatePath("/", "layout");
   return { done: true };
 }

@@ -108,9 +108,11 @@ export function EmailStatus({ settings }: { settings: EmailSettings }) {
             {yesNo(settings.tracksBounces)}
           </Row>
           <Row label={t("fields.consent")} help={t("fields.consentHelp")}>
-            {settings.consent === null
-              ? t("fields.consentAll")
-              : t("fields.consentOnly", { consent: settings.consent })}
+            {settings.newsletter
+              ? t("fields.consentNews")
+              : settings.consent === null
+                ? t("fields.consentAll")
+                : t("fields.consentOnly", { consent: settings.consent })}
           </Row>
         </dl>
         <section aria-labelledby="email-since-start" className="flex flex-col gap-3">
@@ -128,12 +130,13 @@ export function EmailStatus({ settings }: { settings: EmailSettings }) {
             />
           </div>
         </section>
-        <section aria-labelledby="email-no-news" className="flex flex-col gap-3">
-          <h3 id="email-no-news" className="flex items-center gap-1.5 text-sm font-semibold">
+        <section aria-labelledby="email-news" className="flex flex-col gap-3">
+          <h3 id="email-news" className="flex items-center gap-1.5 text-sm font-semibold">
             {t("people.title")}
             <InfoTip label={t("helpLabel", { name: t("people.title") })} help={t("people.help")} />
           </h3>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard label={t("people.subscribed")} value={number(settings.people.subscribed)} />
             <StatCard
               label={t("people.unsubscribed")}
               value={number(settings.people.unsubscribed)}

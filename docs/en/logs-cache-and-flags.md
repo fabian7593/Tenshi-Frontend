@@ -70,7 +70,8 @@ The screen lists every flag of your project, **read only**, each one described i
 
 - **On for everyone.** / **Off for everyone.**
 - **On for the role Administrator, 2 people chosen by hand, or 20 % of people.**
-- **Only in the plan Pro.**
+
+What a plan gives is not here: it is seen and changed in the plan ([Plans and prices](plans-and-prices.md)).
 
 It never shows who the chosen people are, only how many. The features the plans sell have a name in five languages; the ones of
 your project take the name and the description you write in `FEATURE_FLAGS` (`NAME`, `DESCRIPTION`), one text or one per language.

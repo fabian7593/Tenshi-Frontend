@@ -32,7 +32,7 @@ function originOf(versions: readonly VersionSource[]): NoticeOrigin {
   return versions.some((row) => row.is_system === true) ? "original" : "own";
 }
 
-/** One row per notification. `reader`: the language of who looks; `main`: the default one of the platform. */
+/** One row per notification that can go out here. `reader`: the language of who looks; `main`: the default one of the platform. */
 export function groupNotices(
   rows: readonly VersionSource[],
   reader: string,
@@ -40,7 +40,7 @@ export function groupNotices(
 ): NoticeListRow[] {
   const byCode = new Map<string, VersionSource[]>();
   for (const row of rows) {
-    if (row.id === null || row.id === undefined) continue;
+    if (row.id === null || row.id === undefined || row.in_use === false) continue;
     const code = row.code ?? "";
     byCode.set(code, [...(byCode.get(code) ?? []), row]);
   }

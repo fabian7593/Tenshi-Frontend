@@ -15,12 +15,18 @@ const settingsWire = z.object({
   queue: z.boolean().nullish(),
   tracks_bounces: z.boolean().nullish(),
   announcement_consent: z.string().nullish(),
+  newsletter: z.boolean().nullish(),
   since_start: z
     .object({ sent: z.number(), failed: z.number(), not_sent: z.number() })
     .partial()
     .nullish(),
   people: z
-    .object({ unsubscribed: z.number(), bounced: z.number(), complained: z.number() })
+    .object({
+      subscribed: z.number(),
+      unsubscribed: z.number(),
+      bounced: z.number(),
+      complained: z.number(),
+    })
     .partial()
     .nullish(),
 });
@@ -35,7 +41,10 @@ export interface EmailSettings {
   /** The consent people must have given to get announcements; null: everybody who did not unsubscribe. */
   consent: string | null;
   sinceStart: { sent: number; failed: number; notSent: number };
-  people: { unsubscribed: number; bounced: number; complained: number };
+  /** The application asks people whether they want its news, and only who said yes gets them. */
+  newsletter: boolean;
+  /** `subscribed`: who gets the news today; the others, the addresses that do not. */
+  people: { subscribed: number; unsubscribed: number; bounced: number; complained: number };
 }
 
 /** `GET /email/settings`. */
@@ -66,7 +75,9 @@ export async function loadEmailSettings(
         failed: data.since_start?.failed ?? 0,
         notSent: data.since_start?.not_sent ?? 0,
       },
+      newsletter: data.newsletter === true,
       people: {
+        subscribed: data.people?.subscribed ?? 0,
         unsubscribed: data.people?.unsubscribed ?? 0,
         bounced: data.people?.bounced ?? 0,
         complained: data.people?.complained ?? 0,

@@ -60,7 +60,12 @@
       "on": "Recibirás novedades.",
       "off": "No recibirás novedades.",
       "failed": "No pudimos guardarlo. Inténtalo de nuevo.",
-      "blocked": "No podemos enviar correo a esta dirección. Actualiza tu correo para recibir novedades."
+      "blocked": "No podemos enviar correo a esta dirección. Actualiza tu correo para recibir novedades.",
+      "question": {
+        "text": "¿Quieres recibir nuestras novedades y ofertas por correo?",
+        "yes": "Sí, quiero",
+        "no": "No, gracias"
+      }
     },
     "password": {
       "title": "Contraseña",

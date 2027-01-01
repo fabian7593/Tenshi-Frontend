@@ -11,6 +11,9 @@ Abierta a cualquiera, sin sesión. La página lee la lista pública (`GET /plans
 tarjeta por plan: nombre, descripción, el precio final en dólares, cada cuánto se renueva, límites, créditos y
 funciones, y la prueba gratis.
 
+- **Mientras no haya cómo pagar**, un plan con precio muestra su tarjeta con el botón apagado: «Todavía no está a la venta». Pasa cuando
+  ningún proveedor de pago está encendido, por ejemplo mientras esperas tu cuenta de Stripe. El plan gratis, y los días gratis que no piden
+  tarjeta, siguen abriendo el registro. Enciende un proveedor y el botón vuelve solo, aquí y en **Elegir un plan**.
 - **El selector de la forma de pago.** Todo precio a la venta se puede encontrar: las opciones son las formas de pago que tus planes tienen de
   verdad, en este orden: Mensual, Anual, Cada 3 meses (y parecidas), 3 meses en un pago, Pago único. Aparece solo cuando algún plan se puede
   pagar de dos formas o más; con más de tres opciones es una lista. Un plan sin la forma elegida muestra su propio precio. Los días gratis, los

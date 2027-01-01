@@ -4,6 +4,7 @@ import { readSession } from "@/lib/session/server";
 import type { PricingData } from "./components/pricing-grid";
 import { loadPublicPlans } from "./dal/plans";
 import { getMySubscription } from "./dal/subscription";
+import { methodsOf } from "./provider-adapters";
 import { canStartTrial } from "./subscription-rules";
 
 /**
@@ -25,6 +26,7 @@ export async function loadPricing(): Promise<PricingData | "off" | "error"> {
     plans: catalog.value.plans,
     trialMode: billing.trialPaymentMethod,
     now: new Date().toISOString(),
+    payable: methodsOf(catalog.value.providers, { savesCard: false }).length > 0,
     offersTrial: mine === null || (mine.ok && canStartTrial(mine.value)),
     // A person with a session goes to the screen that chooses the plan of the subscription
     destination: session !== null ? "plans" : features.REGISTRATION ? "register" : "sign-in",

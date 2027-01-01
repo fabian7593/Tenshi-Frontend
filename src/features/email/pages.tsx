@@ -52,9 +52,10 @@ export async function NewAnnouncementPage() {
   const access = await openPage(HREF);
   if (access === null) return <NoAccess />;
   const t = await getTranslations("email.composer");
-  const [audiences, languages] = await Promise.all([
+  const [audiences, languages, settings] = await Promise.all([
     loadAudiences(access.session, ""),
     loadLocales(),
+    loadEmailSettings(access.session),
   ]);
   return (
     <>
@@ -69,6 +70,7 @@ export async function NewAnnouncementPage() {
           plans={audiences.value.plans}
           firstCompanies={audiences.value.companies}
           languages={[...languages]}
+          subscribed={settings.ok ? settings.value.people.subscribed : null}
         />
       ) : (
         <LoadError />

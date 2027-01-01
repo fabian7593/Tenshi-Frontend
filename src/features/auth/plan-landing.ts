@@ -25,7 +25,9 @@ export async function settlePlanIntent(
           price: context.planIntent.price,
           ...(context.planIntent.seats == null ? {} : { seats: context.planIntent.seats }),
         };
-  if (cookie === null) return server;
+  // Who already has a plan is taken to choose one only right after choosing it: an older choice they left would send them there on
+  // every sign-in, for as long as the server keeps it
+  if (cookie === null) return context.planIntent?.hasPlan === true ? null : server;
   // The same choice twice (the number of people too): nothing to say to the server
   if (
     server !== null &&

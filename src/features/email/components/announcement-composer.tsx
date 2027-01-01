@@ -43,11 +43,14 @@ export function AnnouncementComposer({
   plans,
   firstCompanies,
   languages,
+  subscribed = null,
 }: {
   kinds: readonly AudienceKind[];
   plans: readonly { code: string; name: string }[];
   firstCompanies: readonly { id: string; name: string }[];
   languages: readonly string[];
+  /** How many people get the announcements today, before writing anything; null when it is not known. */
+  subscribed?: number | null;
 }) {
   const t = useTranslations("email.composer");
   const router = useRouter();
@@ -125,6 +128,11 @@ export function AnnouncementComposer({
         <CardContent className="flex flex-col gap-5 pt-6">
           {step === 0 ? (
             <>
+              {subscribed === null ? null : (
+                <p className="m-0 text-sm text-muted" data-testid="announcement-subscribed">
+                  {t("subscribed", { count: subscribed })}
+                </p>
+              )}
               <Field
                 label={t("audience.label")}
                 help={t("audience.help")}

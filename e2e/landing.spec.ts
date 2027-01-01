@@ -3,6 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
 import { USERS, open, overflow, resetMock, signIn } from "./helpers";
+import { LANGUAGES, hasOwnLanding, needsLanguages } from "./project";
 import { widthOfLongestWord } from "../src/features/landing/title-width";
 
 /**
@@ -106,7 +107,9 @@ test.describe("the landing", () => {
     for (const width of [360, 768, 1024, 1280, 1440, 1920, 2560]) {
       await page.setViewportSize({ width, height: 900 });
       // Japanese and Chinese end a line anywhere
-      for (const address of ["/en", "/es", "/pt-BR"]) {
+      for (const address of LANGUAGES.filter((code) => code !== "ja" && code !== "zh-CN").map(
+        (code) => `/${code}`,
+      )) {
         await page.goto(address);
         expect(await cutWords(page), `${address} at ${String(width)} px`).toEqual([]);
       }
@@ -117,12 +120,17 @@ test.describe("the landing", () => {
   });
 
   test("has an address per language, and keeps the one of the visitor", async ({ page }) => {
+    needsLanguages("es");
     await page.goto("/es");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.locator('link[rel="alternate"][hreflang="ja"]')).toHaveCount(1);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    for (const code of LANGUAGES)
+      await expect(page.locator(`link[rel="alternate"][hreflang="${code}"]`)).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      hasOwnLanding("es") ? "index, follow" : /noindex/,
+    );
   });
 
   test("goes to the app with a session", async ({ page }) => {

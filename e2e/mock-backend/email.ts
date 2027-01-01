@@ -153,6 +153,8 @@ function preview(body: Record<string, unknown>): Preview {
 export function createEmailMock(): FeatureMock {
   let on = false;
   let state: State = "connected";
+  /** EMAIL.NEWSLETTER (backend 2.5): with it on the announcements need the consent `marketing`. */
+  let newsletter = false;
   let announcements: Announcement[] = [];
   let tests: string[] = [];
 
@@ -169,9 +171,10 @@ export function createEmailMock(): FeatureMock {
         from: state === "not_configured" ? "" : "hello@example.com",
         queue: true,
         tracks_bounces: true,
-        announcement_consent: "",
+        announcement_consent: newsletter ? "marketing" : "",
+        newsletter,
         since_start: { sent: 42, failed: 1, not_sent: 3 },
-        people: { unsubscribed: 4, bounced: 1, complained: 0 },
+        people: { subscribed: 36, unsubscribed: 4, bounced: 1, complained: 0 },
       });
     if (method === "POST" && path === "/email/test") {
       tests.push(email);
@@ -231,6 +234,7 @@ export function createEmailMock(): FeatureMock {
     control: "email",
     setup: (body) => {
       if (typeof body.on === "boolean") on = body.on;
+      if (typeof body.newsletter === "boolean") newsletter = body.newsletter;
       if (
         body.state === "connected" ||
         body.state === "not_configured" ||
@@ -243,6 +247,7 @@ export function createEmailMock(): FeatureMock {
     reset: () => {
       on = false;
       state = "connected";
+      newsletter = false;
       announcements = [];
       tests = [];
     },

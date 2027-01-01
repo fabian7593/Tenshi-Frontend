@@ -18,6 +18,10 @@
       },
       "required": "Tienes que aceptar esto para continuar."
     },
+    "news": {
+      "label": "Quiero recibir novedades y ofertas por correo",
+      "hint": "Es opcional. Puedes darte de baja cuando quieras."
+    },
     "gate": {
       "metaTitle": "Acepta los términos",
       "title": "Acepta los términos para seguir",

@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { CheckoutLink } from "./checkout-link";
+import { NotOnSale } from "./not-on-sale";
 import type { PlanOver } from "../plan-fit-rules";
 import type { PlanView, PriceView } from "../plan-rules";
 import type { CardOffer } from "../subscription-rules";
@@ -37,7 +38,7 @@ export function CardAction({
   onChange,
   onBackToDefault,
 }: {
-  /** There is a way to pay here; without one no card leads to the checkout. */
+  /** There is a way to pay here; without one no card leads to the checkout, and the plan says it is not on sale yet. */
   payable: boolean;
   offer: CardOffer;
   plan: PlanView;
@@ -138,7 +139,8 @@ export function CardAction({
         {label}
       </Button>
     );
-  if ((offer.kind === "trialWithCard" || offer.kind === "buy") && payable) {
+  if (offer.kind === "trialWithCard" || offer.kind === "buy") {
+    if (!payable) return <NotOnSale />;
     const trial = offer.kind === "trialWithCard";
     return (
       <div className="flex flex-col gap-2">

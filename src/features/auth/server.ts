@@ -28,5 +28,7 @@ export { endSession } from "./end-session";
 export { visitorIp } from "./visitor-ip";
 export { readChallengePending } from "./challenge";
 export { companyGateCovers } from "./consent-gate-rules";
+/** Whether the frame asks this person about the news (never asked before, and not at the domain of a company). */
+export { gateAsksForNews } from "./news";
 /** Changing the theme from a public page that must stay light: `index.ts` brings the forms of the sign-in with it. */
 export { setPreferenceAction } from "./actions/preferences";
