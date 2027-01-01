@@ -4,7 +4,7 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [Unreleased]
 
-## [2.5.0] - 2026-12-31
+## [2.5.0] - 2027-01-01
 
 It needs Tenshi Backend 2.5.0. Everything new is off until you turn it on in the backend.
 
