@@ -6,7 +6,7 @@ ofrece.
 ## Qué necesitas
 
 - Node.js 22.13 o más nuevo.
-- Un backend de Tenshi en marcha, 2.2 o más nuevo (tiene `GET /app/capabilities` y `GET /me/context`).
+- Un backend de Tenshi en marcha, 2.5 o más nuevo (`contract/VERSION` dice con cuál se hizo esta web).
 - La API key del backend: `TENSHI_SECRET_API_KEY`, en su `.env`. La creó el instalador del backend.
 
 ## Con Claude Code: una frase

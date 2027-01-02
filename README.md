@@ -9,7 +9,7 @@ parallel project of Tenshi Backend and it **adapts to it**: it asks the backend 
 `GET /me/context`) and shows only that. Next.js talks to the backend only from its own server (backend-for-frontend),
 with sealed `httpOnly` session cookies, a strict Content-Security-Policy and no secret in the browser.
 
-> **Status: 2.5.0.** It goes with Tenshi Backend 2.5.0. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
+> **Status: 2.5.1.** It goes with Tenshi Backend 2.5.1. Phases 1 to 4 are done: the base (account, users, roles, templates and the generator), SaaS (companies, plans, payments and credits), AI (chat, agents, documents and prompts) and the platform operations (webhooks, jobs, files, notifications, flags, logs and email). The specifications in [`specs/`](specs/README.md) are the source of truth.
 
 ## Quick start with Claude Code
 
@@ -26,7 +26,7 @@ the screens of your own tables. By hand, or with another tool:
 
 ## Quick start (4 steps)
 
-You need Node.js 22.13 or newer and a running Tenshi backend (2.2 or newer).
+You need Node.js 22.13 or newer and a running Tenshi backend (2.5 or newer).
 
 The web is another project. Put it **next to** the folder of your backend:
 
@@ -84,7 +84,7 @@ The same guides are on the [website](https://fabian7593.github.io/Tenshi-Website
 | [Files and imports](docs/en/files-and-imports.md)                                     | [Archivos e importaciones](docs/es/files-and-imports.md)                                          |
 | [The lists of options](docs/en/lists.md)                                              | [Las listas de opciones](docs/es/lists.md)                                                        |
 | [Background tasks: «My tasks» and the platform](docs/en/background-tasks.md)          | [Tareas en segundo plano: «Mis tareas» y la plataforma](docs/es/background-tasks.md)              |
-| [Email and announcements](docs/en/email-and-announcements.md)                         | [Correo y anuncios](docs/es/email-and-announcements.md)                                           |
+| [Email, announcements and the newsletter](docs/en/email-and-announcements.md)         | [Correo, anuncios y el boletín](docs/es/email-and-announcements.md)                               |
 | [Logs, cache and feature flags](docs/en/logs-cache-and-flags.md)                      | [Registros, caché e interruptores de funciones](docs/es/logs-cache-and-flags.md)                  |
 | [Deployment](docs/en/deployment.md)                                                   | [Despliegue](docs/es/deployment.md)                                                               |
 | [Testing](docs/en/testing.md)                                                         | [Pruebas](docs/es/testing.md)                                                                     |

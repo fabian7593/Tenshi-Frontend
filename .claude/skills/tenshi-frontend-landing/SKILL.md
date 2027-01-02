@@ -66,7 +66,8 @@ the person and write the words. The guide is `docs/en/landing.md` (`docs/es/` fo
    same for all of them.
 7. **Check it:** `npm run tf -- config check` says what is too long, missing or still a sample (search engines skip a sample).
    Then `npm run dev` and look at `/` without a session: on a phone (390 px) and on a computer, light and dark, and in the
-   longest language. With `demo` or `waitlist`, send the form once with your own email and see it in Platform › Contacts.
+   longest language. A plan that says "Not on sale yet" has no provider that can charge it: turn one on in the backend
+   (`tenshi-payments-setup`). With `demo` or `waitlist`, send the form once with your own email and see it in Platform › Contacts.
 8. **Show it to the person** and change what they say. Tell them where each thing is: the words in `content/landing/`, the
    kind and the sections in `LANDING` of `tenshi-frontend-config.json`, the contacts in Platform › Contacts.
 
@@ -75,4 +76,6 @@ the person and write the words. The guide is `docs/en/landing.md` (`docs/es/` fo
 - Another order or fewer sections: `npm run tf -- landing --sections=steps,plans,questions`. The names are in the guide.
 - Another opening for the same kind: `--hero=window|statement|conversation|poster`.
 - The picture of the shared links: a 1200 x 630 png in `public/`, and its path in `LANDING.IMAGE`.
+- **They want a newsletter:** it is not the kind `waitlist`, which keeps the contacts of a product that is not ready. The newsletter is a box
+  in the sign-up, and the news go to the accounts that said yes: `docs/en/email-and-announcements.md`.
 - Turn it off: `npm run tf -- landing --off`. The words stay.

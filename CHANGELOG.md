@@ -4,6 +4,19 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [Unreleased]
 
+## [2.5.1] - 2027-01-01
+
+Only the guides and the skills. The app is the one of 2.5.0, and it works with Tenshi Backend 2.5.0 too.
+
+### Changed
+
+- **The skills know 2.5.** `tenshi-frontend-landing` tells a newsletter from a waiting list, and says what "Not on sale yet" asks for. `tenshi-frontend-review` and `AGENTS.md` ask each new browser test to read the languages and the landing of the project (`e2e/project.ts`), and to check the gallery of templates before a version is published. `tenshi-frontend-ui-check` looks at the sign-up with the newsletter on and off.
+- **The guides ask for a backend 2.5 or newer.** They still said 2.2.
+
+### Fixed
+
+- **The gallery of templates is checked against the looks of 2.5.** Its pictures are the same; the mark that says which code they were taken with was the one of 2.4.
+
 ## [2.5.0] - 2027-01-01
 
 It needs Tenshi Backend 2.5.0. Everything new is off until you turn it on in the backend.
