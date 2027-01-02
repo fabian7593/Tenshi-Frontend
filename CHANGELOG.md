@@ -4,7 +4,7 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [Unreleased]
 
-## [2.5.1] - 2027-01-01
+## [2.5.1] - 2027-01-02
 
 The browser tests pass in a project with its own main language, its own landing and its own words, and the guides and the skills know 2.5. The app is the one of 2.5.0, and it works with Tenshi Backend 2.5.0 too.
 
