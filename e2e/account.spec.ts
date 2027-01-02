@@ -11,6 +11,7 @@ import {
   visible,
 } from "./helpers";
 import { TEST_CODE, TEST_PASSWORD } from "./mock-backend/users";
+import { phrase } from "./project";
 
 test.beforeEach(async ({ request }) => {
   await resetMock(request);
@@ -239,10 +240,14 @@ test.describe("account pages", () => {
     await page.getByRole("link", { name: "Download the file" }).click();
     expect((await download).suggestedFilename()).toMatch(/^personal-data-\d{4}-\d{2}-\d{2}\.json$/);
     // The news are chosen in one place only: Preferences
-    await expect(page.getByRole("switch", { name: "News and offers" })).toHaveCount(0);
+    await expect(
+      page.getByRole("switch", {
+        name: phrase("account", "account.privacy.consents.marketing.title"),
+      }),
+    ).toHaveCount(0);
     await page.getByRole("link", { name: "Go to Preferences" }).click();
     await expect(page).toHaveURL(/\/account\/preferences/);
-    const news = page.getByRole("switch", { name: "Receive news" });
+    const news = page.getByRole("switch", { name: phrase("account", "account.news.label") });
     const before = await news.getAttribute("aria-checked");
     await news.click();
     await expect(news).toHaveAttribute("aria-checked", before === "true" ? "false" : "true");

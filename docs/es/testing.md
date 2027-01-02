@@ -29,9 +29,14 @@ Este proyecto nunca descarga los navegadores: pon `PLAYWRIGHT_BROWSERS_PATH` en 
 instala en su runner con `npx playwright install`). El backend falso vive en `e2e/mock-backend` y usa usuarios
 inventados y valores solo de prueba; responde `GET /app/capabilities` y `GET /me/context` como la versión de `contract/VERSION`.
 
-**¿Tu proyecto habla menos idiomas o tiene su propia portada?** Las pruebas lo leen (`e2e/project.ts` mira
-`tenshi-frontend-config.json` y `content/landing`): la prueba de un idioma que no tienes se salta y lo dice. Le hablan a la app
-en inglés, así que deja `en` en `I18N.LOCALES` para correrlas, aunque no sea tu idioma principal.
+**¿Tu proyecto habla menos idiomas, tiene otro idioma principal o su propia portada?** Las pruebas lo leen: `e2e/project.ts` mira
+`tenshi-frontend-config.json` (con las mismas variables `TENSHI_FRONTEND__*` que la compilación) y `content/landing`. La prueba de
+un idioma que no tienes se salta y lo dice, y con `LANDING.ENABLED` las pruebas de la portada corren sobre la tuya. Le hablan a la
+app en inglés, así que deja `en` en `I18N.LOCALES` para correrlas, aunque no sea tu idioma principal.
+
+**¿Dices las noticias con tus propias palabras?** «News and offers» no le sirve a todo el mundo: donde la gente busca empleo, una
+oferta es un trabajo. Cambia la frase en `src/features/legal/messages` y `src/features/account/messages`; las pruebas la leen de
+ahí (`phrase`). Para otra frase tuya, haz lo mismo en su prueba: `phrase("legal", "legal.news.label")`.
 
 Si un `next dev` está corriendo en la misma carpeta, compila en otro lugar para no romperlo:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (sirve cualquier carpeta `.next-<nombre>`).

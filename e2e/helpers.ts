@@ -180,7 +180,8 @@ export async function inLanguage(page: Page, name: string, code: LanguageCode): 
   await page.waitForLoadState("networkidle");
 }
 
-const OWN_NAME: Record<string, string> = {
+/** Each language in its own language, as the menus say it. */
+export const OWN_NAME: Record<string, string> = {
   en: "English",
   es: "Español",
   "pt-BR": "Português (Brasil)",

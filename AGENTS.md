@@ -23,7 +23,7 @@ approved spec; every visual change waits for the owner's approval.
   `.tenshi-frontend/specs/` and generate again. Skills: `.claude/skills/tenshi-frontend-*`.
 - News by email go only to who said yes: the box of the sign-up and the question exist (`EMAIL.NEWSLETTER.ENABLED` of the
   backend, `docs/en/email-and-announcements.md`). Never add another box, and never one that comes ticked.
-- A browser test never assumes the five languages nor the sample landing: it asks `e2e/project.ts` (`needsLanguages`).
+- A browser test never assumes the five languages, the main one, the landing nor the words a project may change: it asks `e2e/project.ts` (`needsLanguages`, `MAIN_LANGUAGE`, `LANDING_TYPE`, `phrase`).
 - Questions about which options to choose, which plans to offer or how to sell: the guide is in the backend repository,
   `docs/en/BUILD-AND-SELL.md` (`docs/es/` in Spanish), with its skill `tenshi-advisor`.
 

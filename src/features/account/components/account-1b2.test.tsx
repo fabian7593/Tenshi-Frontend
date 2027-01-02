@@ -2,6 +2,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import en from "../messages/en.json";
 import { EmailChangeForm } from "./email-change-form";
 import { NewsQuestion } from "./news-question";
 import { NewsSwitch } from "./news-switch";
@@ -34,6 +35,9 @@ const profile = {
   emailStatus: "ok",
   newsEmails: true,
 };
+
+/** A project says the news in its own way. */
+const { news } = en.account;
 
 describe("EmailChangeForm", () => {
   it("asks for the new email and the current password and says a link was sent", async () => {
@@ -72,7 +76,7 @@ describe("NewsSwitch", () => {
   it("is on for a deliverable email and saves when flipped", async () => {
     actions.news.mockResolvedValue({ ok: true });
     const { user } = renderIntl(<NewsSwitch status="ok" enabled />);
-    const toggle = screen.getByRole("switch", { name: "Receive news" });
+    const toggle = screen.getByRole("switch", { name: news.label });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     await user.click(toggle);
     expect(actions.news).toHaveBeenCalledWith(false);
@@ -81,14 +85,14 @@ describe("NewsSwitch", () => {
 
   it("cannot be switched on when the address bounced", () => {
     renderIntl(<NewsSwitch status="bounced" enabled={false} />);
-    expect(screen.getByRole("switch", { name: "Receive news" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: news.label })).toBeDisabled();
   });
 });
 
 describe("NewsQuestion", () => {
   it.each([
-    ["Yes, send them", true],
-    ["No, thanks", false],
+    [news.question.yes, true],
+    [news.question.no, false],
   ])("«%s» is an answer and is saved", async (name, wanted) => {
     actions.news.mockReset();
     actions.news.mockResolvedValue({ ok: true });

@@ -3,6 +3,7 @@ import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
 import { THEMES, USERS, mockCalls, open, resetMock, signIn, useTheme } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
+import { phrase } from "./project";
 
 /** The news by email: the box of the sign-up, the question of who was never asked, and the count of who gets them. */
 const control = async (request: APIRequestContext, data: Record<string, unknown> = {}) =>
@@ -14,7 +15,7 @@ test.beforeEach(async ({ request }) => {
   await resetMock(request);
 });
 
-const box = (page: Page) => page.getByLabel("I want to get news and offers by email");
+const box = (page: Page) => page.getByLabel(phrase("legal", "legal.news.label"));
 const question = (page: Page) => page.getByTestId("news-question");
 
 async function register(page: Page, email: string): Promise<void> {
@@ -62,7 +63,9 @@ test.describe("with the news on", () => {
   }) => {
     await signIn(page, USERS.client);
     await open(page, "/app");
-    await question(page).getByRole("button", { name: "No, thanks" }).click();
+    await question(page)
+      .getByRole("button", { name: phrase("account", "account.news.question.no") })
+      .click();
     await expect(question(page)).toHaveCount(0);
     expect((await control(request)).news[USERS.client]).toBe(false);
     await open(page, "/app");
@@ -70,7 +73,7 @@ test.describe("with the news on", () => {
     await expect(question(page)).toHaveCount(0);
     // It can be changed in Preferences, and that is the same answer
     await open(page, "/account/preferences");
-    await page.getByRole("switch", { name: "Receive news" }).click();
+    await page.getByRole("switch", { name: phrase("account", "account.news.label") }).click();
     await expect.poll(async () => (await control(request)).news[USERS.client]).toBe(true);
   });
 

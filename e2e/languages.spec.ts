@@ -8,11 +8,12 @@ import {
   openLanguages,
   resetMock,
   signIn,
+  OWN_NAME,
   USERS,
   visible,
 } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
-import { needsLanguages } from "./project";
+import { LANGUAGES, MAIN_LANGUAGE, needsLanguages, phrase } from "./project";
 
 /** The five languages: which one a person sees, how they change it and what the backend is told. */
 test.beforeEach(async ({ request }) => {
@@ -33,18 +34,12 @@ test.describe("a browser in Japanese", () => {
   test("sees the public pages in Japanese, with the names of the languages in their own language", async ({
     page,
   }) => {
-    needsLanguages("en", "es", "pt-BR", "zh-CN", "ja");
+    needsLanguages("ja");
     await open(page, "/sign-in");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
     await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
     await expect(page.getByRole("button", { name: "ログイン", exact: true })).toBeVisible();
-    expect(await offered(page, "言語")).toEqual([
-      "English",
-      "Español",
-      "Português (Brasil)",
-      "简体中文",
-      "日本語",
-    ]);
+    expect(await offered(page, "言語")).toEqual(LANGUAGES.map((code) => OWN_NAME[code]));
     await page.goto("/pricing");
     await expect(page.getByRole("heading", { level: 1, name: "プランと料金" })).toBeVisible();
     await expect(page).toHaveTitle(/プランと料金/);
@@ -72,15 +67,18 @@ test.describe("a browser in Simplified Chinese", () => {
 });
 
 test.describe("a browser in Traditional Chinese", () => {
-  // What Chrome sends in Taiwan: the bare `zh` means the same script
-  test.use({ extraHTTPHeaders: { "accept-language": "zh-TW,zh;q=0.9" } });
+  // Not with `extraHTTPHeaders`: the language of the browser wins over that header, and the page would be asked in English
+  test.use({ locale: "zh-TW" });
 
   test("sees the default language: Simplified Chinese is never guessed for it", async ({
     page,
   }) => {
-    await open(page, "/sign-in");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    const answer = await page.goto("/sign-in");
+    expect(await answer?.request().headerValue("accept-language")).toMatch(/^zh-TW/);
+    await expect(page.locator("html")).toHaveAttribute("lang", MAIN_LANGUAGE);
+    await expect(
+      page.getByRole("heading", { name: phrase("common", "auth.signIn.title", MAIN_LANGUAGE) }),
+    ).toBeVisible();
   });
 });
 
@@ -129,9 +127,12 @@ test("the picker offers only the languages the backend also speaks, and none whe
   request,
 }) => {
   needsLanguages("pt-BR");
-  await configureMock(request, { languages: ["en", "pt-BR"] });
+  const both: string[] = ["en", "pt-BR"];
+  await configureMock(request, { languages: both });
   await open(page, "/sign-in");
-  expect(await offered(page, "Language")).toEqual(["English", "Português (Brasil)"]);
+  expect(await offered(page, "Language")).toEqual(
+    LANGUAGES.filter((code) => both.includes(code)).map((code) => OWN_NAME[code]),
+  );
 
   await configureMock(request, { languages: ["en"] });
   await open(page, "/sign-in");

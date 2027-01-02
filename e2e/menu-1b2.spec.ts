@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { USERS, alerts, configureMock, emailTokens, open, resetMock, signIn } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
+import { phrase } from "./project";
 
 test.beforeEach(async ({ request }) => {
   await resetMock(request);
@@ -278,15 +279,14 @@ test.describe("account 1b.2", () => {
   test("the news switch saves and is remembered", async ({ page }) => {
     await signIn(page, USERS.client);
     await open(page, "/account/preferences");
-    const toggle = page.getByRole("switch", { name: "Receive news" });
+    const toggle = page.getByRole("switch", { name: phrase("account", "account.news.label") });
     await expect(toggle).toHaveAttribute("aria-checked", "true");
     await toggle.click();
     await expect(page.getByText("You will not receive news.", { exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("switch", { name: "Receive news" })).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
+    await expect(
+      page.getByRole("switch", { name: phrase("account", "account.news.label") }),
+    ).toHaveAttribute("aria-checked", "false");
   });
 
   test("the link of a news email unsubscribes and subscribes again, with no sign-in", async ({

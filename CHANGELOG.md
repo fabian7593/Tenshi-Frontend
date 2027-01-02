@@ -6,7 +6,7 @@ All notable changes to Tenshi Frontend are listed here. The format follows [Keep
 
 ## [2.5.1] - 2027-01-01
 
-Only the guides and the skills. The app is the one of 2.5.0, and it works with Tenshi Backend 2.5.0 too.
+The browser tests pass in a project with its own main language, its own landing and its own words, and the guides and the skills know 2.5. The app is the one of 2.5.0, and it works with Tenshi Backend 2.5.0 too.
 
 ### Changed
 
@@ -15,6 +15,8 @@ Only the guides and the skills. The app is the one of 2.5.0, and it works with T
 
 ### Fixed
 
+- **The browser tests read more of your project** (`e2e/project.ts`): its main language, and whether it has a landing, from `tenshi-frontend-config.json` and not only from the variables. With `LANDING.ENABLED` in the file, the tests of an app without a landing ran and failed.
+- **You can say the news in your own words without breaking a test.** The tests read those sentences from the messages of your project. ([Testing](docs/en/testing.md#end-to-end-tests))
 - **The gallery of templates is checked against the looks of 2.5.** Its pictures are the same; the mark that says which code they were taken with was the one of 2.4.
 
 ## [2.5.0] - 2027-01-01

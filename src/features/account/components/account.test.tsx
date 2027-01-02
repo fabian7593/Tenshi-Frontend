@@ -2,6 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import en from "../messages/en.json";
 import { EmailChangeForm } from "./email-change-form";
 import { PasswordForm } from "./password-form";
 import { PrivacyPanel } from "./privacy-panel";
@@ -44,6 +45,9 @@ vi.mock("../actions/security", () => ({
   confirmTwoFactorAction: vi.fn(),
   disableTwoFactorAction: actions.disable,
 }));
+
+/** A project says the news in its own way. */
+const marketing = en.account.privacy.consents.marketing.title;
 
 const profile = {
   firstName: "Ana",
@@ -255,10 +259,7 @@ describe("PrivacyPanel", () => {
       // It says who the page was drawn for: another person in another tab does not get this file
       expect.stringMatching(/^\/account\/privacy\/export\?drawn_for=/),
     );
-    expect(screen.getByRole("switch", { name: "News and offers" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    expect(screen.getByRole("switch", { name: marketing })).toHaveAttribute("aria-checked", "true");
     // A text that was accepted is not a switch: taking it back would only close the app
     expect(screen.queryByRole("switch", { name: "Terms of use" })).not.toBeInTheDocument();
     expect(screen.getByText("You accepted it on March 4, 2026")).toBeInTheDocument();
@@ -268,7 +269,7 @@ describe("PrivacyPanel", () => {
     );
     // The policy was never accepted here: nothing says it was
     expect(screen.queryByText("Privacy policy")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("switch", { name: "News and offers" }));
+    await user.click(screen.getByRole("switch", { name: marketing }));
     expect(actions.consent).toHaveBeenCalledWith({ type: "marketing", granted: false });
 
     await user.click(screen.getByRole("button", { name: "Delete my account" }));

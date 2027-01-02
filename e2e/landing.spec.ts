@@ -3,18 +3,15 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
 import { USERS, open, overflow, resetMock, signIn } from "./helpers";
-import { LANGUAGES, hasOwnLanding, needsLanguages } from "./project";
+import { LANDING_TYPE as TYPE, LANGUAGES, hasOwnLanding, needsLanguages } from "./project";
 import { widthOfLongestWord } from "../src/features/landing/title-width";
 
 /**
  * The landing of a SaaS (specs/150-landing.md) and its contacts. The kind is part of the build, and it is off by default:
- * the usual run checks that nothing changed and the screen of the contacts. The page itself needs a build with it:
+ * the usual run checks that nothing changed and the screen of the contacts. The page itself needs a build with it, by the
+ * configuration of the project or by these variables:
  * `TENSHI_FRONTEND__LANDING__ENABLED=true TENSHI_FRONTEND__LANDING__TYPE=demo npm run e2e -- e2e/landing.spec.ts`.
  */
-const TYPE =
-  process.env.TENSHI_FRONTEND__LANDING__ENABLED === "true"
-    ? (process.env.TENSHI_FRONTEND__LANDING__TYPE ?? "self-service")
-    : null;
 const WIDTHS = [360, 390, 768, 1440, 1920] as const;
 
 interface Kept {

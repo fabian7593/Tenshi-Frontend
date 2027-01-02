@@ -2,6 +2,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import legal from "../../legal/messages/en.json";
 import { ForgotPasswordForm } from "./forgot-form";
 import { RegisterForm } from "./register-form";
 import { ResetPasswordForm } from "./reset-form";
@@ -26,9 +27,7 @@ describe("RegisterForm", () => {
     expect(screen.queryByTestId("news-box")).toBeNull();
     plain.unmount();
     renderIntl(<RegisterForm askNews />);
-    expect(
-      screen.getByRole("checkbox", { name: "I want to get news and offers by email" }),
-    ).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: legal.legal.news.label })).not.toBeChecked();
   });
 
   it("validates in the browser with the same schema, per field, and does not call the server", async () => {
